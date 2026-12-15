@@ -98,6 +98,20 @@ const cornersOf = (origin: HTMLElement): [number, number] => {
   ];
 };
 
+// How much of the origin's top is tucked under the page's sticky header (which the viewer covers):
+// the flight starts from, and lands on, only the part the page actually shows.
+const hiddenUnderHeader = (rect: DOMRect): number => {
+  const header = document.querySelector('header');
+  if (!header) {
+    return 0;
+  }
+  const { position } = window.getComputedStyle(header);
+  if (position !== 'sticky' && position !== 'fixed') {
+    return 0;
+  }
+  return Math.max(0, Math.min(rect.height, header.getBoundingClientRect().bottom - rect.top));
+};
+
 // Whether the card already shows the picture at `index` fully loaded (a GatsbyImage fades its
 // picture in): only then can the viewer's copy land on it without a dim flash underneath.
 const canLandOn = (origin: HTMLElement, index: number): boolean => {
@@ -115,9 +129,15 @@ const canLandOn = (origin: HTMLElement, index: number): boolean => {
   Where the viewer's picture has to be, and how much of it may show, to sit exactly on the card's
   picture. The card crops its picture to fill a 2:1 frame (object-fit: cover, centred), so the full
   picture is scaled to that frame's width (or height) and the overhang is clipped away; the clip's
-  corners are drawn before the scale, so the scale is divided back out of them.
+  corners are drawn before the scale, so the scale is divided back out of them. A top tucked under
+  the sticky header (`hiddenTop`, px) is clipped too, with a straight edge where the header cuts it.
 */
-const flightBetween = (figure: DOMRect, origin: DOMRect, corners: [number, number]): Flight => {
+const flightBetween = (
+  figure: DOMRect,
+  origin: DOMRect,
+  corners: [number, number],
+  hiddenTop = 0,
+): Flight => {
   const figureRatio = figure.width / figure.height;
   const originRatio = origin.width / origin.height;
   let scale = origin.width / figure.width;
@@ -131,10 +151,14 @@ const flightBetween = (figure: DOMRect, origin: DOMRect, corners: [number, numbe
   const dx = (origin.left + origin.width / 2) - (figure.left + figure.width / 2);
   const dy = (origin.top + origin.height / 2) - (figure.top + figure.height / 2);
   const [top, bottom] = corners.map((corner: number) => corner / scale);
+  const tucked = (hiddenTop / (figure.height * scale)) * 100;
+  const clipTop = insetY + tucked;
+  const topCorner = tucked > 0 ? 0 : top;
   return {
     transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
-    clipPath: `inset(${insetY}% ${insetX}% ${insetY}% ${insetX}% round ${top}px ${top}px ${bottom}px ${bottom}px)`,
-    shadow: `scale(${1 - insetX / 50}, ${1 - insetY / 50})`,
+    clipPath: `inset(${clipTop}% ${insetX}% ${insetY}% ${insetX}% round ${topCorner}px ${topCorner}px ${bottom}px ${bottom}px)`,
+    // Centred on the visible band, which a tucked-away top moves down.
+    shadow: `translateY(${tucked / 2}%) scale(${1 - insetX / 50}, ${1 - (2 * insetY + tucked) / 100})`,
   };
 };
 
@@ -294,20 +318,28 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
       return;
     }
     // Until it lands, the picture takes no gestures: a drag or a swipe would tear it off its path.
+    // The viewer still catches every touch (so a pinch cannot reach the page beneath); the
+    // handlers just ignore them for now.
     openingRef.current = true;
     if (root) {
-      root.style.pointerEvents = 'none';
+      root.style.touchAction = 'none';
     }
     const landed = (): void => {
       openingRef.current = false;
       if (root && !closingRef.current) {
-        root.style.removeProperty('pointer-events');
+        root.style.removeProperty('touch-action');
       }
     };
     let flight: Animation;
     const originRect = origin ? origin.getBoundingClientRect() : null;
-    if (origin && originRect && isOnScreen(originRect)) {
-      const path = flightBetween(figure.getBoundingClientRect(), originRect, cornersOf(origin));
+    const tucked = originRect ? hiddenUnderHeader(originRect) : 0;
+    if (origin && originRect && isOnScreen(originRect) && tucked < originRect.height) {
+      const path = flightBetween(
+        figure.getBoundingClientRect(),
+        originRect,
+        cornersOf(origin),
+        tucked,
+      );
       const timing = { duration: OPEN_MS, easing: EASE_SHEET };
       flight = figure.animate([{ transform: path.transform }, { transform: 'none' }], timing);
       clipRefs.current[firstIndex]?.animate(
@@ -344,16 +376,37 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
     return () => window.removeEventListener('resize', handleResize);
   }, [scrollToIndex]);
 
-  // Follows the browser's pinch zoom (on phones, and trackpad pinch on a Mac).
+  // Follows the browser's pinch zoom (on phones, and trackpad pinch on a Mac). The zoom enlarges
+  // everything on screen, the viewer's controls included, and pans them out of sight: they are
+  // pinned to the visible part of the screen at their normal size, so the close button is always
+  // where you expect it.
   useEffect(() => {
     const viewport = window.visualViewport;
+    const chrome = chromeRef.current;
     if (!viewport) {
       return undefined;
     }
-    const update = (): void => setZoomed(viewport.scale > 1.01);
+    const update = (): void => {
+      const isZoomed = viewport.scale > 1.01;
+      setZoomed(isZoomed);
+      if (!chrome) {
+        return;
+      }
+      if (isZoomed) {
+        chrome.style.transformOrigin = '0 0';
+        chrome.style.transform = `translate(${viewport.offsetLeft}px, ${viewport.offsetTop}px) scale(${1 / viewport.scale})`;
+      } else {
+        chrome.style.removeProperty('transform-origin');
+        chrome.style.removeProperty('transform');
+      }
+    };
     update();
     viewport.addEventListener('resize', update);
-    return () => viewport.removeEventListener('resize', update);
+    viewport.addEventListener('scroll', update);
+    return () => {
+      viewport.removeEventListener('resize', update);
+      viewport.removeEventListener('scroll', update);
+    };
   }, []);
 
   // Closing: back into the card if it is on screen and shows that picture (from wherever a drag
@@ -366,7 +419,7 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
     closingRef.current = true;
     gestureRef.current = null;
     if (rootRef.current) {
-      rootRef.current.style.pointerEvents = 'none';
+      rootRef.current.style.touchAction = 'none';
     }
     const index = stop(draggedIndexRef.current ?? undefined);
     const origin = originRef?.current;
@@ -406,8 +459,15 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
     };
     const flights: Animation[] = [];
     const originRect = origin ? origin.getBoundingClientRect() : null;
-    if (origin && originRect && isOnScreen(originRect) && canLandOn(origin, index)) {
-      const path = flightBetween(figure.getBoundingClientRect(), originRect, cornersOf(origin));
+    const tucked = originRect ? hiddenUnderHeader(originRect) : 0;
+    const landable = origin && originRect && isOnScreen(originRect) && tucked < originRect.height;
+    if (origin && originRect && landable && canLandOn(origin, index)) {
+      const path = flightBetween(
+        figure.getBoundingClientRect(),
+        originRect,
+        cornersOf(origin),
+        tucked,
+      );
       flights.push(figure.animate(
         [{ transform: from.transform }, { transform: path.transform }],
         timing,
