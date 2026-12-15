@@ -58,6 +58,8 @@ type DismissGesture = {
 type Flight = {
   transform: string,
   clipPath: string,
+  // The shadow surrounds the whole picture; while the picture is cropped it shrinks to the band.
+  shadow: string,
 };
 
 // iOS's curve for things that grow out of where you touched: a quick start, a long soft landing.
@@ -132,6 +134,7 @@ const flightBetween = (figure: DOMRect, origin: DOMRect, corners: [number, numbe
   return {
     transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
     clipPath: `inset(${insetY}% ${insetX}% ${insetY}% ${insetX}% round ${top}px ${top}px ${bottom}px ${bottom}px)`,
+    shadow: `scale(${1 - insetX / 50}, ${1 - insetY / 50})`,
   };
 };
 
@@ -312,8 +315,8 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
         timing,
       );
       shadowRefs.current[firstIndex]?.animate(
-        [{ opacity: 0 }, { opacity: 1 }],
-        { duration: OPEN_MS, easing: 'ease-in' },
+        [{ opacity: 0, transform: path.shadow }, { opacity: 1, transform: 'none' }],
+        timing,
       );
       // The picture has left the card: leave no copy of it behind.
       origin.style.visibility = 'hidden';
@@ -413,7 +416,10 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
         const clipFrom = from.clipPath === 'none' ? RESTING_CLIP : from.clipPath;
         flights.push(clip.animate([{ clipPath: clipFrom }, { clipPath: path.clipPath }], timing));
       }
-      shadow?.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, easing: 'ease-out' });
+      shadow?.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: path.shadow }],
+        timing,
+      );
     } else {
       // Nowhere to land: the card comes back as the viewer fades over it.
       if (origin) {
@@ -759,7 +765,9 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
       <div
         // eslint-disable-next-line react/no-array-index-key
         key={`viewer-slide-${index}-${image?.srcPath || ''}`}
-        className="h-full w-full shrink-0 snap-center snap-always px-3 pb-24 pt-16 sm:px-20 sm:pb-28 sm:pt-20 [@media(max-height:480px)]:!px-16 [@media(max-height:480px)]:!py-3"
+        // Room below for the caption (and the dots); side gutters for the chevrons only where a
+        // pointer can use them.
+        className={`h-full w-full shrink-0 snap-center snap-always px-3 pt-16 sm:px-8 sm:pt-20 ${several ? 'pb-28 sm:pb-32 [@media(hover:hover)]:sm:px-20' : 'pb-20 sm:pb-24'} [@media(max-height:480px)]:!px-16 [@media(max-height:480px)]:!py-3`}
         role={several ? 'group' : undefined}
         aria-roledescription={several ? 'slide' : undefined}
         aria-label={several ? `${index + 1} of ${count}` : undefined}
@@ -810,7 +818,7 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
           rel="noopener noreferrer"
           aria-label="Open the full-size picture in a new tab"
           title="Open the full-size picture in a new tab"
-          className={`h-11 w-11 sm:h-10 sm:w-10 ${frostedButtonClasses}`}
+          className={`h-11 w-11 [@media(hover:hover)]:sm:h-10 [@media(hover:hover)]:sm:w-10 ${frostedButtonClasses}`}
         >
           <FiDownload size={18} aria-hidden="true" />
         </a>
@@ -819,7 +827,7 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
         type="button"
         onClick={close}
         aria-label="Close"
-        className={`h-11 w-11 sm:h-10 sm:w-10 ${frostedButtonClasses}`}
+        className={`h-11 w-11 [@media(hover:hover)]:sm:h-10 [@media(hover:hover)]:sm:w-10 ${frostedButtonClasses}`}
       >
         <FiX size={20} aria-hidden="true" />
       </button>
@@ -828,7 +836,7 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
 
   // Pointer devices only, as on the cards: on a touch screen the swipe is the way.
   const chevrons = several && !zoomed ? (
-    <div className="absolute inset-x-0 bottom-24 top-16 hidden items-center justify-between px-3 sm:bottom-28 sm:top-20 sm:px-5 [@media(hover:hover)]:flex [@media(max-height:480px)]:!inset-y-0">
+    <div className="absolute inset-x-0 bottom-28 top-16 hidden items-center justify-between px-3 sm:bottom-32 sm:top-20 sm:px-5 [@media(hover:hover)]:flex [@media(max-height:480px)]:!inset-y-0">
       <button
         ref={prevRef}
         type="button"
@@ -852,10 +860,11 @@ const ImageLightbox = (props: ImageLightboxProps): React.ReactElement | null => 
     </div>
   ) : null;
 
-  // The caption keeps full contrast over whatever page shows through the frosting. On a phone
-  // held sideways it steps aside so the picture gets the height (not on a desktop zoomed in).
+  // The caption keeps full contrast over whatever page shows through the frosting: dark text on a
+  // soft white fade that rises behind it. On a phone held sideways it steps aside so the picture
+  // gets the height (not on a desktop zoomed in).
   const footer = (
-    <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-6 pb-5 sm:pb-8 [@media(max-height:480px)]:!pb-5">
+    <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 bg-gradient-to-t from-bg/70 to-transparent px-6 pb-5 pt-8 sm:pb-8 [@media(max-height:480px)]:!pb-5">
       {title ? (
         <p
           id={captionId}
