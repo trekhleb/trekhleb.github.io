@@ -823,6 +823,15 @@ export const projects: Projects = {
         date: '2024-05-07',
         link: { url: 'https://patents.google.com/patent/EP4566493A1/en', caption: 'The application on Google Patents' },
       },
+      {
+        title: 'Anthony Juton\'s talk "Introduction à l\'intelligence artificielle pour les sciences de l\'ingénieur" (ENS Paris-Saclay, teaching days of 23–24 June 2022, published on éduscol) uses this repository\'s digit-recognition notebook as its classic MNIST example, linked on two slides',
+        image: [
+          { srcPath: 'projects/machine-learning-experiments/achievements/08-ens-paris-saclay-juton-ai-deck-page-1-2022-06-23.png' },
+          { srcPath: 'projects/machine-learning-experiments/achievements/08-ens-paris-saclay-juton-deck-p30-colab-digits-recognition-mlp-2022-06-23.png' },
+        ],
+        date: '2022-06-23',
+        link: { url: 'https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/actualites/14555/14555-introduction-lintelligence-artificielle-pour-les-sciences-de-lingenieur-ensps.pdf', caption: 'The deck (PDF)' },
+      },
     ],
   },
   'state-of-the-art-shitcode': {
@@ -1227,6 +1236,24 @@ export const projects: Projects = {
         ],
         date: '2023-10-11',
         link: { url: 'https://github.com/aronwalsh/MLforMaterials', caption: 'The course repository' },
+      },
+      {
+        title: 'The Turing Way\'s "From Zero to Binder!" workshop material (Sarah Gibson, The Alan Turing Institute) used this repository\'s anomaly-detection notebook as its example Binder link; the two workshops, in Manchester and London in March 2019, were attended by 30 people',
+        image: [
+          { srcPath: 'projects/homemade-machine-learning/achievements/24-turing-way-zero-to-binder-example-binder-link-2019-03-01.png' },
+          { srcPath: 'projects/homemade-machine-learning/achievements/24-turing-way-newsletter-march-2019-binder-workshops-2019-03-25.png' },
+        ],
+        date: '2019-03-01',
+        link: { url: 'https://github.com/the-turing-way/the-turing-way/blob/e696043861e09d04ee4703b69ce2674cfc5aa4c1/workshops/boost-research-reproducibility-binder/workshop-presentations/zero-to-binder.md', caption: 'The workshop material on GitHub' },
+      },
+      {
+        title: 'Baptiste Pesquet\'s Machine Learning Handbook, his main textbook for teaching machine learning at the French engineering schools ENSC, ENSEIRB-MATMECA and IOGS, builds its linear-regression example on this repository: "Inspired by Homemade Machine Learning by Oleksii Trekhleb"',
+        image: [
+          { srcPath: 'projects/homemade-machine-learning/achievements/25-pesquet-ml-handbook-inspired-by-homemade-machine-learning-2026-12-14.png' },
+          { srcPath: 'projects/homemade-machine-learning/achievements/25-pesquet-ml-handbook-textbook-for-ensc-enseirb-matmeca-iogs-2026-12-14.png' },
+        ],
+        date: '2026-12-14',
+        link: { url: 'https://www.bpesquet.fr/mlhandbook/algorithms/linear_regression.html#example-using-a-linear-model-to-predict-country-happiness', caption: 'The chapter' },
       },
     ],
   },
@@ -2245,6 +2272,17 @@ export const projects: Projects = {
         link: { url: 'https://github.com/statgen/localzoom/blob/develop/NOTICE.md', caption: 'LocalZoom\'s third-party code notice' },
       },
       {
+        title: 'LocalZoom, the Center for Statistical Genetics\' tool that recognizes the column names of users\' files with this repository\'s Levenshtein distance code, was used for regional association plots in a Genome Biology study (2026) and in a whole-genome study of 7,840 cystic-fibrosis patients (Zhou et al., 2023)',
+        image: [
+          { srcPath: 'projects/javascript-algorithms/achievements/150-genome-biology-2026-koller-apoa-iv-title-2026-07-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/150-genome-biology-2026-regional-plots-using-localzoom-2026-07-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/150-zhou-2023-cystic-fibrosis-whole-genome-title-page-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/150-zhou-2023-p43-locuszoom-with-the-localzoom-feature-2026-12-14.png' },
+        ],
+        date: '2026-07-14',
+        link: { url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC13647689/', caption: 'The Genome Biology article (PubMed Central)' },
+      },
+      {
         title: 'Cypress, the open-source browser testing framework, assigns users to A/B-testing cohorts with a weighted random function whose source code credits the Weighted Random article that explains this repository\'s implementation (since September 2022)',
         image: [
           { srcPath: 'projects/javascript-algorithms/achievements/129-cypress-weighted-choice-credit-2026-11-02.png' },
@@ -2374,6 +2412,19 @@ export const projects: Projects = {
         link: { url: 'https://github.com/mlibrary/medical-dictionary', caption: 'The dictionary\'s repository' },
       },
       {
+        title: 'The University of Michigan Library\'s Plain Language Medical Dictionary, whose search runs this repository\'s credited Levenshtein distance code, is listed in the U.S. Department of Veterans Affairs\' Health Literacy Resources and embedded in Grand Valley State University\'s consumer-health guide',
+        image: [
+          { srcPath: 'projects/javascript-algorithms/achievements/147-umich-plain-language-medical-dictionary-live-site-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/147-umich-medical-dictionary-served-main-js-levenshtein-credit-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/147-umich-medical-dictionary-search-calls-levenshtein-distance-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/147-va-health-literacy-resources-links-plain-language-medical-dictionary-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/147-gvsu-consumer-health-guide-embeds-plain-language-medical-dictionary-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/147-umich-library-blog-plmd-interviews-and-fuzzy-search-2020-04-29.png' },
+        ],
+        date: '2026-12-14',
+        link: { url: 'https://www.va.gov/LIBRARY/Health_Literacy_Resources.asp', caption: 'The VA\'s Health Literacy Resources' },
+      },
+      {
         title: 'Algorithm Visualizer, an interactive online platform that visualizes algorithms from code (over 49,000 GitHub stars), updated its algorithm descriptions "mostly from trekhleb/javascript-algorithms" and lists this repository as the first reference in 36 of its 70 algorithm descriptions (since December 2018)',
         image: [
           { srcPath: 'projects/javascript-algorithms/achievements/138-algorithm-visualizer-commit-768770d-2018-12-09.png' },
@@ -2435,6 +2486,68 @@ export const projects: Projects = {
         ],
         date: '2026-11-05',
         link: { url: 'https://developer.mozilla.org/fr/docs/Web/JavaScript/Guide/Data_structures', caption: 'MDN (French edition)' },
+      },
+      {
+        title: 'Researchers at Ashoka University (India) and the University of Sydney (Australia) reused two crash-reproduction test cases built on javascript-algorithms, javascript-algorithms-5 and javascript-algorithms-14, in the evaluation of their input-reduction technique (AutoDiDact, arXiv preprint, November 2026)',
+        image: [
+          { srcPath: 'projects/javascript-algorithms/achievements/144-autodidact-arxiv-2611-20969-abstract-2026-11-16.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/144-autodidact-authors-ashoka-university-university-of-sydney-2026-11-16.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/144-autodidact-table-2-javascript-algorithms-5-and-14-2026-11-16.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/144-autodidact-table-d1-javascript-algorithms-5-and-14-2026-11-16.png' },
+        ],
+        date: '2026-11-16',
+        link: { url: 'https://arxiv.org/abs/2611.20969', caption: 'The preprint on arXiv' },
+      },
+      {
+        title: 'La bonne alternance, a public apprenticeship service of the French Ministry of Labour (published by its DGEFP directorate), suggests corrections for mistyped email addresses in its application and training-center contact forms with email-misspelled, an npm library whose comparison code credits this repository\'s Levenshtein distance implementation',
+        image: [
+          { srcPath: 'projects/javascript-algorithms/achievements/145-la-bonne-alternance-application-form-suggests-email-corrections-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/145-la-bonne-alternance-a-propos-service-public-dgefp-ministere-du-travail-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/145-la-bonne-alternance-application-form-imports-email-misspelled-2026-12-07.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/145-la-bonne-alternance-application-form-calls-email-checker-2026-12-07.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/145-la-bonne-alternance-contact-form-calls-email-checker-2026-12-07.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/145-la-bonne-alternance-yarn-lock-email-misspelled-4-4-0-2026-12-07.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/145-la-bonne-alternance-issue-5599-email-suggestion-in-both-forms-2026-09-28.png' },
+        ],
+        date: '2026-12-08',
+        link: { url: 'https://github.com/mission-apprentissage/labonnealternance/blob/fb4296d98c8a424a9bcaaa1ac20f2311e013ba2b/ui/components/ItemDetail/CandidatureLba/CandidatureLbaModalBody.tsx#L342', caption: 'The application form on GitHub' },
+      },
+      {
+        title: 'In ClickHouse\'s published analysis of the GitHub event archive (all public GitHub events since 2011), ranked #18 of all repositories by star events, #10 counting only stars from accounts that opened at least ten pull requests, and in the top 50 by stars given in every year from 2018 to 2022 (#2 in 2018, #7 in 2021)',
+        image: [
+          { srcPath: 'projects/javascript-algorithms/achievements/146-clickhouse-top-repositories-by-star-events-18th-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/146-clickhouse-stars-from-accounts-with-10-pull-requests-10th-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/146-clickhouse-top-10-by-year-2018-2nd-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/146-clickhouse-gh-archive-dataset-abstract-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/146-clickhouse-top-50-of-2018-2nd-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/146-clickhouse-top-50-of-2021-7th-2026-12-14.png' },
+        ],
+        date: '2026-12-14',
+        link: { url: 'https://ghe.clickhouse.tech/', caption: 'ClickHouse: "Everything You Always Wanted To Know About GitHub"' },
+      },
+      {
+        title: 'AppMap\'s code scanner ships graph algorithms ported to TypeScript from this repository, with its MIT copyright notice; the port was made by Kevin Gilpin, AppMap\'s CTO and co-founder (pull request #56, merged December 3, 2021)',
+        image: [
+          { srcPath: 'projects/javascript-algorithms/achievements/148-appmap-scanner-algorithms-readme-credit-and-copyright-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/148-appmap-scanner-pr-56-graph-algorithms-ported-2021-12-03.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/148-appland-scanner-1-94-0-npm-2026-12-08.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/148-appland-scanner-1-94-0-detect-cycle-same-comments-2026-12-08.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/148-appland-scanner-1-94-0-circular-dependency-rule-calls-detect-cycle-2026-12-08.png' },
+        ],
+        date: '2021-12-03',
+        link: { url: 'https://github.com/getappmap/scanner/pull/56', caption: 'The pull request on GitHub' },
+      },
+      {
+        title: 'The Azure App Service diagnostics portal (AppLens), from Microsoft\'s Azure GitHub organization, used a string search adapted from this repository\'s Knuth–Morris–Pratt implementation, credited in its source, for its side-navigation search (added in April 2022, on the main branch by July 2022, replaced in August 2023)',
+        image: [
+          { srcPath: 'projects/javascript-algorithms/achievements/149-azure-applens-string-utilities-kmp-credit-2022-04-18.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/149-azure-applens-side-nav-search-calls-kmp-indexof-2022-04-18.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/149-gh-archive-azure-prs-1636-2206-merged-into-main-2026-12-15.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/149-azure-applens-main-merge-c4cb1a5-string-utilities-kmp-credit-2023-08-22.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/149-azure-applens-main-merge-c4cb1a5-side-nav-calls-indexof-2023-08-22.png' },
+        ],
+        date: '2022-04-18',
+        link: { url: 'https://github.com/Sneezry/Azure-AppServices-Diagnostics-Portal/blob/668d58fcdb49a7dcf524c40680a81f8498e2cc5f/AngularApp/projects/diagnostic-data/src/lib/utilities/string-utilities.ts', caption: 'The credited source (a public copy)' },
       },
     ],
   },
@@ -2660,6 +2773,17 @@ export const projects: Projects = {
       owner: 'trekhleb',
       repo: 'angular-library-seed',
     },
+    achievements: [
+      {
+        title: 'A Blackbaud engineer\'s fix to the UMD bundles of the company\'s SKY UX library builder lists this seed project and its companion article among the tutorials he followed (pull request #126, merged June 21, 2019; released in SKY UX Builder 3.7.0)',
+        image: [
+          { srcPath: 'projects/angular-library-seed/achievements/01-blackbaud-skyux-pr-126-tutorials-credit-article-and-seed-2019-06-21.png' },
+          { srcPath: 'projects/angular-library-seed/achievements/01-blackbaud-skyux-pr-126-fix-library-umd-bundle-generator-2019-06-21.png' },
+        ],
+        date: '2019-06-21',
+        link: { url: 'https://github.com/blackbaud/skyux-sdk-builder/pull/126', caption: 'The pull request on GitHub' },
+      },
+    ],
   },
   allbible: {
     id: 'allbible',
