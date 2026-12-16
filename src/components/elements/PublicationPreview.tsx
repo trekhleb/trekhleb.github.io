@@ -8,6 +8,7 @@ import { Publication } from '../../types/Publication';
 import Publisher from '../shared/Publisher';
 import { publishers } from '../../data/publishers';
 import Tooltip from '../shared/Tooltip';
+import { useIsLinkedTo } from '../../hooks/useIsLinkedTo';
 
 type PublicationPreviewProps = {
   publication: Publication | null;
@@ -17,6 +18,9 @@ const PublicationPreview = (
   props: PublicationPreviewProps,
 ): React.ReactElement | null => {
   const { publication } = props;
+
+  // Linked to by its anchor (e.g. from a "Featured in" logo on the home page), the row is outlined.
+  const isLinkedTo = useIsLinkedTo(publication?.id);
 
   if (!publication) {
     return null;
@@ -42,7 +46,12 @@ const PublicationPreview = (
   ) : null;
 
   return (
-    <li className="py-6">
+    <li id={publication.id} className="relative py-6">
+      {isLinkedTo ? (
+        // Drawn around the row's text, not on the row: the rows have no side padding, and their
+        // edges are the hairlines between them.
+        <span aria-hidden="true" className="pointer-events-none absolute -inset-x-4 inset-y-2 rounded-xl ring-2 ring-accent/50" />
+      ) : null}
       <h2 className="text-[17px] font-semibold leading-snug">
         <HyperLink link={publication.link} className="text-fg" hoverClassName="hover:text-accent">
           {publication.title}

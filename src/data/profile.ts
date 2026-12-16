@@ -1,6 +1,5 @@
 import { Profile } from '../types/Profile';
 import { socialLinks } from './socialLinks';
-import { Publisher } from '../types/Publication';
 
 export const profile: Profile = {
   firstName: 'Oleksii',
@@ -31,18 +30,20 @@ export const profile: Profile = {
       // which also lists articles and citations; the best-known names say it at a glance.
       heading: 'Featured in',
       label: 'including {hackerNewsFrontPages} **Hacker News** front pages, {javascriptWeeklyIssues} **JavaScript Weekly** issues and **GitHub\'s Octoverse 2018** report',
+      // Each logo opens one publication (its id in publications.ts): the first front page, the
+      // "best of the year" issue, a piece by the outlet's own editors where there is one.
       logos: [
-        Publisher.HackerNews,
-        Publisher.TechCrunch,
-        Publisher.Wikipedia,
-        Publisher.MozillaMDNWebDocs,
+        { publication: 'hacker-news-2018-05-23' },
+        { publication: 'techcrunch' },
+        { publication: 'wikipedia' },
+        { publication: 'mdn-2022' },
         // Named after its report: GitHub's "State of the Octoverse" 2018 ranked
         // javascript-algorithms second among the year's new open-source projects.
-        { publisher: Publisher.GitHubBlog, name: 'GitHub Octoverse' },
-        Publisher.JavaScriptWeekly,
-        Publisher.TowardsDataScience,
-        Publisher.KDnuggets,
-        Publisher.Changelog,
+        { publication: 'github-octoverse-2018', name: 'GitHub Octoverse' },
+        { publication: 'javascript-weekly-417' },
+        { publication: 'towards-data-science-2021-09-28' },
+        { publication: 'kdnuggets-2024-04-10' },
+        { publication: 'changelog-news-6' },
       ],
       link: { url: '/publications/', caption: 'All publications' },
     },

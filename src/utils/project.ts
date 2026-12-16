@@ -4,6 +4,7 @@ import projectStars from '../data/__generated__/projectStars.json';
 import { GitHubProjectStars, GitHubStars } from '../types/GitHubStars';
 import { Link } from '../types/Link';
 import { routes } from '../constants/routes';
+import { checkAnchorIDs } from './anchor';
 
 export function getGitHubProjectID(project: Project): string | null {
   if (
@@ -135,12 +136,10 @@ export function selectFeaturedProjects(projects: Projects, limit = 6): Project[]
   return selected;
 }
 
-// The ids a project page uses itself, which an achievement's anchor must not take: the main content
-// (MAIN_CONTENT_ID in PageLayout.tsx) and the "About" and "Achievements" headings (Project.tsx and
+// The ids a project page uses itself, besides every page's (see anchor.ts), which an achievement's
+// anchor must not take: the "About" and "Achievements" headings (Project.tsx and
 // ProjectAchievements.tsx; getProjectAchievementsLink links to the latter).
-const projectPageIDs = new Set<string>(['main', 'about', 'achievements']);
-
-const achievementIDFormat = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+const projectPageIDs = new Set<string>(['about', 'achievements']);
 
 // An achievement something on the site links to, and what links to it (for the error message).
 export type AchievementReference = {
@@ -161,20 +160,15 @@ export function findAchievementAnchorProblems(
   const idsByProject = new Map<string, Set<string>>();
 
   projectMapToArray(projects).forEach((project: Project) => {
-    const ids = new Set<string>();
-    (project.achievements || []).forEach((achievement: Achievement) => {
-      const { id } = achievement;
-      const where = `${project.id}/#${id} ("${(achievement.title || '').slice(0, 40)}…")`;
-      if (typeof id !== 'string' || !achievementIDFormat.test(id)) {
-        problems.push(`${where}: missing, or not a lowercase slug that starts with a letter`);
-      } else if (projectPageIDs.has(id)) {
-        problems.push(`${where}: the project page already uses this id`);
-      } else if (ids.has(id)) {
-        problems.push(`${where}: another achievement of the project has this id`);
-      }
-      ids.add(id);
-    });
-    idsByProject.set(project.id, ids);
+    const checked = checkAnchorIDs(
+      (project.achievements || []).map((achievement: Achievement) => ({
+        id: achievement.id,
+        where: `${project.id}/#${achievement.id} ("${(achievement.title || '').slice(0, 40)}…")`,
+      })),
+      projectPageIDs,
+    );
+    problems.push(...checked.problems);
+    idsByProject.set(project.id, checked.ids);
   });
 
   references.forEach((reference: AchievementReference) => {

@@ -8,9 +8,13 @@ import {
   findAchievementAnchorProblems,
   projectMapToArray,
 } from './src/utils/project';
+import { findPublicationAnchorProblems, PublicationReference } from './src/utils/publication';
 import { projects } from './src/data/projects';
+import { publications } from './src/data/publications';
+import { profile } from './src/data/profile';
 import { usedByEntities } from './src/data/usedBy';
 import { Project } from './src/types/Project';
+import { Highlight } from './src/types/Profile';
 import { UsedByEntity } from './src/types/UsedBy';
 
 export function onCreateNode(args: CreateNodeArgs): void {
@@ -108,22 +112,32 @@ async function createProjectPages(args: CreatePagesArgs): Promise<void> {
   });
 }
 
-// Achievements are linked to by their ids (/projects/<project>/#<id>, e.g. from the home page's
-// "Used and cited by"): a malformed or duplicate id, or a link to an achievement that is not there,
-// fails the build (and is reported while developing), so no link ships that lands nowhere.
-function checkAchievementAnchors(args: CreatePagesArgs): void {
-  const references: AchievementReference[] = usedByEntities.map((entity: UsedByEntity) => ({
-    ...entity.achievement,
-    from: `src/data/usedBy.ts: "${entity.name}"`,
-  }));
-  const problems: string[] = findAchievementAnchorProblems(projects, references);
+// Achievements and publications are linked to by their ids (/projects/<project>/#<id> from the home
+// page's "Used and cited by", /publications/#<id> from its "Featured in" logos): a malformed or
+// duplicate id, or a link to one that is not there, fails the build (and is reported while
+// developing), so no link ships that lands nowhere.
+function checkAnchors(args: CreatePagesArgs): void {
+  const achievementReferences: AchievementReference[] = usedByEntities.map(
+    (entity: UsedByEntity) => ({ ...entity.achievement, from: `src/data/usedBy.ts: "${entity.name}"` }),
+  );
+  const publicationReferences: PublicationReference[] = [];
+  (profile.highlights || []).forEach((highlight: Highlight) => {
+    (highlight.logos || []).forEach((logo) => publicationReferences.push({
+      id: logo.publication,
+      from: `src/data/profile.ts: a "${highlight.heading || highlight.label}" logo`,
+    }));
+  });
+  const problems: string[] = [
+    ...findAchievementAnchorProblems(projects, achievementReferences),
+    ...findPublicationAnchorProblems(publications, publicationReferences),
+  ];
   if (problems.length) {
-    args.reporter.panicOnBuild(`Achievement anchors:\n  ${problems.join('\n  ')}`);
+    args.reporter.panicOnBuild(`Anchors:\n  ${problems.join('\n  ')}`);
   }
 }
 
 export async function createPages(args: CreatePagesArgs): Promise<void> {
-  checkAchievementAnchors(args);
+  checkAnchors(args);
   await createPostPages(args);
   await createProjectPages(args);
 }

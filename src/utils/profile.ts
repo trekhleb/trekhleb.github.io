@@ -8,11 +8,14 @@ import {
   getGitHubProjectStars, getGitHubProjectStats, getTotalGetHubProjectStars, projectMapToArray,
 } from './project';
 import { numberToHeadlineString } from './numbers';
+import { getPublicationLink } from './publication';
 
 export type HighlightLogo = {
   publisher: Publisher,
   name: string,
   image?: Image,
+  // The publications page, opened at the publication.
+  link: Link,
 };
 
 // A caption as text pieces; numbers filled in from the data and **marked** words are emphasised.
@@ -132,11 +135,24 @@ export function resolveHighlights(
     researchPapers: countTag(publications, PublicationTag.ResearchCitation),
     books: countTag(publications, PublicationTag.BookCitation),
   };
+  const publicationsByID = new Map<string, Publication>();
+  publications.forEach((publication: Publication) => {
+    publicationsByID.set(publication.id, publication);
+  });
   return highlights
     .map((highlight: Highlight): ResolvedHighlight | null => {
-      const logos = (highlight.logos || []).map((logo): HighlightLogo => {
-        const { publisher, name } = typeof logo === 'string' ? { publisher: logo, name: logo } : logo;
-        return { publisher, name, image: publishers[publisher]?.logo };
+      // A logo whose publication is not there is left out (the build reports it).
+      const logos: HighlightLogo[] = [];
+      (highlight.logos || []).forEach((logo) => {
+        const publication = publicationsByID.get(logo.publication);
+        if (publication) {
+          logos.push({
+            publisher: publication.publisher,
+            name: logo.name || publication.publisher,
+            image: publishers[publication.publisher]?.logo,
+            link: getPublicationLink(publication.id),
+          });
+        }
       });
       // The highlighted project's own GitHub numbers ({forks}, {contributors}, {translations}).
       const project = highlight.starsOfProject ? projects[highlight.starsOfProject] : undefined;

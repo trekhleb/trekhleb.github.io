@@ -26,11 +26,10 @@ const PublicationsList = (props: PublicationsListProps): React.ReactElement | nu
     .map((publication) => (
       <PublicationPreview
         publication={publication}
-        // The date is part of the key because a publisher can run the same title more than once:
-        // JavaScript Weekly has featured "JavaScript Algorithms and Data Structures" three times.
-        // Without it those rows share a key, and React keeps the stale ones on screen when the
-        // list is filtered — the filter appears to do nothing.
-        key={`${publication.publisher}-${publication.title}-${publication.date}`}
+        // The id, unique on the page (the build checks it), and not the title: a publisher can
+        // run one title more than once (JavaScript Weekly has featured "JavaScript Algorithms and
+        // Data Structures" three times), and rows sharing a key stay on screen when filtered.
+        key={publication.id}
       />
     ));
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { FiLink } from '@react-icons/all-files/fi/FiLink';
 import { useLocation } from '@gatsbyjs/reach-router';
 
@@ -6,6 +6,7 @@ import { Achievement } from '../../types/Achievement';
 import Card from '../shared/Card';
 import CardMedia from '../shared/CardMedia';
 import { useFluidCoversByPaths } from '../../hooks/useFluidCoversByPaths';
+import { useIsLinkedTo } from '../../hooks/useIsLinkedTo';
 import FluidImage from '../shared/FluidImage';
 import CardMediaCarousel from '../shared/CardMediaCarousel';
 import ImageLightbox from '../shared/ImageLightbox';
@@ -40,17 +41,8 @@ const ProjectAchievement = (props: ProjectAchievementsProps): React.ReactElement
   const [syncIndex, setSyncIndex] = useState<number | undefined>(undefined);
   const mediaRef = useRef<HTMLDivElement>(null);
 
-  // Linked to by its anchor (e.g. from the home page's "Used and cited by"), the card shows a soft
-  // accent outline so the eye finds it among its neighbours. Read from the router rather than CSS
-  // :target, which the browser does not update when Gatsby navigates without a page load; and set
-  // after mount, since the built page knows no hash and React keeps the built page's attributes
-  // when it takes the page over, so a value read in the first render would never show.
-  const achievementID = achievement?.id;
-  const hash = location?.hash;
-  const [isLinkedTo, setIsLinkedTo] = useState<boolean>(false);
-  useEffect(() => {
-    setIsLinkedTo(!!achievementID && hash === `#${achievementID}`);
-  }, [hash, achievementID]);
+  // Linked to by its anchor (e.g. from the home page's "Used and cited by"), the card is outlined.
+  const isLinkedTo = useIsLinkedTo(achievement?.id);
 
   if (!achievement) {
     return null;

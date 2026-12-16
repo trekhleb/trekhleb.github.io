@@ -48,7 +48,7 @@ const Highlights = (props: HighlightsProps): React.ReactElement | null => {
       />
     ) : null;
 
-    const body = (
+    const head = (
       <>
         <span className="flex items-center justify-between gap-3">
           <span className={highlight.isHeading ? headingClasses : numberClasses}>
@@ -67,37 +67,57 @@ const Highlights = (props: HighlightsProps): React.ReactElement | null => {
             )))}
           </span>
         ) : null}
-        {highlight.logos && highlight.logos.length ? (
-          // Logo + name pairs flow and wrap freely (like the former "Featured in" strip); a pair
-          // never breaks — the longest one fits the narrowest column (320px phones). The names are
-          // the text, so the logos are decorative.
-          <span className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
-            {highlight.logos.map((logo: HighlightLogo) => (
-              <span key={logo.publisher} className="flex items-center gap-2.5 whitespace-nowrap text-sm font-medium leading-snug text-fg/80">
-                <span className="h-6 w-6 shrink-0 overflow-hidden rounded-md bg-subtle ring-1 ring-line" aria-hidden="true">
-                  <FluidImage image={logo.image} className="h-full w-full" />
-                </span>
-                <span className="min-w-0">{logo.name}</span>
-              </span>
-            ))}
-          </span>
-        ) : null}
       </>
     );
+
+    // Logo + name pairs flow and wrap freely (like the former "Featured in" strip); a pair never
+    // breaks — the longest one fits the narrowest column (320px phones). The names are the text,
+    // so the logos are decorative. Each pair opens its publication on the publications page.
+    const logos = highlight.logos && highlight.logos.length ? (
+      <span className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+        {highlight.logos.map((logo: HighlightLogo) => (
+          <HyperLink
+            key={logo.link.url}
+            link={logo.link}
+            formatted={false}
+            className="group/logo flex items-center gap-2.5 whitespace-nowrap text-sm font-medium leading-snug text-fg/80"
+          >
+            <span className="h-6 w-6 shrink-0 overflow-hidden rounded-md bg-subtle ring-1 ring-line" aria-hidden="true">
+              <FluidImage image={logo.image} className="h-full w-full" />
+            </span>
+            <span className="min-w-0 transition-colors duration-150 ease-out group-hover/logo:text-accent">
+              {logo.name}
+            </span>
+          </HyperLink>
+        ))}
+      </span>
+    ) : null;
 
     // In the desktop column the hairlines only separate rows, so the first row starts flush with
     // the top of the hero and the last one ends flush with its content.
     const rowClasses = `block py-5 ${isFirst ? 'lg:pt-0' : ''} ${isLast ? 'lg:pb-0' : ''}`;
 
+    // A linked row is one link. When its logos are links of their own, the row's link is only its
+    // head (the heading and the caption), and the space around the logos opens nothing.
+    let row: React.ReactNode = <div className={rowClasses}>{head}{logos}</div>;
+    if (link && url) {
+      row = logos ? (
+        <div className={rowClasses}>
+          <HyperLink link={link} className="group/stat block" formatted={false}>
+            {head}
+          </HyperLink>
+          {logos}
+        </div>
+      ) : (
+        <HyperLink link={link} className={`group/stat ${rowClasses}`} formatted={false}>
+          {head}
+        </HyperLink>
+      );
+    }
+
     return (
       <li key={highlight.value} className={`min-w-0 border-t border-line ${isFirst ? 'lg:border-t-0' : ''} ${spansRow ? 'sm:col-span-2 lg:col-span-1' : ''}`}>
-        {link && url ? (
-          <HyperLink link={link} className={`group/stat ${rowClasses}`} formatted={false}>
-            {body}
-          </HyperLink>
-        ) : (
-          <div className={rowClasses}>{body}</div>
-        )}
+        {row}
       </li>
     );
   });

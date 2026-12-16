@@ -109,6 +109,15 @@ export enum PublicationTag {
 }
 
 export type Publication = {
+  /**
+   * The publication's anchor on the publications page: /publications/#<id>. A lowercase slug,
+   * starting with a letter, that names the source: 'techcrunch', 'wikipedia'; a paper by its venue
+   * and year, 'dsn-2021'; a newsletter by its issue number, 'javascript-weekly-417'; and a date
+   * only to tell other repeats of one source apart, 'hacker-news-2018-05-23'. One that is also an
+   * achievement keeps the achievement's id. Unique on the page (the build checks it), and never
+   * changed once published: links point at it.
+   */
+  id: string;
   title: string;
   summary: string[];
   link: Link;

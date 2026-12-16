@@ -1,7 +1,10 @@
 import { Publication, PublicationTag, Publisher } from '../types/Publication';
 
+// Every publication needs an `id`, its anchor on the publications page: see the naming rule in
+// src/types/Publication.ts.
 export const publications: Publication[] = [
   {
+    id: 'itnext-2026-06-13',
     title: 'Run Claude Code\'s --dangerously-skip-permissions Flag Safely with Docker',
     summary: ['How to run Claude Code with the --dangerously-skip-permissions flag safely inside a Docker sandbox (claude-pod), keeping your home directory, SSH keys, and other projects invisible to the container.'],
     date: '2026-06-13',
@@ -12,6 +15,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'changelog-news-6',
     title: 'OkSo app in Changelog podcast',
     summary: ['My okso.app has been mentioned in the Changelog podcast #6'],
     date: '2022-08-01',
@@ -22,6 +26,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-417',
     title: 'JavaScript Algorithms and Data Structures',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #417 (Top code and tools of 2018)'],
     date: '2018-12-21',
@@ -32,6 +37,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'github-octoverse-2018',
     title: 'The State of the Octoverse: new open source projects in 2018',
     summary: ['GitHub\'s own report lists trekhleb/javascript-algorithms second among the ten new open-source projects of 2018 by stars in their first 28 days, and names it as an example of the projects with coding examples starred by those new to code.'],
     date: '2018-12-13',
@@ -42,6 +48,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'dice-insights',
     title: 'GitHub Review Shows JavaScript, Learning Are Top Trends in 2018',
     summary: ['Dice Insights on GitHub\'s 2018 review: "A JavaScript algorithms repo was second place" — the linked repository is trekhleb/javascript-algorithms.'],
     date: '2018-12-18',
@@ -53,6 +60,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'adtmag',
     title: 'JavaScript Dominated Open Source in 2018',
     summary: ['ADTmag (Application Development Trends) reproduces GitHub\'s "Top New Projects Based on Stars" chart and names trekhleb/javascript-algorithms among the top new projects of 2018.'],
     date: '2018-12-20',
@@ -63,6 +71,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'semish-2025',
     title: 'Investigando o Cognitive-Driven Development: Percepções sobre Legibilidade e Manutenção de Código',
     summary: ['A peer-reviewed SEMISH 2025 paper (Universidade Federal do Pará, SBC) whose code samples were extracted from my trekhleb/javascript-algorithms repository, chosen among repositories "with the highest number of stars, an indicator of quality and acceptance by the community" (section 4.2, footnote 1).'],
     date: '2025-07-20',
@@ -73,6 +82,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'porto-thesis-2020',
     title: 'Estudo comparativo de normas na área de danos estruturais causados por vibrações impulsivas',
     summary: ['An MSc dissertation in civil engineering (FEUP, Universidade do Porto, 2020) that adapts a figure from my article "Playing with Discrete Fourier Transform Algorithm in JavaScript" (Figure 5.6) and cites the article in its bibliography.'],
     date: '2020-07-09',
@@ -83,6 +93,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'iscience-2026',
     title: 'Epilepsy-IEDs: An automated machine learning model for detecting interictal epileptiform discharges from scalp electroencephalograms',
     summary: ['An iScience (Cell Press) paper that lists my trekhleb/machine-learning-octave repository in its Key Resources Table as the logistic-regression resource.'],
     date: '2026-06-22',
@@ -93,6 +104,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'maze-solver-paper',
     title: 'Maze Solver: A React-Based Pathfinding Visualization using BFS and DFS',
     summary: ['A student journal article (Mahatma Gandhi Institute of Technology, Hyderabad; Journal of Advancement in Data Computational Statistics and Data Analysis, 2025) that cites my trekhleb/javascript-algorithms repository.'],
     date: '2025-07-03',
@@ -103,6 +115,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'emse-2020',
     title: 'The significance of bug report elements',
     summary: ['Soltani, Hermans and Bäck (Leiden University) selected my GitHub project trekhleb/javascript-algorithms as one of the 50 most popular JavaScript projects on GitHub, by stars and forks, for the dataset of this peer-reviewed study: Table 4 lists the repository and Table 5 reports the mining of its issue tracker.'],
     date: '2020-09-14',
@@ -113,6 +126,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-535',
     title: 'js-image-carver: Content-Aware Image Resizer and Object Remover',
     summary: ['My GitHub project trekhleb/js-image-carver has been included to JavaScript Weekly newsletter issue #535'],
     date: '2021-04-23',
@@ -123,6 +137,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-618',
     title: 'JS Image Carver: Content-Aware Image Resizer and Object Remover ',
     summary: ['My GitHub project trekhleb/js-image-carver has been included to JavaScript Weekly newsletter issue #618'],
     date: '2022-12-09',
@@ -133,6 +148,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-549',
     title: 'A fun look at content-aware image resizing in JavaScript with seam carving',
     summary: ['My article "Content-aware image resizing in JavaScript" (trekhleb.dev) has been linked in the Quick Bits section of JavaScript Weekly newsletter issue #549'],
     date: '2021-07-30',
@@ -143,6 +159,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-633',
     title: 'Over 100 Algorithms and Data Structures Demonstrated in JS',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #633'],
     date: '2023-04-06',
@@ -153,6 +170,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-652',
     title: 'More than 100 Algorithms and Data Structures Demonstrated in JS',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #652'],
     date: '2023-08-17',
@@ -163,6 +181,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-709',
     title: '100+ Algorithms and Data Structures Demonstrated in JS',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #709'],
     date: '2024-10-17',
@@ -173,6 +192,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-387',
     title: 'JavaScript Algorithms and Data Structures',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #387 (the newsletter\'s first selection of the project)'],
     date: '2018-05-25',
@@ -183,6 +203,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-396',
     title: 'JavaScript Algorithms and Data Structures',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #396, with the editor\'s note "We linked this a couple of months ago but it has been substantially improved since then"'],
     date: '2018-07-27',
@@ -193,6 +214,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-466',
     title: 'Over 100 JavaScript Algorithms and Data Structures Demonstrated',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #466 (Code & Tools section)', 'The same issue also featured my GitHub project trekhleb/nano-neuron ("NanoNeuron: 7 Simple Functions to Demo Simple Machine Learning")'],
     date: '2019-12-06',
@@ -203,6 +225,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-517',
     title: 'Over 100 JavaScript Algorithms and Data Structures Demonstrated',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #517'],
     date: '2020-12-04',
@@ -213,6 +236,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-561',
     title: 'Over 100 Algorithms and Data Structures Demonstrated in JS',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #561'],
     date: '2021-10-22',
@@ -223,6 +247,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-570',
     title: 'Over 100 Algorithms and Data Structures Demonstrated in JS',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #570, "The Best of JavaScript Weekly in 2021" (Top Code & Tools of 2021 section)'],
     date: '2021-12-24',
@@ -233,6 +258,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-763',
     title: 'Over 150 Algorithms and Data Structures Demonstrated in JS',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included to JavaScript Weekly newsletter issue #763 ("Available in eighteen other written languages too")'],
     date: '2025-11-28',
@@ -243,6 +269,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'wikipedia',
     title: 'Seam carving',
     summary: ['My GitHub project trekhleb/js-image-carver is mentioned as an implementation example in the Wikipedia article about the Seam Carving algorithm.'],
     date: '2025-08-01',
@@ -253,6 +280,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'towards-data-science-2024-12-15',
     title: 'How X (Twitter) Designed Its Home Timeline API: Lessons to Learn',
     summary: ['A closer look at X’s API: fetching data, linking entities, and solving under-fetching.'],
     date: '2024-12-15',
@@ -266,6 +294,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'itnext-2024-07-15',
     title: 'System Design Sketches',
     summary: ['System design sketches for popular system design interview questions.'],
     date: '2024-07-15',
@@ -276,6 +305,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2023-04-07',
     title: 'JavaScript-algorithms: Algorithms and data structures implemented in JavaScript (github.com/trekhleb)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2023-04-07',
@@ -286,6 +316,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'techcrunch',
     title: 'TLDraw offers a collaborative whiteboard without any login',
     summary: ['My okso.app drawing app is mentioned in the TechCrunch article related to TLDraw app'],
     date: '2022-12-16',
@@ -296,6 +327,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2022-10-09',
     title: 'Data Structures Sketches (okso.app)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2022-10-09',
@@ -306,6 +338,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'dou-ukrainian-open-source',
     title: 'Ukrainian developers — about the benefits of participating in open source (in UA)',
     summary: ['The article discusses the growth and challenges of open-source development in Ukraine, highlighting notable Ukrainian contributors and projects, the community\'s role in fostering collaboration, and how open-source tools are being leveraged to support Ukraine'],
     date: '2022-02-03',
@@ -316,6 +349,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'codeproject',
     title: 'Content-Aware Image Resizing in JavaScript',
     summary: ['JavaScript implementation of so-called Seam Carving algorithm for content-aware image resizing'],
     date: '2022-01-19',
@@ -326,6 +360,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'mdn-2022',
     title: 'JavaScript data types and data structures',
     summary: [
       'My GitHub project trekhleb/javascript-algorithms is mentioned as an implementation example in the MDN Web Docs article.',
@@ -339,6 +374,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2021-10-22',
     title: 'JavaScript Algorithms and Data Structures (2018) (github.com/trekhleb)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2021-10-22',
@@ -349,6 +385,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2021-10-09',
     title: 'Free resources to promote your next startup (github.com/trekhleb)',
     summary: ['Published on Hacker News 2nd page. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2021-10-09',
@@ -359,6 +396,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2021-09-28',
     title: 'Show HN: Self-Parking Car Evolution (trekhleb.dev)',
     summary: ['Published on Hacker News 2nd page. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2021-09-28',
@@ -369,6 +407,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'towards-data-science-2021-09-28',
     title: 'Self-Parking Car in <500 Lines of Code',
     summary: ['Training the car to do self-parking using a genetic algorithm'],
     date: '2021-09-28',
@@ -381,6 +420,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2021-07-26',
     title: 'Binary representation of floating-point numbers (github.com/trekhleb)',
     summary: ['Published on Hacker News 2nd page. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2021-07-26',
@@ -391,6 +431,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'towards-data-science-2021-07-15',
     title: 'Binary representation of the floating-point numbers',
     summary: ['Interactive example of how the floating-point numbers like -27.156 are stored in binary format in a computer\'s memory'],
     date: '2021-07-15',
@@ -403,6 +444,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hackernoon-2021-04-30',
     title: 'Content-aware image resizing in JavaScript',
     summary: ['JavaScript implementation of so-called Seam Carving algorithm for the content-aware image resizing and object removal. A dynamic programming approach is applied to optimize the resizing time.'],
     date: '2021-04-30',
@@ -413,6 +455,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2021-04-25',
     title: 'Dynamic Programming vs. Divide-and-Conquer (2018) (trekhleb.dev)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2021-04-25',
@@ -423,6 +466,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2021-04-16',
     title: 'Content-aware image resizing in JavaScript (trekhleb.dev)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2021-04-16',
@@ -433,6 +477,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-in-plain-english',
     title: 'Content-Aware Image Resizing in JavaScript',
     summary: ['JavaScript implementation of so-called Seam Carving algorithm for the content-aware image resizing and object removal. A dynamic programming approach is applied to optimize the resizing time.'],
     date: '2021-04-16',
@@ -443,6 +488,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hackernoon-2020-12-06',
     title: 'How To Build Links Detector That Making Links in Your Book Clickable',
     summary: ['In this article I\'m solving the issue of making the printed links (i.e. in a book or in a magazine) clickable via your smartphone camera. We will use TensorFlow 2 Object Detection API to train a custom object detector model to find positions and bounding boxes of the sub-strings like https:// in the text image (i.e. in smartphone camera stream).'],
     date: '2020-12-06',
@@ -453,6 +499,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'towards-data-science-2020-12-01',
     title: 'Making the Printed Links Clickable Using TensorFlow 2 Object Detection API',
     summary: ['In this article I\'m solving the issue of making the printed links (i.e. in a book or in a magazine) clickable via your smartphone camera. We will use TensorFlow 2 Object Detection API to train a custom object detector model to find positions and bounding boxes of the sub-strings like https:// in the text image (i.e. in smartphone camera stream).'],
     date: '2020-12-01',
@@ -465,6 +512,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'towards-data-science-2020-07-04',
     title: 'NanoNeuron — 7 simple JS functions that explain how machines learn',
     summary: ['7 simple JavaScript functions that will give you a feeling of how machines can actually “learn”.'],
     date: '2020-07-04',
@@ -477,6 +525,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'kdnuggets-2020-07-03',
     title: 'Generating cooking recipes using TensorFlow and LSTM Recurrent Neural Network: A step-by-step guide',
     summary: ['A character-level LSTM (Long short-term memory) RNN (Recurrent Neural Network) is trained on ~100k recipes dataset using TensorFlow. The model suggested the recipes "Cream Soda with Onions", "Puff Pastry Strawberry Soup", "Zucchini flavor Tea", and "Salmon Mousse of Beef and Stilton Salad with Jalapenos". Yum!? Follow along this detailed guide with code to create your own recipe-generating chef.'],
     date: '2020-07-03',
@@ -487,6 +536,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'newline',
     title: '[Book] JavaScript Algorithms',
     summary: ['Pass your algorithms interview with confidence by learning data structures and algorithms in JavaScript. The book should help engineers to better prepare for tech interviews.', 'The sample chapter is indexed by Google Scholar (2026-10-25); the two citing works Scholar attributes to it — Dbux-PDG (IEEE VISSOFT 2022) and a PyScript benchmarking paper (IEEE UEMCON 2022) — cite the javascript-algorithms repository, which shares the book\'s title.'],
     date: '2020-07-02',
@@ -497,6 +547,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2020-06-22',
     title: 'Generating weird cooking recipes with TensorFlow (github.com/trekhleb)',
     summary: ['Published on Hacker News 2nd page. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2020-06-22',
@@ -507,6 +558,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'towards-data-science-2020-06-20',
     title: 'Generating cooking recipes using TensorFlow and LSTM Recurrent Neural Network: A step-by-step guide',
     summary: ['This article contains details of how the recipes generator LSTM model may be trained trained on Python using TensorFlow 2 with Keras API.'],
     date: '2020-06-20',
@@ -519,6 +571,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'dou-interview',
     title: 'How I work: Oleksii Trekhleb, Front-end Engineer at Uber (in UA)',
     summary: ['About my work, workspace organization, useful tools, life hacks and how I learn new technologies on my pet projects.'],
     date: '2020-06-10',
@@ -529,6 +582,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'kdnuggets-2020-06-26',
     title: 'Interactive Machine Learning Experiments',
     summary: ['A collection of interactive machine-learning experiments. Each experiment consists of Jupyter/Colab notebook (to see how a model was trained) and demo page (to see a model in action right in your browser).'],
     date: '2020-06-26',
@@ -539,6 +593,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'towards-data-science-2020-05-06',
     title: 'Interactive Machine Learning Experiments',
     summary: ['A collection of interactive machine-learning experiments. Each experiment consists of Jupyter/Colab notebook (to see how a model was trained) and demo page (to see a model in action right in your browser).'],
     date: '2020-05-06',
@@ -551,6 +606,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2019-12-06',
     title: 'NanoNeuron – simple JavaScript functions that explain how machines learn (github.com/trekhleb)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2019-12-06',
@@ -561,6 +617,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'itnext-2019-07-01',
     title: 'Creating React usePosition() hook for getting browser’s geolocation',
     summary: ['In this article I\'m explaining how to create React usePosition() hook to fetch and follow browser’s location.'],
     date: '2019-07-01',
@@ -571,6 +628,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'itnext-2019-05-01',
     title: 'Technical Interview Preparation Checklist',
     summary: ['This article is my attempt to summarize common technical interview process steps and to collect in one place some useful insights from recruiters that they normally send to applicants before the interviews.'],
     date: '2019-05-01',
@@ -581,6 +639,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'dou-2019-01-08',
     title: 'Homemade Machine Learning is a repository for learning ML in Python with a Jupyter demo',
     summary: ['Article about the project that contains examples of popular machine learning algorithms implemented in Python with mathematics behind them being explained.'],
     date: '2019-01-08',
@@ -591,6 +650,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'ai-time-journal',
     title: 'Homemade Machine Learning in Python',
     summary: ['Article about the project that contains examples of popular machine learning algorithms implemented in Python with mathematics behind them being explained.'],
     date: '2018-12-21',
@@ -601,6 +661,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'data-driven-investor-2018-12-21',
     title: 'Homemade Machine Learning in Python',
     summary: ['Article about the project that contains examples of popular machine learning algorithms implemented in Python with mathematics behind them being explained.'],
     date: '2018-12-21',
@@ -611,6 +672,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'data-driven-investor-2018-10-31',
     title: 'Machine Learning in MatLab/Octave',
     summary: ['MatLab/Octave examples of popular machine learning algorithms with code examples and mathematics behind them being explained.'],
     date: '2018-10-31',
@@ -621,6 +683,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'geeksforgeeks',
     title: 'Dynamic Programming vs Divide-and-Conquer',
     summary: ['In this article I’m trying to explain the difference/similarities between dynamic programming and divide and conquer approaches based on two examples: binary search and minimum edit distance (Levenshtein distance).'],
     date: '2018-09-19',
@@ -631,6 +694,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'dou-2018-09-04',
     title: 'Playground and Cheatsheet for Learning Python (in UA)',
     summary: ['Collection of Python scripts that are split by topics and contain code examples with explanations.'],
     date: '2018-09-04',
@@ -641,6 +705,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2018-07-20',
     title: 'Classic Algorithms Implemented in JavaScript (github.com/trekhleb)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2018-07-20',
@@ -651,6 +716,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'howigotjob',
     title: 'What I Learned In My Career Developing 50+ Web-Projects, Launching 2 Startups And 2 Open-Source Projects',
     summary: ['How to stay productive and to be open to new opportunities (career developing).'],
     date: '2018-07-09',
@@ -661,6 +727,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'itnext-2018-06-29',
     title: 'Permutations/Combinations Algorithms Cheat Sheets',
     summary: ['This article briefly describes the difference between mathematical permutations and combinations, explains the main idea behind permutations and combinations algorithms and contains links to algorithms implementation in JavaScript.'],
     date: '2018-06-29',
@@ -671,6 +738,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'itnext-2018-06-15',
     title: 'Dynamic Programming vs Divide-and-Conquer',
     summary: ['In this article I’m trying to explain the difference/similarities between dynamic programming and divide and conquer approaches based on two examples: binary search and minimum edit distance (Levenshtein distance).', 'Indexed by Google Scholar, where three theses cite it (2026-10-25): a University of Namur master\'s thesis (2020) and a Friedrich Schiller University Jena bachelor thesis written at the German Aerospace Center (2021) reproduce its Levenshtein-distance figure; a Juraj Dobrila University of Pula thesis (2018) adapts its dynamic-programming diagram.'],
     date: '2018-06-15',
@@ -681,6 +749,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2018-05-23',
     title: 'Algorithms and Data Structures Explained and Implemented in JavaScript (github.com/trekhleb)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2018-05-23',
@@ -691,6 +760,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'itnext-2018-05-21',
     title: 'Algorithms and Data Structures in JavaScript',
     summary: ['Algorithms and data structures implemented in JavaScript with explanations and links to further readings.'],
     date: '2018-05-21',
@@ -701,6 +771,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'tldr-devops',
     title: 'API Design of X (Twitter) Home Timeline',
     summary: ['My article about the API design of X (Twitter) home timeline has been included to TLDR Newsletter.'],
     date: '2024-12-13',
@@ -711,6 +782,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'towards-data-science-2021-10-07',
     title: 'Why is explainability so important right now?',
     summary: ['My article about the "Genetic algorithm learns how to park a car" has been mentioned in this Towards Data Science publication.'],
     date: '2021-10-07',
@@ -721,6 +793,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'itnext-2026-07-18',
     title: 'Yes-Brainer: A Council of AI Models',
     summary: ['A council of AI models for the decisions that aren\'t no-brainers — models answer in parallel, debate to consensus, or get judged to a verdict. The article explains the ideas behind my yesbrainer.ai project.'],
     date: '2026-07-18',
@@ -731,6 +804,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'sidebar-io',
     title: 'Yes-Brainer: A Council of AI Models',
     summary: ['My yesbrainer.ai project has been featured on Sidebar — the five best design and front-end links of the day.'],
     date: '2026-07-17',
@@ -741,6 +815,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hanbit-interview-book',
     title: 'Developer Technical Interview Notes',
     summary: ['A tech-interview preparation book published by Hanbit Media (South Korea) that cites my GitHub project trekhleb/javascript-algorithms.'],
     date: '2025-04-07',
@@ -751,6 +826,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'juejin-article',
     title: '万星开源推荐: JavaScript Algorithms',
     summary: ['A dedicated article on Juejin (掘金), a major Chinese developer platform, about my GitHub project trekhleb/javascript-algorithms.'],
     date: '2024-11-03',
@@ -761,6 +837,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'easys-git-book',
     title: 'Easys Git & GitHub book',
     summary: ['A Git & GitHub handbook published by Easys Publishing (South Korea) that cites my GitHub project trekhleb/javascript-algorithms.'],
     date: '2024-08-09',
@@ -771,6 +848,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'zenn-ai-shift',
     title: 'AI Shift engineering blog (CyberAgent group)',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been referenced in the AI Shift (CyberAgent group, Japan) corporate engineering blog on Zenn.'],
     date: '2024-07-01',
@@ -781,6 +859,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'arxiv-2024',
     title: 'Automated Parking Planning with Vision-Based BEV Approach',
     summary: ['The research paper on automated parking (arXiv:2406.15430) that cites my GitHub project trekhleb/self-parking-car-evolution.'],
     date: '2024-05-24',
@@ -791,6 +870,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'msr-2024',
     title: 'CrashJS: A NodeJS Benchmark for Automated Crash Reproduction',
     summary: ['A peer-reviewed paper from the 21st International Conference on Mining Software Repositories (MSR 2024) that uses my GitHub project trekhleb/javascript-algorithms in its benchmark of real-world JavaScript crashes.'],
     date: '2024-04-15',
@@ -802,6 +882,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'sbft-2024',
     title: 'SynTest-JavaScript: Automated Unit-Level Test Case Generation for JavaScript',
     summary: ['A peer-reviewed tool paper from the 17th ACM/IEEE International Workshop on Search-Based and Fuzz Testing (SBFT 2024), by TU Delft, that uses my GitHub project trekhleb/javascript-algorithms as one of the benchmark subject systems.'],
     date: '2024-04-14',
@@ -813,6 +894,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'sbes-2023',
     title: 'Analyzing a Semantics-Aware Bug Seeding Tool\'s Efficacy: A qualitative study with the SemSeed tool',
     summary: ['A peer-reviewed paper from the XXXVII Brazilian Symposium on Software Engineering (SBES 2023) that references my GitHub project trekhleb/javascript-algorithms.'],
     date: '2023-09-25',
@@ -823,6 +905,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'wiley-book',
     title: 'Introduction to Programming for the Organic Chemist',
     summary: ['A chapter in the Wiley book "Enabling Tools and Techniques for Organic Synthesis" (by Jason M. Stevens, Bristol Myers Squibb) that cites my GitHub project trekhleb/learn-python.'],
     date: '2023-08-31',
@@ -833,6 +916,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'tu-delft-thesis-2023',
     title: 'JavaScript Algorithms cited in a TU Delft Research Project thesis',
     summary: ['A TU Delft Computer Science research project thesis (E. Li, 2023) that cites my GitHub project trekhleb/javascript-algorithms.'],
     date: '2023-06-25',
@@ -843,6 +927,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'medium-every-javascript-algorithm',
     title: 'Every JavaScript Algorithm',
     summary: ['A dedicated Medium article that profiles my GitHub project trekhleb/javascript-algorithms and walks through its algorithm collection.'],
     date: '2023-04-11',
@@ -853,6 +938,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'ssbse-2022',
     title: 'Guess What: Test Case Generation for Javascript with Unsupervised Probabilistic Type Inference',
     summary: ['A peer-reviewed paper from the 14th International Symposium on Search-Based Software Engineering (SSBSE 2022), published in Springer\'s Lecture Notes in Computer Science, that uses my GitHub project trekhleb/javascript-algorithms for test case generation experiments.'],
     date: '2022-11-15',
@@ -863,6 +949,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'vissoft-2022',
     title: 'Dbux-PDG: An Interactive Program Dependency Graph for Data Structures and Algorithms',
     summary: ['A peer-reviewed paper from the IEEE Working Conference on Software Visualization (VISSOFT 2022) that uses algorithms from my GitHub project trekhleb/javascript-algorithms as its analysis examples.', 'Reference 23 of the paper reads "Trekhleb, Oleksii. (2018) Javascript algorithms. [Online]. Available: https://github.com/trekhleb/javascript-algorithms".'],
     date: '2022-10-03',
@@ -874,6 +961,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'itnext-2018-08-18',
     title: 'Top 33 JavaScript Projects on GitHub (August 2018)',
     summary: ['My list of the top 33 JavaScript projects on GitHub as of August 2018.', 'Cited in 2021 by Moog, Demmel, Backes and Fass (Saarland University / CISPA Helmholtz Center) in their IEEE/IFIP DSN paper as the source of the "popular GitHub projects" from which they collected regular JavaScript files to train their detectors.'],
     date: '2018-08-18',
@@ -884,6 +972,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'dsn-2021',
     title: 'Statically Detecting JavaScript Obfuscation and Minification Techniques in the Wild',
     summary: ['A peer-reviewed paper from the 51st Annual IEEE/IFIP International Conference on Dependable Systems and Networks (DSN 2021) that cites my article "Top 33 JavaScript Projects on GitHub" as the source of the popular GitHub projects used to build its corpus of regular JavaScript files (reference 46).'],
     date: '2021-06-21',
@@ -894,6 +983,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'acsac-2020',
     title: 'Understanding Promotion-as-a-Service on GitHub',
     summary: ['A peer-reviewed paper from the 36th Annual Computer Security Applications Conference (ACSAC 2020; Tsinghua University, University of Delaware, Virginia Tech, UT Dallas, UC Irvine, Fudan University) on paid fake-star services. Its Table 2 lists my GitHub project trekhleb/homemade-machine-learning (8,749 stars in December 2018) among the well-known "Popular Author" repositories — beside Facebook Research\'s and Alibaba\'s — that fake accounts star in order to look like normal users.'],
     date: '2020-12-08',
@@ -904,6 +994,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'uemcon-2022',
     title: 'Performance Benchmarking of PyScript and Comparative Results with Javascript',
     summary: ['A peer-reviewed paper from the 2022 IEEE 13th Annual Ubiquitous Computing, Electronics & Mobile Communication Conference (UEMCON) that benchmarks PyScript against JavaScript and cites my GitHub project trekhleb/javascript-algorithms (reference 13).'],
     date: '2022-10-26',
@@ -914,6 +1005,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'iciss-2019',
     title: 'Development of an Educational Mobile Game Applications for Grade 5 for Knowledge Channel Inc.',
     summary: ['A peer-reviewed paper from the 2nd International Conference on Information Science and Systems (ICISS 2019, ACM; Technological Institute of the Philippines). Its Section 2.4 describes the Fisher–Yates shuffle used to randomise questions, items and assets in the mobile games and cites the fisher-yates implementation in my GitHub project trekhleb/javascript-algorithms as its source (references 16 and 17).'],
     date: '2019-03-16',
@@ -924,6 +1016,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'kiice-2022',
     title: 'Psalm Text Generator Comparison Between English and Korean Using LSTM Blocks in a Recurrent Neural Network',
     summary: ['A paper from the Korea Institute of Information and Communication Engineering 2022 Fall Conference (Hanbat National University) that cites the "Shakespeare Text Generation (using RNN LSTM)" notebook from my GitHub project trekhleb/machine-learning-experiments as a demonstration of RNN/LSTM text generation (reference 4).'],
     date: '2022-10-27',
@@ -934,6 +1027,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'unamur-thesis',
     title: 'CHATssistant: un agent conversationnel pour l\'apprentissage de la programmation',
     summary: ['A master\'s thesis in computer science (data science) at the University of Namur, Belgium (Maxime Dalla Valle and Antoine Jacques, 2020), whose Figure 14 reproduces the Levenshtein-distance example from my article "Dynamic Programming vs Divide-and-Conquer" and cites it.'],
     // Only the award year of the thesis is known
@@ -945,6 +1039,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'unipu-thesis',
     title: 'Komparacija metoda za oblikovanje algoritma (Comparison of Algorithm Design Methods)',
     summary: ['An undergraduate thesis at the Faculty of Informatics, Juraj Dobrila University of Pula, Croatia (Maja Mandarić, defended 2018-09-26), whose Figure 8 on dynamic programming is "adapted from (Trekhleb, n.d.)" — my article "Dynamic Programming vs Divide-and-Conquer" — and which cites it.'],
     date: '2018-09-26',
@@ -955,6 +1050,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'dlr-jena-thesis',
     title: 'Entwicklung einer nutzergestützten Matching-Software zum Datenaustausch zwischen APIs',
     summary: ['A bachelor thesis at Friedrich Schiller University Jena, written at the German Aerospace Center (DLR) Institute of Data Science (Max Möbius, 2021-03-24; open access on DLR\'s electronic library), whose Figure 3 reproduces the Levenshtein-distance matrix from my article "Dynamic Programming vs Divide-and-Conquer" and cites it as reference 16.'],
     date: '2021-03-24',
@@ -965,6 +1061,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'sac-2024',
     title: 'SBOM Generation Tools Under Microscope: A Focus on the npm Ecosystem',
     summary: ['A peer-reviewed paper from the 39th ACM/SIGAPP Symposium on Applied Computing (SAC 2024; Idaho State University) that evaluates four SBOM generators on the 50 most-starred JavaScript npm projects it found on GitHub. Its Table 2 lists my GitHub project trekhleb/javascript-algorithms first (174 thousand stars, 1,783 kLOC, 11 npm packages), ahead of Bootstrap, three.js and Express.'],
     date: '2024-05-21',
@@ -975,6 +1072,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'vuw-thesis',
     title: 'Investigating Configurations for Automated Crash Reproduction in JavaScript',
     summary: ['A PhD thesis in engineering at Victoria University of Wellington, New Zealand (Philip Oliver, 2024; DOI 10.26686/wgtn.27633654). Its CrashJS benchmark reuses the SynTest-JavaScript dataset, for which five JavaScript projects with high star counts were selected from GitHub: Commander.js, Express, Moment.js, my GitHub project trekhleb/javascript-algorithms, and Lodash.'],
     date: '2024-11-07',
@@ -985,6 +1083,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'utrecht-thesis',
     title: 'Think & Play: Classifying left and right hand motor imagery EEG signals by using dry electrodes for real-time BCI gaming',
     summary: ['A master\'s thesis in Artificial Intelligence at Utrecht University, Faculty of Science (Hunter Sterk, 16 June 2022; research supported by Sogeti), which cites my article "Playing with Discrete Fourier Transform Algorithm in JavaScript" as the source of its Figure 3.9, the Fourier transform of EEG data (reference 63).'],
     date: '2022-06-16',
@@ -995,6 +1094,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'vcu-thesis',
     title: 'Smart City Management Using Machine Learning Techniques',
     summary: ['A Master of Science thesis in Electrical and Computer Engineering at Virginia Commonwealth University, Richmond (Mostafa Zaman, December 2022; advisor Dr Sherif Abdelwahed; DOI 10.25772/QA5Q-SX30), whose Figure 2 "A map of Machine learning techniques" is the map from my GitHub project trekhleb/homemade-machine-learning, cited as reference 88.'],
     date: '2022-12',
@@ -1005,6 +1105,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'strathmore-dissertation',
     title: 'Law, artificial intelligence, & liability: Assessing the correspondence between Kenyan law and civil liability for autonomous artificially intelligent systems',
     summary: ['An undergraduate (Bachelor of Laws) research dissertation at Strathmore University Law School, Nairobi (Beatrice Shako, March 2024; supervisor Mr Juan Riofrio; published in the SU+ repository in 2025), which cites my project trekhleb/homemade-machine-learning as its example of an open-source machine-learning library that dispersed contributors can modify (footnote 142).'],
     date: '2024-03',
@@ -1015,6 +1116,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'ufes-thesis',
     title: 'Implementação de Algoritmos de Correção Automática de Tom',
     summary: ['An electrical-engineering graduation project (Projeto de Graduação) at the Universidade Federal do Espírito Santo, Vitória, Brazil (Marcos Corrêa Barcelos Junior, approved 11 December 2020; advisor Prof. Dr. Jorge Leonid Aching Samatelo), on automatic pitch correction, which cites my article "Playing with Discrete Fourier Transform Algorithm in JavaScript" as the source of one of its illustrations.'],
     date: '2020-12-11',
@@ -1025,6 +1127,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'imanager-journal',
     title: 'Top Hill Method - A New Sorting Approach to Reduce Execution Time',
     summary: ['A journal article in i-manager\'s Journal on Software Engineering, vol. 12 no. 4, April–June 2018 (Sandeep Kumar Sharma, Poornima University, Jaipur, and Debabrat Bharali, Assam Down Town University, Guwahati; DOI 10.26634/jse.12.4.14588), which cites the Linked List page of my project trekhleb/javascript-algorithms as its reference for the data structure its sorting method is built on (reference 3).'],
     date: '2018-06',
@@ -1035,6 +1138,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'uab-thesis',
     title: 'NexttPOS Delivery App: Aplicació mòbil per a la restauració',
     summary: ['A bachelor\'s final project (Treball de Fi de Grau) in Computer Engineering at the Universitat Autònoma de Barcelona, Escola d\'Enginyeria (Daniel Muñoz Vidal, February 2019; tutor Lluís Gesa Boté), a delivery app whose routing solves the Travelling Salesman Problem; it cites my project trekhleb/javascript-algorithms as its reference for the problem (reference 15).'],
     date: '2019-02-12',
@@ -1045,6 +1149,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'iscram-2021',
     title: 'Software Requirements for Disaster Management Systems: A Study of Literature and Practice',
     summary: ['A paper in the proceedings of ISCRAM 2021, the 18th International Conference on Information Systems for Crisis Response and Management (Bruna Diirr, UNIRIO; Vânia de Oliveira Neves, UFF; Marcus Vinícius Vasconcelos de Almeida Cunha, Ana Beatriz Kapps dos Reis and Jairo Francisco de Souza, UFJF; Virginia Tech, Blacksburg, 2021, pp. 1042–1054), whose repository mining lists my COVID-19 Dashboard repository (trekhleb/covid-19) among the GitHub projects studied (Table 4, R38, Group 2: projects with 100 to 249 stars).'],
     date: '2021',
@@ -1055,6 +1160,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'johns-hopkins-course',
     title: 'Software Carpentry (EN.540.635), Lecture 12: Data Mining, APIs, and an Introduction to Machine Learning',
     summary: ['Lecture slides of Software Carpentry (EN.540.635), a 3-credit, peer-taught course for new graduate students in Chemical and Biomolecular Engineering at Johns Hopkins University (Whiting School of Engineering), whose slide "Machine Learning… in a Nut Shell" (slide 31 of 37) reproduces the Machine Learning Map of my project trekhleb/homemade-machine-learning and cites the repository.'],
     date: '2023-11',
@@ -1065,6 +1171,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'german-environment-agency',
     title: 'POP-Profiling – Kontaminationen auf der Spur (TEXTE 07/2026)',
     summary: ['The final report of a research project commissioned by the German Environment Agency (Umweltbundesamt) on using artificial-intelligence methods to profile PCB contamination (Alexander Blume, Dornier Power and Heat GmbH; Prof. Dr. Benny Selle, Berliner Hochschule für Technik; completed September 2024, published January 2026), which names the Machine Learning Map of my project trekhleb/homemade-machine-learning among the five sources of its overview figure of machine-learning methods (Figure 9) and lists it in its references.'],
     date: '2026-01',
@@ -1075,6 +1182,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'epo-search-report',
     title: 'European search report on EP 4 566 493 A1, "Method and system for providing recipes for cooking" (BSH Hausgeräte GmbH)',
     summary: ['The European Patent Office\'s search report on BSH Hausgeräte\'s European patent application for generating cooking recipes with a trained recipe generator (application EP 23 21 5292, filed December 2023) lists my article "Generating cooking recipes using TensorFlow and LSTM Recurrent Neural Network: A step-by-step guide" (KDnuggets) among the five documents considered relevant: category A (technological background), claims 1–16, "the whole document". The search was completed in Munich on 7 May 2024 and published with the application on 11 June 2025.'],
     date: '2025-06-11',
@@ -1085,6 +1193,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'university-of-split-textbook',
     title: 'Uvod u umjetnu inteligenciju (Introduction to Artificial Intelligence)',
     summary: ['A university textbook in the University of Split textbook series (Darko Stipaničev, Ljiljana Šerić and Maja Braović; Faculty of Electrical Engineering, Mechanical Engineering and Naval Architecture, Split; approved by the University Senate in December 2020; first edition November 2021; ISBN 978-953-290-108-5), whose worked example of anomaly detection in server latency and throughput (Figure 6-28, footnote 102) is adapted from my project trekhleb/machine-learning-octave.'],
     date: '2021-11',
@@ -1095,6 +1204,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'columbia-nyspi',
     title: 'A Hierarchical Feature Extraction Pipeline using Resting-state fMRI for Autism Classification',
     summary: ['A talk at the 2019 New York Scientific Data Summit (June 12–14, 2019; hosted by Columbia University\'s Data Science Institute; a series established by Brookhaven National Laboratory) by Qian Wang, Jongwoo Choi and Xiaofu He (New York State Psychiatric Institute and Columbia University), whose classification method (random-forest feature selection with a logistic-regression classifier, slide 17) links the logistic-regression implementation of my project trekhleb/machine-learning-octave.'],
     date: '2019-06',
@@ -1105,6 +1215,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'umiami-lecture',
     title: 'Catch the Replay: Santiago Ortiz\'s Data Citizens Lecture',
     summary: ['The University of Miami\'s Frost Institute for Data Science & Computing on the opening lecture of the second year of its Data Citizens distinguished lecture series (Santiago Ortiz, September 23, 2021; host Professor Alberto Cairo): in the part "How Machines \'Think\' About Data" the lecturer used my article "Content-Aware Image Resizing in JavaScript" to explain the seam-carving algorithm, and the page lists the article among the references mentioned in the lecture.'],
     date: '2021-09-24',
@@ -1115,6 +1226,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'icici-2026',
     title: 'Code-Flow: Leveraging AI-Assisted Visualization and Knowledge-Graph Integration for Enhanced Code Understanding Within the IDE',
     summary: ['A paper at the 2026 4th International Conference on Inventive Computing and Informatics (ICICI), Bangalore, 10–12 June 2026 (Meena Rhoshini C, Catherine Jessie J, Tharun M, Geetha M, Senthamizhselvi S and S. Pavithra; IEEE; DOI 10.1109/ICICI68773.2026.11581039), whose full text, as indexed by Google Scholar, contains the address of my project trekhleb/javascript-algorithms.'],
     date: '2026-06-10',
@@ -1125,6 +1237,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'siml-2026',
     title: 'On the Usage of Emojis to Signal Activism in GitHub Repositories',
     summary: ['A paper at the 2026 International Conference on Smart Computing, IoT and Machine Learning (SIML), Surakarta, Indonesia, 10–11 June 2026 (Amri Zadi Hudaya, Youmei Fan, Raula Gaikovina Kula, Yusuf Sulistyo Nugroho and Kenichi Matsumoto; IEEE; DOI 10.1109/SIML69834.2026.11621497), on emoji in GitHub README files signalling support for social movements, whose full text, as indexed by Google Scholar, contains the phrase "led by javascript-algorithms (193,622 stars)" — my project trekhleb/javascript-algorithms, identified by its star count.'],
     date: '2026-06-10',
@@ -1135,6 +1248,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'mcmaster-thesis',
     title: 'The Response of Mobile Applications to Crisis in Canada',
     summary: ['A Master of Science (eHealth) thesis at McMaster University, Hamilton, Canada (Noella Noronha, August 2020). Its COVID-19 chapter reviews the online dashboards that let the public follow the pandemic and cites my COVID-19 Dashboard (trekhleb.github.io/covid-19) among them (reference 43).'],
     date: '2020-08',
@@ -1145,6 +1259,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'bth-thesis',
     title: 'Sandbox evasion in web browsers: A research paper on detection of sandbox evasion attacks in web browsers using convolutional neural network',
     summary: ['A master\'s thesis in computer security at Blekinge Institute of Technology, Karlskrona, Sweden (Christoffer Persson and Martin Philipsson, October 2024; supervisor Dr Dragos Ilie; in cooperation with Knowit Cybersecurity & Law), whose Table 3.3 lists my GitHub project trekhleb/javascript-algorithms among the repositories used as "good" (benign) code to build the training and test datasets of its sandbox-evasion detector.'],
     date: '2024-10-28',
@@ -1155,6 +1270,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'snu-thesis',
     title: 'Sound-based Remote Manufacturing Process Monitoring using Convolutional Neural Network (CNN)',
     summary: ['A doctoral dissertation in engineering at Seoul National University, Department of Mechanical and Aerospace Engineering, Graduate School (Jisoo Kim, February 2021), which cites my article "Playing with Discrete Fourier Transform Algorithm in JavaScript" as the source of its Figure 16 "Concept of Fourier Transform" (reference 85).'],
     date: '2021-02',
@@ -1165,6 +1281,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'drexel-thesis',
     title: 'On the Real-World Interactivity Potential of Minimalistic Knitted Sensors at the Intersection of Artificial Intelligence and User Experience',
     summary: ['A PhD dissertation at Drexel University, Philadelphia (Denisa Qori McDonald, December 2021; DOI 10.17918/00000901), whose Figure 3.2, an example of the Levenshtein distance algorithm, is the "Saturday to Sunday" edit-distance illustration from the Levenshtein Distance page of my project trekhleb/javascript-algorithms, cited as reference 130 ("Trekhleb, Oleksii. Levenshtein distance").'],
     date: '2021-12',
@@ -1175,6 +1292,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'buet-thesis',
     title: 'Mitigation of subway induced vibrations using wave barriers',
     summary: ['A Master of Science thesis in civil engineering (geotechnical) at Bangladesh University of Engineering and Technology, Dhaka (Mahbubah Ahmed, 2023; repository date 2023-10-16), which cites my article "Playing with Discrete Fourier Transform Algorithm in JavaScript" (its Medium copy) as the source of its Figure 2.7, a view of a signal in the time and frequency domains.'],
     date: '2023-10',
@@ -1185,6 +1303,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'metropolia-thesis',
     title: 'Combining GPS and sensors to determine mode of transportation',
     summary: ['A Bachelor of Engineering thesis in Information Technology at Metropolia University of Applied Sciences, Helsinki (Gajalakshan Chandrasegaran, 6 March 2023; 1,186 downloads on Theseus as of 2026-10-26), which lists my article "Gyro-web: Accessing the device orientation in JavaScript" first among its picture references.'],
     date: '2023-03-06',
@@ -1195,6 +1314,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'lille-thesis',
     title: 'Etude expérimentale du couplage entre horloge circadienne et métabolisme',
     summary: ['A doctoral thesis in biology (molecular and cellular aspects) at Université de Lille, defended on 18 December 2024 (Alan Vandenberghe; supervisors Prof. Marc Lefranc and Dr Alessandro Furlan; HAL tel-05424736), which cites the French Fourier Transform page of my project trekhleb/javascript-algorithms as the source of its Figure 2-11, the discrete Fourier transform applied to a measured signal.'],
     date: '2024-12-18',
@@ -1205,6 +1325,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'koblenz-thesis',
     title: 'Hands-free text editing using voice and gaze',
     summary: ['A master\'s thesis in Web Science at Universität Koblenz-Landau, Institute for Web Science and Technologies (Sabin Bhattarai, December 2019; supervisors Prof. Dr. Steffen Staab and Korok Sengupta), which cites the Levenshtein Distance page of my project trekhleb/javascript-algorithms as its reference for the edit-distance metric used in its evaluation (reference 46).'],
     date: '2019-12',
@@ -1215,6 +1336,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hagenberg-thesis',
     title: 'Explainability of Neural Networks – A Novel Method for Language Models',
     summary: ['A master\'s thesis in the Interactive Media programme at the University of Applied Sciences Upper Austria (FH Oberösterreich), Hagenberg Campus (Christina Grafeneder, June 2019; supervisor FH-Prof. Mag. DI Dr. Andreas Stöckl), whose first character-level LSTM language model was trained on the code of my project trekhleb/javascript-algorithms merged with PubNub\'s JavaScript SDK (Section 6.1.1, footnote 2).'],
     date: '2019-06',
@@ -1225,6 +1347,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'porto-thesis-2021',
     title: 'Designing an Extensible PBT Framework to Support Multiple Search Strategies',
     summary: ['A master\'s dissertation (Mestrado Integrado em Engenharia Informática e Computação) at the Faculty of Engineering of the University of Porto (Rui Jorge Leão Guedes, 28 July 2021; supervisor Prof. Hugo Sereno Ferreira; DOI 10.34626/qf8v-q994), which uses the Stack implementation from my project trekhleb/javascript-algorithms as one of its six evaluation benchmarks for property-based-testing search strategies (Section 7.3.2.2 and Table 7.2; results in Section 7.5.2 and Appendix C).'],
     date: '2021-07-28',
@@ -1235,6 +1358,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'changelog-2022-07-29',
     title: 'A drawing app to express, grasp, and organize your thoughts and ideas',
     summary: ['My okso.app drawing app has been featured in the Changelog News.'],
     date: '2022-07-29',
@@ -1245,6 +1369,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'changelog-2018-05-28',
     title: 'Algorithms and data structures implemented in JS',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been logged in Changelog News by the editor (2018-05-28).'],
     date: '2018-05-28',
@@ -1255,6 +1380,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'changelog-2021-10-06',
     title: 'A self-parking car in 500 lines of code',
     summary: ['My article about trekhleb/self-parking-car-evolution has been featured in Changelog News.'],
     date: '2021-10-06',
@@ -1265,6 +1391,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'changelog-2021-10-25',
     title: 'Content-aware image resizing in JavaScript',
     summary: ['My article about the seam-carving algorithm (trekhleb/js-image-carver) has been featured in Changelog News.'],
     date: '2021-10-25',
@@ -1275,6 +1402,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-newsletter-412',
     title: 'Classic Algorithms Implemented in JavaScript',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been included in Hacker Newsletter issue #412 (Learn section).'],
     date: '2018-07-27',
@@ -1285,6 +1413,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-newsletter-483',
     title: 'NanoNeuron – simple JavaScript functions that explain how machines learn',
     summary: ['My GitHub project trekhleb/nano-neuron has been included in Hacker Newsletter issue #483 (Favorites section).'],
     date: '2019-12-13',
@@ -1295,6 +1424,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hellogithub-26',
     title: 'javascript-algorithms: 包含了多种基于 JavaScript 的算法与数据结构',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been featured in HelloGitHub Vol. 26 (entry 13, JavaScript section).'],
     date: '2018-05-28',
@@ -1305,6 +1435,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'ruanyf-weekly-8',
     title: 'JavaScript 算法与数据结构 (JavaScript Algorithms and Data Structures)',
     summary: ['My GitHub project trekhleb/javascript-algorithms (its Chinese README) has been featured in Ruan Yifeng\'s weekly, issue #8.'],
     date: '2018-06-08',
@@ -1315,6 +1446,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'ruanyf-weekly-156',
     title: 'JS image carver',
     summary: ['My project trekhleb/js-image-carver has been featured in Ruan Yifeng\'s weekly, issue #156, with an explanation of seam carving and a link to my tutorial.'],
     date: '2021-04-30',
@@ -1325,6 +1457,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hellogithub-62',
     title: 'learn-python: 一份以代码和注释方式讲解 Python 的免费教程',
     summary: ['My GitHub project trekhleb/learn-python has been featured in HelloGitHub Vol. 62 (entry 21, Python section).'],
     date: '2021-05-28',
@@ -1335,6 +1468,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'ruanyf-weekly-171',
     title: 'JavaScript 的浮点数格式 (Binary representation of floating-point numbers)',
     summary: ['My article on binary floating-point numbers in trekhleb/javascript-algorithms has been featured in Ruan Yifeng\'s weekly, issue #171, with my illustration.'],
     date: '2021-08-13',
@@ -1345,6 +1479,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'ruanyf-weekly-373',
     title: 'Dijkstra 算法详细图解 (Dijkstra\'s algorithm, illustrated step by step)',
     summary: ['The Chinese page of the illustrated Dijkstra article in my GitHub project trekhleb/javascript-algorithms has been featured in Ruan Yifeng\'s weekly, issue #373.'],
     date: '2025-11-14',
@@ -1355,6 +1490,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'oil-gas-chapter',
     title: 'Application of Deep Learning Techniques for the Impedance-based SHM to the Oil & Gas Industry',
     summary: ['A book chapter published by the University of Brasília (in "Fundamental Concepts and Models for the Direct Problem", 2022) that cites my GitHub project trekhleb/homemade-machine-learning.'],
     // Only the year of the publication is known
@@ -1366,6 +1502,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'javascript-weekly-558',
     title: 'Self-Parking Car Evolution',
     summary: ['My GitHub project trekhleb/self-parking-car-evolution has been included to JavaScript Weekly newsletter issue #558'],
     date: '2021-10-01',
@@ -1376,6 +1513,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'bram-us',
     title: 'Seam Carving: Content-Aware Image Resizing in JavaScript',
     summary: ['A dedicated review of my trekhleb/js-image-carver project by Bram Van Damme (Bramus), a Chrome Developer Relations Engineer at Google.'],
     date: '2021-04-26',
@@ -1386,6 +1524,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'infoq',
     title: 'Content-Aware Image Resizing in Go and JavaScript',
     summary: ['An InfoQ news article by Bruno Couriol, an InfoQ editor. It opens with my use of dynamic programming to speed up content-aware image resizing and discusses my JavaScript implementation and the JS Image Carver app, with links to my article, the demo and the repository. InfoQ Japan published a translation on 2021-06-13.'],
     date: '2021-04-26',
@@ -1396,6 +1535,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'qbitai',
     title: 'GitHub上已超过2900星！这份有原理、有代码、有Demo的算法资源火了 (Over 2,900 stars on GitHub! This algorithms resource with theory, code and demos is taking off)',
     summary: ['An article by QbitAI (量子位), a Chinese media outlet covering artificial intelligence and frontier technology, about my project Homemade Machine Learning (byline 乾明). Its section "谁干的好事？" ("Who did this?") introduces me by name, as a Ukrainian engineer then working at EPAM Systems, with my photo, and explains the project\'s purpose: to implement machine-learning algorithms from scratch rather than with library one-liners. 51CTO republished it on 2019-01-04.'],
     date: '2019-01-02',
@@ -1406,6 +1546,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'ct-magazin',
     title: 'Web-Tipps: Frauen in Filmen, Algorithmen in JavaScript, Billie Eilish',
     summary: ['The web tips of c\'t magazin (Merlin Schumacher and Sylvester Tremmel; print c\'t 1/2021) recommend my repository trekhleb/javascript-algorithms in the item "Algorithmen und Datenstrukturen – in JavaScript": it "eignet sich gut zur Wiederauffrischung und als Nachschlagewerk" (is well suited for refreshing your knowledge and as a reference work). Common and lesser-known ideas are each explained in a README, with one or more example implementations in JavaScript, and the code is well commented.'],
     date: '2020-12-27',
@@ -1416,6 +1557,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'github-blog-2023-03-02',
     title: 'Why Python keeps growing, explained',
     summary: ['A GitHub Blog article by Rizel Scarlett on Python\'s growth in GitHub\'s Octoverse report. Its section "How to get started with Python" lists my repository trekhleb/learn-python among "a few helpful GitHub repositories to help you get started with Python": "Grab some tips from this cheatsheet: Check out this collection of Python scripts with code examples and explanations for learning the language."'],
     date: '2023-03-02',
@@ -1426,6 +1568,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'kdnuggets-2024-04-10',
     title: '10 GitHub Repositories to Master Python',
     summary: ['A KDnuggets article by Abid Ali Awan, KDnuggets Assistant Editor, presenting "10 essential GitHub repositories" for mastering Python. My repository trekhleb/learn-python is second: "a comprehensive resource that emphasizes learning Python through hacking. It covers a wide range of Python functions and best practices, making it suitable for learners at different levels."'],
     date: '2024-04-10',
@@ -1436,6 +1579,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2021-03-07',
     title: 'Accessing device orientation in pure JavaScript (trekhleb.dev)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News post about the Gyro-web article.'],
     date: '2021-03-07',
@@ -1446,6 +1590,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'segmentfault',
     title: 'SegmentFault Tech Weekly (staff editorial)',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been featured in the SegmentFault (思否) Tech Weekly staff editorial.'],
     date: '2021-01-16',
@@ -1456,6 +1601,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'pycoders-450',
     title: 'Making the Printed Links Clickable Using TensorFlow 2 Object Detection API',
     summary: ['My article about the trekhleb/links-detector project has been featured in PyCoder\'s Weekly issue #450.'],
     date: '2020-12-08',
@@ -1466,6 +1612,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'pycoders-426',
     title: 'Generating Cooking Recipes using TensorFlow and LSTM Recurrent Neural Network',
     summary: ['My article about generating cooking recipes with TensorFlow (the machine-learning-experiments project) has been featured in PyCoder\'s Weekly issue #426.'],
     date: '2020-06-23',
@@ -1476,6 +1623,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'tu-delft-thesis-2020',
     title: 'Music Genre Detection (TU Delft BSc thesis)',
     summary: ['A TU Delft Bachelor thesis on music genre detection that cites my article on the Fourier Transform from trekhleb/javascript-algorithms.'],
     date: '2020-06-09',
@@ -1486,6 +1634,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'pycoders-420',
     title: 'Interactive Machine Learning Experiments',
     summary: ['My GitHub project trekhleb/machine-learning-experiments has been featured in PyCoder\'s Weekly issue #420.'],
     date: '2020-05-12',
@@ -1496,6 +1645,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'node-weekly-318',
     title: 'JavaScript Algorithms and Data Structures',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been featured in Node Weekly newsletter issue #318'],
     date: '2019-12-12',
@@ -1506,6 +1656,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'node-weekly-603',
     title: 'Over 150 algorithms and data structures demonstrated in JavaScript',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been featured in Node Weekly newsletter issue #603 ("Available in eighteen written languages")'],
     date: '2025-12-02',
@@ -1516,6 +1667,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'hacker-news-2019-11-02',
     title: 'Homemade Machine Learning (github.com/trekhleb)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2019-11-02',
@@ -1526,6 +1678,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'packt-book',
     title: 'Hands-On Artificial Intelligence for Cybersecurity',
     summary: ['The book by Alessandro Parisi published by Packt that cites my GitHub project trekhleb/homemade-machine-learning.'],
     date: '2019-08-02',
@@ -1536,6 +1689,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'better-programming',
     title: 'Here Are the Most Common JavaScript Algorithms and Data Structures',
     summary: ['The Better Programming article walking through the most common JavaScript algorithms and data structures, based on my GitHub project trekhleb/javascript-algorithms.'],
     date: '2019-07-10',
@@ -1546,6 +1700,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'pycoders-349',
     title: 'Homemade Machine Learning',
     summary: ['My GitHub project trekhleb/homemade-machine-learning has been featured in PyCoder\'s Weekly issue #349.'],
     date: '2019-01-01',
@@ -1556,6 +1711,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'pycoders-332',
     title: 'learn-python: Playground and cheatsheet for learning Python',
     summary: ['My GitHub project trekhleb/learn-python has been featured in PyCoder\'s Weekly issue #332 (Projects section).'],
     date: '2018-09-04',
@@ -1566,6 +1722,7 @@ export const publications: Publication[] = [
     },
   },
   {
+    id: 'imasters',
     title: 'Algoritmos e estrutura de dados clássicos em JavaScript',
     summary: ['A dedicated iMasters article by Diego Pinho (in Portuguese) about my GitHub project trekhleb/javascript-algorithms.'],
     date: '2018-11-23',

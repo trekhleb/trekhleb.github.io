@@ -4,7 +4,6 @@ import { Location } from './Location';
 import { Image } from './Image';
 import { Link } from './Link';
 import { ProjectID } from './Project';
-import { Publisher } from './Publication';
 
 // A headline fact shown on the home page: a big number with a caption, or a big text heading
 // (e.g. "Featured in"), optionally followed by named publisher logos. Numbers are always derived
@@ -23,9 +22,10 @@ export type Highlight = {
   starsOfProject?: ProjectID,
   // Number source: the sum of stars across all projects.
   totalStars?: boolean,
-  // Publishers whose logos (with names) follow; with a name, shown under that name instead
-  // (the GitHub Blog as "GitHub Octoverse", its report).
-  logos?: (Publisher | { publisher: Publisher, name: string })[],
+  // Publishers whose logos (with names) follow, each opening one publication of theirs on the
+  // publications page: its id there, and a name to show instead of the publisher's, if any (the
+  // GitHub Blog as "GitHub Octoverse", its report).
+  logos?: { publication: string, name?: string }[],
   link?: Link,
 };
 
