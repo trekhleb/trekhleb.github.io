@@ -29,6 +29,15 @@ type AboutScreenProps = {
   posts: IndexPageQuery,
 };
 
+// A section's "more" link: "All 155 publications" from 640px up, "155 publications" on phones,
+// where the section title beside it needs the room to stay on one line.
+const allOf = (count: number, things: string): React.ReactNode => (
+  <>
+    <span className="hidden sm:inline">All </span>
+    {`${count} ${things}`}
+  </>
+);
+
 const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
   const {
     profile, projects, publications, posts,
@@ -91,7 +100,7 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
         id="used-by"
         title="Used and cited by"
         moreLink={{ url: `${routes.publications.path}/` }}
-        moreLabel={`All ${publicationsNum} publications`}
+        moreLabel={allOf(publicationsNum, 'publications')}
       >
         <ErrorBoundary>
           <UsedBy stats={usedByStats} entities={usedByEntities} />
@@ -102,7 +111,7 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
         id="featured-projects"
         title="Featured projects"
         moreLink={{ url: `${routes.projects.path}/` }}
-        moreLabel={`All ${projectsNum} projects`}
+        moreLabel={allOf(projectsNum, 'projects')}
       >
         <ErrorBoundary>
           <FeaturedProjects projects={featuredProjects} />
@@ -113,7 +122,7 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
         id="latest-posts"
         title="Latest writing"
         moreLink={{ url: `${routes.blog.path}/` }}
-        moreLabel={`All ${postsNum} posts`}
+        moreLabel={allOf(postsNum, 'posts')}
       >
         <ErrorBoundary>
           <PostsList posts={posts?.allMdx?.nodes || []} titleLevel="h3" />

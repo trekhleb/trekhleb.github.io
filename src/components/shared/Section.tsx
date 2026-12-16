@@ -10,7 +10,7 @@ type SectionProps = {
   children: React.ReactNode,
   // "See all" style link rendered next to the title.
   moreLink?: Link,
-  moreLabel?: string,
+  moreLabel?: React.ReactNode,
   description?: React.ReactNode,
   className?: string,
   id?: string,
@@ -49,7 +49,9 @@ const Section = (props: SectionProps): React.ReactElement | null => {
 
   return (
     <section id={id} className={`mt-16 sm:mt-24 ${className}`} aria-labelledby={id ? `${id}-title` : undefined}>
-      <div className="mb-6 flex items-end justify-between gap-6 sm:mb-8">
+      {/* On a phone the title may come within 12px of its "more" link before it wraps (24px from
+          640px up), so a title like "Used and cited by" keeps to one line. */}
+      <div className="mb-6 flex items-end justify-between gap-3 sm:mb-8 sm:gap-6">
         <div className="min-w-0">
           {/* Balanced: squeezed by its "more" link on a phone, a title keeps no word alone. */}
           <H level={hLevel.h2} id={id ? `${id}-title` : undefined} className="[text-wrap:balance]">
