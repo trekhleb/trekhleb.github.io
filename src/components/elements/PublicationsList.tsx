@@ -26,9 +26,7 @@ const PublicationsList = (props: PublicationsListProps): React.ReactElement | nu
     .map((publication) => (
       <PublicationPreview
         publication={publication}
-        // The id, unique on the page (the build checks it), and not the title: a publisher can
-        // run one title more than once (JavaScript Weekly has featured "JavaScript Algorithms and
-        // Data Structures" three times), and rows sharing a key stay on screen when filtered.
+        // Not the title: a publisher can run one title more than once.
         key={publication.id}
       />
     ));

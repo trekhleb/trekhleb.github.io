@@ -153,6 +153,7 @@ const ProjectAchievement = (props: ProjectAchievementsProps): React.ReactElement
     <Card
       key={achievement.title}
       id={achievement.id}
+      tabIndex={isLinkedTo ? -1 : undefined}
       className={isLinkedTo ? 'outline outline-2 outline-offset-4 outline-accent/50' : ''}
     >
       {/* The picture's frame, for the viewer to grow out of and settle back into. */}

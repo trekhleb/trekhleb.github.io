@@ -8,6 +8,10 @@ import { useLocation } from '@gatsbyjs/reach-router';
   update when Gatsby navigates without a page load; and set after mount, since the built page knows
   no hash and React keeps the built page's attributes when it takes the page over, so a value read
   in the first render would never show.
+
+  The item also takes the focus (it gets tabIndex -1 while linked to): Gatsby leaves the focus at
+  the top of the page after navigating, so the next Tab, or a screen reader, would start there,
+  far from the item. No scrolling: the page is already there.
 */
 export const useIsLinkedTo = (id: string | null | undefined): boolean => {
   const hash = useLocation()?.hash;
@@ -15,5 +19,10 @@ export const useIsLinkedTo = (id: string | null | undefined): boolean => {
   useEffect(() => {
     setIsLinkedTo(!!id && hash === `#${id}`);
   }, [hash, id]);
+  useEffect(() => {
+    if (isLinkedTo && id) {
+      document.getElementById(id)?.focus({ preventScroll: true });
+    }
+  }, [isLinkedTo, id]);
   return isLinkedTo;
 };

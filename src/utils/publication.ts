@@ -4,7 +4,7 @@ import { Publication } from '../types/Publication';
 import { checkAnchorIDs } from './anchor';
 
 // The publications page, opened at one publication: its row is outlined there.
-export function getPublicationLink(publicationID: string): Link {
+export function getPublicationAnchorLink(publicationID: string): Link {
   return { url: `${routes.publications.path}/#${publicationID}` };
 }
 
@@ -29,7 +29,9 @@ export function findPublicationAnchorProblems(
 
   references.forEach((reference: PublicationReference) => {
     if (!ids.has(reference.id)) {
-      problems.push(`${reference.from} links to publications/#${reference.id}, which is not a publication`);
+      problems.push(
+        `${reference.from} links to publications/#${reference.id}, which is not a publication`,
+      );
     }
   });
 

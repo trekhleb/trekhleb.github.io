@@ -46,7 +46,13 @@ const PublicationPreview = (
   ) : null;
 
   return (
-    <li id={publication.id} className="relative py-6">
+    // Focused when linked to (see useIsLinkedTo), with the ring as its only mark: no outline,
+    // and no rounding of the hairline above it.
+    <li
+      id={publication.id}
+      tabIndex={isLinkedTo ? -1 : undefined}
+      className={`relative py-6 ${isLinkedTo ? 'rounded-none outline-none' : ''}`}
+    >
       {isLinkedTo ? (
         // Drawn around the row's text, not on the row: the rows have no side padding, and their
         // edges are the hairlines between them.

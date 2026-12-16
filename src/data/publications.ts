@@ -582,10 +582,10 @@ export const publications: Publication[] = [
     },
   },
   {
-    id: 'kdnuggets-2020-06-26',
+    id: 'kdnuggets-2020-05-26',
     title: 'Interactive Machine Learning Experiments',
     summary: ['A collection of interactive machine-learning experiments. Each experiment consists of Jupyter/Colab notebook (to see how a model was trained) and demo page (to see a model in action right in your browser).'],
-    date: '2020-06-26',
+    date: '2020-05-26',
     publisher: Publisher.KDnuggets,
     tag: PublicationTag.Authored,
     link: {
@@ -859,7 +859,7 @@ export const publications: Publication[] = [
     },
   },
   {
-    id: 'arxiv-2024',
+    id: 'arxiv-automated-parking',
     title: 'Automated Parking Planning with Vision-Based BEV Approach',
     summary: ['The research paper on automated parking (arXiv:2406.15430) that cites my GitHub project trekhleb/self-parking-car-evolution.'],
     date: '2024-05-24',
@@ -1358,7 +1358,7 @@ export const publications: Publication[] = [
     },
   },
   {
-    id: 'changelog-2022-07-29',
+    id: 'changelog-news-2022-07-29',
     title: 'A drawing app to express, grasp, and organize your thoughts and ideas',
     summary: ['My okso.app drawing app has been featured in the Changelog News.'],
     date: '2022-07-29',
@@ -1369,7 +1369,7 @@ export const publications: Publication[] = [
     },
   },
   {
-    id: 'changelog-2018-05-28',
+    id: 'changelog-news-2018-05-28',
     title: 'Algorithms and data structures implemented in JS',
     summary: ['My GitHub project trekhleb/javascript-algorithms has been logged in Changelog News by the editor (2018-05-28).'],
     date: '2018-05-28',
@@ -1380,7 +1380,7 @@ export const publications: Publication[] = [
     },
   },
   {
-    id: 'changelog-2021-10-06',
+    id: 'changelog-news-2021-10-06',
     title: 'A self-parking car in 500 lines of code',
     summary: ['My article about trekhleb/self-parking-car-evolution has been featured in Changelog News.'],
     date: '2021-10-06',
@@ -1391,7 +1391,7 @@ export const publications: Publication[] = [
     },
   },
   {
-    id: 'changelog-2021-10-25',
+    id: 'changelog-news-2021-10-25',
     title: 'Content-aware image resizing in JavaScript',
     summary: ['My article about the seam-carving algorithm (trekhleb/js-image-carver) has been featured in Changelog News.'],
     date: '2021-10-25',

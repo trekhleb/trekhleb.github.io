@@ -8,10 +8,9 @@ import {
   getGitHubProjectStars, getGitHubProjectStats, getTotalGetHubProjectStars, projectMapToArray,
 } from './project';
 import { numberToHeadlineString } from './numbers';
-import { getPublicationLink } from './publication';
+import { getPublicationAnchorLink } from './publication';
 
 export type HighlightLogo = {
-  publisher: Publisher,
   name: string,
   image?: Image,
   // The publications page, opened at the publication.
@@ -135,22 +134,18 @@ export function resolveHighlights(
     researchPapers: countTag(publications, PublicationTag.ResearchCitation),
     books: countTag(publications, PublicationTag.BookCitation),
   };
-  const publicationsByID = new Map<string, Publication>();
-  publications.forEach((publication: Publication) => {
-    publicationsByID.set(publication.id, publication);
-  });
   return highlights
     .map((highlight: Highlight): ResolvedHighlight | null => {
-      // A logo whose publication is not there is left out (the build reports it).
+      // A logo whose publication is not there is left out: the build fails on it, and
+      // `gatsby develop` reports it when it starts.
       const logos: HighlightLogo[] = [];
       (highlight.logos || []).forEach((logo) => {
-        const publication = publicationsByID.get(logo.publication);
+        const publication = publications.find((p: Publication) => p.id === logo.publication);
         if (publication) {
           logos.push({
-            publisher: publication.publisher,
             name: logo.name || publication.publisher,
             image: publishers[publication.publisher]?.logo,
-            link: getPublicationLink(publication.id),
+            link: getPublicationAnchorLink(publication.id),
           });
         }
       });

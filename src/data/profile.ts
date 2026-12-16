@@ -30,18 +30,19 @@ export const profile: Profile = {
       // which also lists articles and citations; the best-known names say it at a glance.
       heading: 'Featured in',
       label: 'including {hackerNewsFrontPages} **Hacker News** front pages, {javascriptWeeklyIssues} **JavaScript Weekly** issues and **GitHub\'s Octoverse 2018** report',
-      // Each logo opens one publication (its id in publications.ts): the first front page, the
-      // "best of the year" issue, a piece by the outlet's own editors where there is one.
+      // Each logo opens one publication (its id in publications.ts): the first front page, 2018's
+      // best-of issue, and otherwise a piece by others than me where there is one.
       logos: [
         { publication: 'hacker-news-2018-05-23' },
         { publication: 'techcrunch' },
         { publication: 'wikipedia' },
         { publication: 'mdn-2022' },
         // Named after its report: GitHub's "State of the Octoverse" 2018 ranked
-        // javascript-algorithms second among the year's new open-source projects.
+        // javascript-algorithms second of the year's new open-source projects by stars in their
+        // first 28 days.
         { publication: 'github-octoverse-2018', name: 'GitHub Octoverse' },
         { publication: 'javascript-weekly-417' },
-        { publication: 'towards-data-science-2021-09-28' },
+        { publication: 'towards-data-science-2021-10-07' },
         { publication: 'kdnuggets-2024-04-10' },
         { publication: 'changelog-news-6' },
       ],

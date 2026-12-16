@@ -114,8 +114,9 @@ export type Publication = {
    * starting with a letter, that names the source: 'techcrunch', 'wikipedia'; a paper by its venue
    * and year, 'dsn-2021'; a newsletter by its issue number, 'javascript-weekly-417'; and a date
    * only to tell other repeats of one source apart, 'hacker-news-2018-05-23'. One that is also an
-   * achievement keeps the achievement's id. Unique on the page (the build checks it), and never
-   * changed once published: links point at it.
+   * achievement keeps the achievement's id, unless that id is only its source's name and the source
+   * has more publications here (then it takes the date, 'changelog-news-2021-10-06'). Unique on the
+   * page (the build checks it), and never changed once published: links point at it.
    */
   id: string;
   title: string;

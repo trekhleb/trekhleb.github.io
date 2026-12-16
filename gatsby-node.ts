@@ -114,11 +114,14 @@ async function createProjectPages(args: CreatePagesArgs): Promise<void> {
 
 // Achievements and publications are linked to by their ids (/projects/<project>/#<id> from the home
 // page's "Used and cited by", /publications/#<id> from its "Featured in" logos): a malformed or
-// duplicate id, or a link to one that is not there, fails the build (and is reported while
-// developing), so no link ships that lands nowhere.
+// duplicate id, or a link to one that is not there, fails the build (`gatsby develop` reports it
+// when it starts), so no link ships that lands nowhere.
 function checkAnchors(args: CreatePagesArgs): void {
   const achievementReferences: AchievementReference[] = usedByEntities.map(
-    (entity: UsedByEntity) => ({ ...entity.achievement, from: `src/data/usedBy.ts: "${entity.name}"` }),
+    (entity: UsedByEntity) => ({
+      ...entity.achievement,
+      from: `src/data/usedBy.ts: "${entity.name}"`,
+    }),
   );
   const publicationReferences: PublicationReference[] = [];
   (profile.highlights || []).forEach((highlight: Highlight) => {

@@ -70,9 +70,9 @@ const Highlights = (props: HighlightsProps): React.ReactElement | null => {
       </>
     );
 
-    // Logo + name pairs flow and wrap freely (like the former "Featured in" strip); a pair never
-    // breaks — the longest one fits the narrowest column (320px phones). The names are the text,
-    // so the logos are decorative. Each pair opens its publication on the publications page.
+    // Logo + name pairs flow and wrap freely; a pair never breaks (the longest one fits the
+    // narrowest column, 320px phones). The names are the text, so the logos are decorative. Each
+    // pair opens its publication on the publications page.
     const logos = highlight.logos && highlight.logos.length ? (
       <span className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
         {highlight.logos.map((logo: HighlightLogo) => (
