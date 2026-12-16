@@ -26,11 +26,17 @@ const months = [
   'Dec',
 ];
 
-const dateToString = (date: Date, withDay = false): string => {
-  const month = months[date.getMonth()];
-  const day = withDay ? ` ${date.getDate()}, ` : ' ';
-  const year = date.getFullYear();
-  return `${month}${day}${year}`;
+// A DateString keeps the precision it was written with: 'YYYY', 'YYYY-MM' or 'YYYY-MM-DD'. It is
+// read from its parts rather than through Date, which takes it as midnight UTC: printed in local
+// time that is the day before west of UTC (and a different text from the built page), and a date
+// given as a month or a year would gain a day it never had.
+const dateToString = (date: DateString, withDay = false): string => {
+  const [year, month, day] = date.split('-').map(Number);
+  if (!month) {
+    return `${year}`;
+  }
+  const monthName = months[month - 1];
+  return withDay && day ? `${monthName} ${day}, ${year}` : `${monthName} ${year}`;
 };
 
 const DateRange = (props: DateRangeProps): React.ReactElement | null => {
@@ -46,11 +52,11 @@ const DateRange = (props: DateRangeProps): React.ReactElement | null => {
     return null;
   }
 
-  const startDateString = startDate ? dateToString(new Date(startDate), withDay) : null;
+  const startDateString = startDate ? dateToString(startDate, withDay) : null;
 
   const dateSeparator = startDate && endDate ? ' → ' : null;
 
-  const endDateString = endDate ? dateToString(new Date(endDate), withDay) : null;
+  const endDateString = endDate ? dateToString(endDate, withDay) : null;
 
   const dateTime = startDate || endDate || undefined;
 

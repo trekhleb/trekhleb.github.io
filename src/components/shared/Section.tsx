@@ -51,7 +51,10 @@ const Section = (props: SectionProps): React.ReactElement | null => {
     <section id={id} className={`mt-16 sm:mt-24 ${className}`} aria-labelledby={id ? `${id}-title` : undefined}>
       <div className="mb-6 flex items-end justify-between gap-6 sm:mb-8">
         <div className="min-w-0">
-          <H level={hLevel.h2} id={id ? `${id}-title` : undefined}>{title}</H>
+          {/* Balanced: squeezed by its "more" link on a phone, a title keeps no word alone. */}
+          <H level={hLevel.h2} id={id ? `${id}-title` : undefined} className="[text-wrap:balance]">
+            {title}
+          </H>
           {description && (
             <p className="mt-1 text-sm text-muted">{description}</p>
           )}

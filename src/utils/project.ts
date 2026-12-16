@@ -90,6 +90,13 @@ export function getProjectAchievementsLink(projectID: ProjectID): Link {
   };
 }
 
+// The link to one achievement's card on its project page, where the achievement's id is the anchor.
+export function getProjectAchievementLink(projectID: ProjectID, achievementID: string): Link {
+  return {
+    url: `${routes.projects.path}/${projectID}/#${achievementID}`,
+  };
+}
+
 export function getProjectLink(projectID: ProjectID): Link {
   return {
     url: `${routes.projects.path}/${projectID}/`,
@@ -128,42 +135,52 @@ export function selectFeaturedProjects(projects: Projects, limit = 6): Project[]
   return selected;
 }
 
-// The ids a project page uses itself (the main content, the "About" and "Achievements" headings),
-// which an achievement's anchor must not take.
+// The ids a project page uses itself, which an achievement's anchor must not take: the main content
+// (MAIN_CONTENT_ID in PageLayout.tsx) and the "About" and "Achievements" headings (Project.tsx and
+// ProjectAchievements.tsx; getProjectAchievementsLink links to the latter).
 const projectPageIDs = new Set<string>(['main', 'about', 'achievements']);
 
 const achievementIDFormat = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
-const achievementLinkFormat = new RegExp(`^${routes.projects.path}/([^/#]+)/?#(.+)$`);
 
-// What is wrong with the achievements' anchors (/projects/<project>/#<id>): an id that is not a
-// lowercase slug starting with a letter, that two achievements of a project share, or that the
-// project page already uses; and any of the given links to an achievement that is not there.
-// Empty when all is well. The build runs it, so a broken anchor never ships.
-export function findAchievementAnchorProblems(projects: Projects, links: Link[] = []): string[] {
+// An achievement something on the site links to, and what links to it (for the error message).
+export type AchievementReference = {
+  project: ProjectID,
+  id: string,
+  from: string,
+};
+
+// What is wrong with the achievements' anchors (/projects/<project>/#<id>): an id that is missing
+// or not a lowercase slug starting with a letter, that two achievements of a project share, or that
+// the project page already uses; and any reference to an achievement that is not there. Empty when
+// all is well. The build runs it, so a broken anchor never ships.
+export function findAchievementAnchorProblems(
+  projects: Projects,
+  references: AchievementReference[] = [],
+): string[] {
   const problems: string[] = [];
-  const idsByProject: Record<string, Set<string>> = {};
+  const idsByProject = new Map<string, Set<string>>();
 
   projectMapToArray(projects).forEach((project: Project) => {
     const ids = new Set<string>();
     (project.achievements || []).forEach((achievement: Achievement) => {
       const { id } = achievement;
-      const where = `${project.id}/#${id}`;
-      if (!achievementIDFormat.test(id)) {
-        problems.push(`${where}: not a lowercase slug that starts with a letter`);
+      const where = `${project.id}/#${id} ("${(achievement.title || '').slice(0, 40)}…")`;
+      if (typeof id !== 'string' || !achievementIDFormat.test(id)) {
+        problems.push(`${where}: missing, or not a lowercase slug that starts with a letter`);
       } else if (projectPageIDs.has(id)) {
         problems.push(`${where}: the project page already uses this id`);
       } else if (ids.has(id)) {
-        problems.push(`${where}: two achievements of the project have this id`);
+        problems.push(`${where}: another achievement of the project has this id`);
       }
       ids.add(id);
     });
-    idsByProject[project.id] = ids;
+    idsByProject.set(project.id, ids);
   });
 
-  links.forEach((link: Link) => {
-    const [, projectID, id] = (link.url || '').match(achievementLinkFormat) || [];
-    if (projectID && !idsByProject[projectID]?.has(id)) {
-      problems.push(`${link.url}: no such achievement`);
+  references.forEach((reference: AchievementReference) => {
+    const { project, id, from } = reference;
+    if (!idsByProject.get(project)?.has(id)) {
+      problems.push(`${from} links to ${project}/#${id}, which is not an achievement`);
     }
   });
 

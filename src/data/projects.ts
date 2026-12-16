@@ -1,5 +1,7 @@
 import { Projects } from '../types/Project';
 
+// Every achievement needs an `id`, its anchor on the project page: see the naming rule in
+// src/types/Achievement.ts.
 export const projects: Projects = {
   'bible-cross-references': {
     id: 'bible-cross-references',
@@ -29,7 +31,7 @@ export const projects: Projects = {
     },
     achievements: [
       {
-        id: 'instagram-tyler-rauwolf',
+        id: 'instagram-tyler-rauwolf-2026-10-13',
         title: 'Featured on Instagram by Tyler J. Rauwolf, Ph.D. (827K+ views)',
         image: [
           { srcPath: 'projects/bible-cross-references/achievements/00-instagram-dr-tylerrauwolf-2026-10-13.png' },
@@ -49,7 +51,7 @@ export const projects: Projects = {
         link: { url: 'https://www.youtube.com/shorts/3Q20TMkJUjo', caption: 'Watch the video' },
       },
       {
-        id: 'instagram-tyler-rauwolf-likes',
+        id: 'instagram-tyler-rauwolf-2026-10-20',
         title: "Tyler J. Rauwolf's Instagram Reel reached 50.6K likes",
         image: { srcPath: 'projects/bible-cross-references/achievements/03-instagram-reel-50k-likes-2026-10-20.png' },
         date: '2026-10-20',
@@ -258,7 +260,7 @@ export const projects: Projects = {
     ],
     achievements: [
       {
-        id: 'changelog-podcast',
+        id: 'changelog-news-6',
         title: 'Mentioned in the Changelog podcast',
         image: { srcPath: 'projects/okso/achievements/05-changelog-podcast-2022-08-01.png' },
         link: { url: 'https://changelog.com/news/6', caption: 'Changelog podcast #6' },
@@ -669,7 +671,7 @@ export const projects: Projects = {
         link: { url: 'https://echoglobal.tech/top-ee-software-developers/', caption: 'EchoGlobal article' },
       },
       {
-        id: 'ieee-dsn-2021',
+        id: 'dsn-2021',
         title: 'Article "Top 33 JavaScript Projects on GitHub" (ITNEXT, 2018) cited by a peer-reviewed IEEE/IFIP DSN 2021 paper as the source of its training corpus',
         image: [
           { srcPath: 'projects/trekhleb-dev/achievements/13-dsn-2021-moog-cites-top-33-article-2021-06-21-1.png' },
@@ -1737,7 +1739,7 @@ export const projects: Projects = {
         link: { url: 'https://github.com/syntest-framework/syntest-javascript-benchmark', caption: 'See the benchmark' },
       },
       {
-        id: 'crashjs-paper',
+        id: 'msr-2024',
         title: 'Used in paper: CrashJS: A NodeJS Benchmark for Automated Crash Reproduction',
         image: { srcPath: 'projects/javascript-algorithms/achievements/45-CrashJS-2024.png' },
         date: '2024-05',
@@ -1753,14 +1755,14 @@ export const projects: Projects = {
         link: { url: 'https://repository.tudelft.nl/file/File_d8f52062-ebcb-4d05-a56d-9298e8b7bf78', caption: 'See the paper (TU Delft repository)' },
       },
       {
-        id: 'guess-what-paper',
+        id: 'ssbse-2022',
         title: 'Used in the paper: Guess What: Test Case Generation for Javascript with Unsupervised Probabilistic Type Inference',
         image: { srcPath: 'projects/javascript-algorithms/achievements/47-Guess-What-Test-Case-Generation-2022.png' },
         date: '2022-11-15',
         link: { url: 'https://link.springer.com/chapter/10.1007/978-3-031-21251-2_5', caption: 'See the paper in Springer' },
       },
       {
-        id: 'dbux-pdg-paper',
+        id: 'vissoft-2022',
         title: 'Used in the paper: Dbux-PDG: An Interactive Program Dependency Graph for Data Structures and Algorithms',
         image: [
           { srcPath: 'projects/javascript-algorithms/achievements/48-Dbux-PDG-2022.png' },
@@ -1772,14 +1774,14 @@ export const projects: Projects = {
         link: { url: 'https://domiii.github.io/dbux/pdg', caption: 'See the details' },
       },
       {
-        id: 'star-history-chart',
+        id: 'daily-stars-explorer',
         title: 'GitHub stars history trend',
         image: { srcPath: 'projects/javascript-algorithms/achievements/49-stars-history-2026-07-17.png' },
         date: '2026-07-17',
         link: { url: 'https://emanuelef.github.io/daily-stars-explorer/#/trekhleb/javascript-algorithms', caption: 'See the trend' },
       },
       {
-        id: 'js-concepts',
+        id: 'leonardomso-33-js-concepts',
         title: 'Referenced in 33-js-concepts project',
         image: { srcPath: 'projects/javascript-algorithms/achievements/50-33-js-concepts-2026-01-02.png' },
         date: '2026-01-02',
@@ -1934,7 +1936,7 @@ export const projects: Projects = {
         link: { url: 'https://juejin.cn/post/7433256760679809035', caption: 'See the article' },
       },
       {
-        id: 'juejin-guide',
+        id: 'juejin-guide-40',
         title: 'Featured as the opening project in the Juejin education guide "开源专题 No.40"',
         image: { srcPath: 'projects/javascript-algorithms/achievements/72-Juejin-education-guide-2023-10-23.png' },
         date: '2023-10-23',
@@ -2831,7 +2833,7 @@ export const projects: Projects = {
     },
     achievements: [
       {
-        id: 'iscience-cell-press',
+        id: 'iscience-2026',
         title: 'Listed in the Key Resources Table of an iScience (Cell Press) paper as the logistic-regression resource',
         image: [
           { srcPath: 'projects/machine-learning-octave/achievements/00-iscience-2026-key-resources-table-2026-06-22-1.png' },
@@ -2841,7 +2843,7 @@ export const projects: Projects = {
         link: { url: 'https://doi.org/10.1016/j.isci.2026.116408', caption: 'See the paper' },
       },
       {
-        id: 'split-textbook',
+        id: 'university-of-split-textbook',
         title: 'The anomaly-detection example adapted in an official University of Split textbook, Introduction to Artificial Intelligence (FESB, 2021), crediting the repository',
         image: [
           { srcPath: 'projects/machine-learning-octave/achievements/01-fesb-2021-uvod-u-umjetnu-inteligenciju-textbook-1.png' },
@@ -2914,7 +2916,7 @@ export const projects: Projects = {
         link: { url: 'https://favtutor.com/articles/github-repositories-python/', caption: 'See the article' },
       },
       {
-        id: 'organic-chemist-book',
+        id: 'wiley-book',
         title: 'Cited in "Introduction to Programming for the Organic Chemist" by Jason M. Stevens, Bristol Myers Squibb (Wiley, 2023)',
         image: { srcPath: 'projects/learn-python/achievements/04-Introduction-to-Programming-for-the-Organic-Chemist-2023-08-31.png' },
         date: '2023-08-31',

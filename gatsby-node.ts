@@ -3,11 +3,14 @@ import { createFilePath } from 'gatsby-source-filesystem';
 import { CreateNodeArgs, CreatePagesArgs } from 'gatsby';
 import * as path from 'path';
 import { routes } from './src/constants/routes';
-import { findAchievementAnchorProblems, projectMapToArray } from './src/utils/project';
+import {
+  AchievementReference,
+  findAchievementAnchorProblems,
+  projectMapToArray,
+} from './src/utils/project';
 import { projects } from './src/data/projects';
 import { usedByEntities } from './src/data/usedBy';
 import { Project } from './src/types/Project';
-import { Link } from './src/types/Link';
 import { UsedByEntity } from './src/types/UsedBy';
 
 export function onCreateNode(args: CreateNodeArgs): void {
@@ -109,10 +112,11 @@ async function createProjectPages(args: CreatePagesArgs): Promise<void> {
 // "Used and cited by"): a malformed or duplicate id, or a link to an achievement that is not there,
 // fails the build (and is reported while developing), so no link ships that lands nowhere.
 function checkAchievementAnchors(args: CreatePagesArgs): void {
-  const links: Link[] = usedByEntities
-    .map((entity: UsedByEntity) => entity.link)
-    .filter((link: Link | undefined): link is Link => !!link);
-  const problems: string[] = findAchievementAnchorProblems(projects, links);
+  const references: AchievementReference[] = usedByEntities.map((entity: UsedByEntity) => ({
+    ...entity.achievement,
+    from: `src/data/usedBy.ts: "${entity.name}"`,
+  }));
+  const problems: string[] = findAchievementAnchorProblems(projects, references);
   if (problems.length) {
     args.reporter.panicOnBuild(`Achievement anchors:\n  ${problems.join('\n  ')}`);
   }

@@ -87,6 +87,10 @@ const gatsbyConfig: GatsbyConfig = {
             options: {
               isIconAfterHeader: true,
               className: 'gatsby-remark-autolink-header-anchor',
+              // On a page opened at an anchor (/projects/x/#id) this plugin scrolls to it itself,
+              // after Gatsby: keep the target clear of the sticky header, like scroll-padding-top
+              // in global.css and ANCHOR_OFFSET in src/utils/scroll.ts (all 80px).
+              offsetY: 80,
             },
           },
 
