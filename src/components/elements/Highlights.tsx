@@ -77,7 +77,7 @@ const Highlights = (props: HighlightsProps): React.ReactElement | null => {
                 <span className="h-6 w-6 shrink-0 overflow-hidden rounded-md bg-subtle ring-1 ring-line" aria-hidden="true">
                   <FluidImage image={logo.image} className="h-full w-full" />
                 </span>
-                <span className="min-w-0">{logo.publisher}</span>
+                <span className="min-w-0">{logo.name}</span>
               </span>
             ))}
           </span>

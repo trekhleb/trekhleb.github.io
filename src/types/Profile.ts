@@ -23,8 +23,9 @@ export type Highlight = {
   starsOfProject?: ProjectID,
   // Number source: the sum of stars across all projects.
   totalStars?: boolean,
-  // Publishers whose logos (with names) follow.
-  logos?: Publisher[],
+  // Publishers whose logos (with names) follow; with a name, shown under that name instead
+  // (the GitHub Blog as "GitHub Octoverse", its report).
+  logos?: (Publisher | { publisher: Publisher, name: string })[],
   link?: Link,
 };
 

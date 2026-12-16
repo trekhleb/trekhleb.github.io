@@ -36,6 +36,9 @@ export const profile: Profile = {
         Publisher.TechCrunch,
         Publisher.Wikipedia,
         Publisher.MozillaMDNWebDocs,
+        // Named after its report: GitHub's "State of the Octoverse" 2018 ranked
+        // javascript-algorithms second among the year's new open-source projects.
+        { publisher: Publisher.GitHubBlog, name: 'GitHub Octoverse' },
         Publisher.JavaScriptWeekly,
         Publisher.TowardsDataScience,
         Publisher.KDnuggets,

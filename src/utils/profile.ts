@@ -11,6 +11,7 @@ import { numberToHeadlineString } from './numbers';
 
 export type HighlightLogo = {
   publisher: Publisher,
+  name: string,
   image?: Image,
 };
 
@@ -133,10 +134,10 @@ export function resolveHighlights(
   };
   return highlights
     .map((highlight: Highlight): ResolvedHighlight | null => {
-      const logos = (highlight.logos || []).map((publisher: Publisher): HighlightLogo => ({
-        publisher,
-        image: publishers[publisher]?.logo,
-      }));
+      const logos = (highlight.logos || []).map((logo): HighlightLogo => {
+        const { publisher, name } = typeof logo === 'string' ? { publisher: logo, name: logo } : logo;
+        return { publisher, name, image: publishers[publisher]?.logo };
+      });
       // The highlighted project's own GitHub numbers ({forks}, {contributors}, {translations}).
       const project = highlight.starsOfProject ? projects[highlight.starsOfProject] : undefined;
       const gitHub = project ? getGitHubProjectStats(project) : null;
