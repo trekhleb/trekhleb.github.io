@@ -17,12 +17,11 @@ const ProjectAchievements = (props: ProjectAchievementsProps): React.ReactElemen
     return null;
   }
 
-  const achievementsItems = achievements.map((achievement: Achievement, idx: number) => {
+  const achievementsItems = achievements.map((achievement: Achievement) => {
     return (
       <ProjectAchievement
         achievement={achievement}
-        // eslint-disable-next-line react/no-array-index-key
-        key={idx}
+        key={achievement.id}
       />
     );
   });

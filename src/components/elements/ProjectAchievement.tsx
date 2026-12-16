@@ -56,6 +56,11 @@ const ProjectAchievement = (props: ProjectAchievementsProps): React.ReactElement
 
   const origin = location?.origin || siteURL;
 
+  // Linked to by its anchor (e.g. from the home page's "Used and cited by"), the card shows a soft
+  // accent outline so the eye finds it among its neighbours. Read from the router rather than CSS
+  // :target, which the browser does not update when Gatsby navigates without a page load.
+  const isLinkedTo = location?.hash === `#${achievement.id}`;
+
   const imageLinkAt = (index: number): Link | undefined => {
     const url = fullSizeImageURL(fluidImages[index], origin);
     return url ? { url, caption: 'Open the screenshot' } : undefined;
@@ -146,7 +151,11 @@ const ProjectAchievement = (props: ProjectAchievementsProps): React.ReactElement
   ) : null;
 
   return (
-    <Card key={achievement.title}>
+    <Card
+      key={achievement.title}
+      id={achievement.id}
+      className={isLinkedTo ? 'outline outline-2 outline-offset-4 outline-accent/50' : ''}
+    >
       {/* The picture's frame, for the viewer to grow out of and settle back into. */}
       <div ref={mediaRef} className="shrink-0">
         {media}

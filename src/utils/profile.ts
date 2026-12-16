@@ -44,6 +44,12 @@ const countTag = (publications: Publication[], tag: PublicationTag): number => {
   return publications.filter((publication) => publication.tag === tag).length;
 };
 
+// How many publications came from one publisher (e.g. the JavaScript Weekly issues that picked the
+// work).
+const countPublisher = (publications: Publication[], publisher: Publisher): number => {
+  return publications.filter((publication) => publication.publisher === publisher).length;
+};
+
 // Front-page appearances are the Hacker News publications whose link is that day's front-page
 // archive; a link to a plain HN discussion does not count.
 export const countHackerNewsFrontPages = (publications: Publication[]): number => {
@@ -118,6 +124,7 @@ export function resolveHighlights(
   const labelValues = {
     projects: projectMapToArray(projects).length,
     hackerNewsFrontPages: countHackerNewsFrontPages(publications),
+    javascriptWeeklyIssues: countPublisher(publications, Publisher.JavaScriptWeekly),
     researchPapers: countTag(publications, PublicationTag.ResearchCitation),
     books: countTag(publications, PublicationTag.BookCitation),
   };

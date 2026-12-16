@@ -30,7 +30,7 @@ export const profile: Profile = {
       // Names instead of a count: a number here would have to match the publications page,
       // which also lists articles and citations; the best-known names say it at a glance.
       heading: 'Featured in',
-      label: 'including {hackerNewsFrontPages} **Hacker News** front pages · cited in {researchPapers} research papers and {books} books',
+      label: 'including {hackerNewsFrontPages} **Hacker News** front pages, {javascriptWeeklyIssues} **JavaScript Weekly** issues and **GitHub\'s Octoverse 2018** report',
       logos: [
         Publisher.HackerNews,
         Publisher.TechCrunch,

@@ -13,7 +13,8 @@ export type Highlight = {
   // Text shown big instead of a number.
   heading?: string,
   // The caption. Placeholders are filled in from the data and set in bold, like **marked words**:
-  // {projects} (number of projects), {hackerNewsFrontPages}, {researchPapers} and {books}
+  // {projects} (number of projects), {hackerNewsFrontPages}, {javascriptWeeklyIssues},
+  // {researchPapers} and {books}
   // (counted in the publications), and — for a starsOfProject highlight — that project's
   // {forks}, {contributors} and {translations} (fetched from GitHub before each build).
   label?: string,

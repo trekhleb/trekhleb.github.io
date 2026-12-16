@@ -10,6 +10,8 @@ import ErrorBoundary from '../shared/ErrorBoundary';
 import Highlights from '../elements/Highlights';
 import Section from '../shared/Section';
 import FeaturedProjects from '../elements/FeaturedProjects';
+import UsedBy from '../elements/UsedBy';
+import { usedByEntities, usedByStats } from '../../data/usedBy';
 import PostsList from '../elements/PostsList';
 import SubscriptionForm from '../shared/SubscriptionForm';
 import { resolveHighlights } from '../../utils/profile';
@@ -84,6 +86,17 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
           <Highlights highlights={highlights} />
         </div>
       </ErrorBoundary>
+
+      <Section
+        id="used-by"
+        title="Used and cited by"
+        moreLink={{ url: `${routes.publications.path}/` }}
+        moreLabel={`All ${publicationsNum} publications`}
+      >
+        <ErrorBoundary>
+          <UsedBy stats={usedByStats} entities={usedByEntities} />
+        </ErrorBoundary>
+      </Section>
 
       <Section
         id="featured-projects"

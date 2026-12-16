@@ -3,9 +3,12 @@ import { createFilePath } from 'gatsby-source-filesystem';
 import { CreateNodeArgs, CreatePagesArgs } from 'gatsby';
 import * as path from 'path';
 import { routes } from './src/constants/routes';
-import { projectMapToArray } from './src/utils/project';
+import { findAchievementAnchorProblems, projectMapToArray } from './src/utils/project';
 import { projects } from './src/data/projects';
+import { usedByEntities } from './src/data/usedBy';
 import { Project } from './src/types/Project';
+import { Link } from './src/types/Link';
+import { UsedByEntity } from './src/types/UsedBy';
 
 export function onCreateNode(args: CreateNodeArgs): void {
   // Create a slug field for markdown post nodes.
@@ -102,7 +105,21 @@ async function createProjectPages(args: CreatePagesArgs): Promise<void> {
   });
 }
 
+// Achievements are linked to by their ids (/projects/<project>/#<id>, e.g. from the home page's
+// "Used and cited by"): a malformed or duplicate id, or a link to an achievement that is not there,
+// fails the build (and is reported while developing), so no link ships that lands nowhere.
+function checkAchievementAnchors(args: CreatePagesArgs): void {
+  const links: Link[] = usedByEntities
+    .map((entity: UsedByEntity) => entity.link)
+    .filter((link: Link | undefined): link is Link => !!link);
+  const problems: string[] = findAchievementAnchorProblems(projects, links);
+  if (problems.length) {
+    args.reporter.panicOnBuild(`Achievement anchors:\n  ${problems.join('\n  ')}`);
+  }
+}
+
 export async function createPages(args: CreatePagesArgs): Promise<void> {
+  checkAchievementAnchors(args);
   await createPostPages(args);
   await createProjectPages(args);
 }
