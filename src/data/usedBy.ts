@@ -1,12 +1,21 @@
 import { UsedByEntity, UsedByStat } from '../types/UsedBy';
 
-// Typed by hand until the page counts the cards' `use` tags (src/types/Achievement.ts), which give the
-// same numbers: 57 tagged works (papers, theses, reports, courses and books) from 23 countries, and 6
-// products that run the code today. When a card is tagged or untagged, these change with it.
+// The numbers are counted from the cards' `use` tags (see src/utils/usedBy.ts), so tagging or
+// untagging a card changes them.
 export const usedByStats: UsedByStat[] = [
-  { value: '57', label: 'papers, theses, reports, courses and books use or cite my work' },
-  { value: '23', label: 'countries they come from, among them the US, UK, Korea and Brazil' },
-  { value: '6', label: 'products run my code, from genetics software to a government service' },
+  {
+    count: 'works',
+    label: 'papers, theses, reports, courses and books use or cite my work',
+  },
+  {
+    count: 'countries',
+    label: 'countries they come from, among them the US, UK, Korea and Brazil',
+    named: ['US', 'GB', 'KR', 'BR'],
+  },
+  {
+    count: 'products',
+    label: 'products run my code, from genetics software to a government service',
+  },
 ];
 
 // The best-known names, one line each, each linked to its achievement card on the project page

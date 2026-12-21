@@ -1,4 +1,5 @@
 import { ProjectID } from './Project';
+import { Country } from './Country';
 
 // How the work is used: on a card (Achievement's `use`), and as a name's icon on the home page.
 // - research: a paper, a thesis or a research report;
@@ -18,8 +19,16 @@ export type UsedByEntity = {
   achievement: { project: ProjectID, id: string },
 };
 
-// A number with what it counts ("24" — "countries, from the US and UK to Korea and Brazil").
+// What a number counts in the cards' `use` tags (see src/utils/usedBy.ts).
+export type UsedByCount = 'works' | 'countries' | 'products';
+
+// Which number a stat shows, and its label. Only the countries' label names countries.
 export type UsedByStat = {
-  value: string,
+  count: 'works' | 'products',
   label: string,
+} | {
+  count: 'countries',
+  label: string,
+  // The countries the label names: the build fails if no tagged work comes from one of them.
+  named?: Country[],
 };

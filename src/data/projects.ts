@@ -2653,6 +2653,7 @@ export const projects: Projects = {
         ],
         date: '2020-09-14',
         link: { url: 'https://github.com/theopensystemslab/planx-new/blob/main/apps/editor.planx.uk/src/utils.ts', caption: 'The PlanX source code' },
+        use: { kind: 'software', countries: ['GB'], until: '2021-01-12' },
       },
       {
         id: 'shareloc',
@@ -2668,6 +2669,7 @@ export const projects: Projects = {
         ],
         date: '2021-07-06',
         link: { url: 'https://github.com/imodpasteur/ShareLoc.XYZ/blob/main/src/utils.js', caption: 'The ShareLoc.XYZ source code' },
+        use: { kind: 'software', countries: ['FR'], until: '2021-08-03' },
       },
       {
         id: 'email-misspelled',
@@ -2866,6 +2868,7 @@ export const projects: Projects = {
         ],
         date: '2022-04-18',
         link: { url: 'https://github.com/Sneezry/Azure-AppServices-Diagnostics-Portal/blob/668d58fcdb49a7dcf524c40680a81f8498e2cc5f/AngularApp/projects/diagnostic-data/src/lib/utilities/string-utilities.ts', caption: 'The credited source (a public copy)' },
+        use: { kind: 'software', countries: ['US'], until: '2023-08-23' },
       },
     ],
   },

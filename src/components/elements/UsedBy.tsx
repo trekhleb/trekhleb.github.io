@@ -1,25 +1,14 @@
 import React from 'react';
-import { FiBookOpen } from '@react-icons/all-files/fi/FiBookOpen';
-import { FiFileText } from '@react-icons/all-files/fi/FiFileText';
-import { FiCode } from '@react-icons/all-files/fi/FiCode';
-import { FiGlobe } from '@react-icons/all-files/fi/FiGlobe';
 
-import { UsedByEntity, UsedByKind, UsedByStat } from '../../types/UsedBy';
+import { UsedByEntity } from '../../types/UsedBy';
 import HyperLink from '../shared/HyperLink';
+import { usedByKindIcons } from '../shared/usedByKinds';
 import { getProjectAchievementLink } from '../../utils/project';
+import { ResolvedUsedByStat } from '../../utils/usedBy';
 
 type UsedByProps = {
-  stats: UsedByStat[],
+  stats: ResolvedUsedByStat[],
   entities: UsedByEntity[],
-};
-
-// The kind of use, as a small icon: a book for teaching, a page for research, code for software
-// running it, a globe for a public body.
-const kindIcons: Record<UsedByKind, typeof FiCode> = {
-  teaching: FiBookOpen,
-  research: FiFileText,
-  software: FiCode,
-  public: FiGlobe,
 };
 
 /*
@@ -40,13 +29,13 @@ const UsedBy = (props: UsedByProps): React.ReactElement | null => {
   // labels start on one line; from tablets up the numbers stand in three columns over their labels.
   const numbers = stats.length ? (
     <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-5 border-b border-line pb-8 sm:grid-cols-3 sm:items-start sm:gap-8">
-      {stats.map((stat: UsedByStat) => (
+      {stats.map((stat: ResolvedUsedByStat) => (
         <div key={stat.label} className="contents sm:block">
           <div aria-hidden="true" className="justify-self-end text-[2rem] sm:justify-self-auto font-semibold leading-none tracking-tight tabular-nums lg:text-[2.5rem]">
             {stat.value}
           </div>
           <p className="text-sm leading-snug text-muted [text-wrap:balance] sm:mt-2 sm:text-[15px]">
-            {/* Read as one: "58 papers, theses…", not the number and its label apart. */}
+            {/* Read as one: the number with its label, not apart. */}
             <span className="sr-only">{`${stat.value} `}</span>
             {stat.label}
           </p>
@@ -58,7 +47,7 @@ const UsedBy = (props: UsedByProps): React.ReactElement | null => {
   const names = entities.length ? (
     <ul className="mt-8 flex flex-wrap gap-x-10 gap-y-6">
       {entities.map((entity: UsedByEntity) => {
-        const Icon = kindIcons[entity.kind];
+        const Icon = usedByKindIcons[entity.kind];
         const body = (
           <>
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-subtle text-fg/70 ring-1 ring-line" aria-hidden="true">

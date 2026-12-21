@@ -3,7 +3,7 @@ import React from 'react';
 import { RenderBodyArgs, WrapPageElementNodeArgs } from 'gatsby';
 
 import RootLayout from './src/components/layouts/RootLayout';
-import { themeColorLight } from './src/constants/siteMeta';
+import { themeColorLight } from './src/data/siteMeta';
 
 // Pure-CSS boot screen: the favicon's T (same 64-unit grid) draws itself in the middle of the
 // screen while the page root is still empty — crossbar out from the centre, stem down, a pause,

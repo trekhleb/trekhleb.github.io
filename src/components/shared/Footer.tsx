@@ -9,7 +9,7 @@ import SocialLinks from './SocialLinks';
 import { profile } from '../../data/profile';
 import FooterMenu from './FooterMenu';
 import { FOOTER_NAV } from '../../constants/routes';
-import { authorName } from '../../constants/siteMeta';
+import { authorName } from '../../data/siteMeta';
 
 type FooterProps = {
   className?: string;

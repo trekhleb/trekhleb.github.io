@@ -3,6 +3,8 @@ import { FiLink } from '@react-icons/all-files/fi/FiLink';
 import { useLocation } from '@gatsbyjs/reach-router';
 
 import { Achievement } from '../../types/Achievement';
+import { Country } from '../../types/Country';
+import { countryNames } from '../../constants/countries';
 import Card from '../shared/Card';
 import CardMedia from '../shared/CardMedia';
 import { useFluidCoversByPaths } from '../../hooks/useFluidCoversByPaths';
@@ -15,7 +17,8 @@ import HyperLink from '../shared/HyperLink';
 import { Link } from '../../types/Link';
 import { Image } from '../../types/Image';
 import DateRange from '../shared/DateRange';
-import { siteURL } from '../../constants/siteMeta';
+import { usedByKindIcons, usedByKindNames } from '../shared/usedByKinds';
+import { siteURL } from '../../data/siteMeta';
 import { fullSizeImageURL, toImageList } from '../../utils/image';
 
 type ProjectAchievementsProps = {
@@ -48,15 +51,59 @@ const ProjectAchievement = (props: ProjectAchievementsProps): React.ReactElement
     return null;
   }
 
-  const date = achievement?.date ? (
-    <div className="mt-2">
-      <DateRange
-        startDate={achievement.date}
-        className="text-xs text-muted"
-        withDay
-      />
-    </div>
+  const dateElement = achievement.date ? (
+    <DateRange
+      startDate={achievement.date}
+      className="text-xs text-muted"
+      withDay
+    />
   ) : null;
+
+  let date: React.ReactNode = dateElement ? <div className="mt-2">{dateElement}</div> : null;
+
+  // A card that shows the work used or cited (see Achievement's `use`), the kind the home page's
+  // "Used and cited by" numbers count, says so after its date, with the same icon as there:
+  // "Nov 1, 2023 • Teaching • United States". On one line the row is as tall as the date alone
+  // (24px), with the date where it sits on the other cards.
+  const { use } = achievement;
+  if (use) {
+    const UseIcon = usedByKindIcons[use.kind];
+    const countries = use.countries
+      .map((country: Country) => countryNames[country] || country)
+      .join(', ');
+    // A "•" to the eye and a comma to a screen reader (left out of copied text). Each stays with
+    // the part before it, so a wrapped row never starts with one.
+    const separator = (
+      <>
+        <span aria-hidden="true">•</span>
+        <span className="sr-only select-none">,</span>
+      </>
+    );
+    date = (
+      <div className="mt-2 flex min-h-[1.5rem] flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs text-muted">
+        {dateElement ? (
+          <span className="inline-flex items-center gap-2">
+            {dateElement}
+            {separator}
+          </span>
+        ) : null}
+        <span className="inline-flex items-center gap-2 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 font-medium text-fg/80">
+            <UseIcon size={12} aria-hidden="true" />
+            {usedByKindNames[use.kind]}
+            {use.until ? (
+              // A use that has ended: "Product until Aug 2023".
+              <span className="font-normal text-muted">
+                until <DateRange startDate={use.until} />
+              </span>
+            ) : null}
+          </span>
+          {countries ? separator : null}
+        </span>
+        {countries ? <span>{countries}</span> : null}
+      </div>
+    );
+  }
 
   const origin = location?.origin || siteURL;
 

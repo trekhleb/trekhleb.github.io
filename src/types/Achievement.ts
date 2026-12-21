@@ -12,7 +12,8 @@ export type AchievementUse = {
   // paper's authors, a course's school, a product's maker. Several for a joint work; none for an
   // international body, such as the European Patent Office.
   countries: Country[],
-  // When the use ended, if it has (a product that no longer runs the code); left out otherwise.
+  // When the use ended, if it has (a product that no longer runs the code, a course that dropped
+  // it): the card says so, and an ended product is no longer counted. Left out otherwise.
   until?: DateString,
 };
 
@@ -35,10 +36,8 @@ export type Achievement = {
    * Set only on a card that shows the work used or cited: in a paper, thesis or report, in a
    * course or a book, or by a product that runs the code. Reach (stars, rankings, newsletters,
    * Hacker News, press) stays untagged, and so does a card left out on purpose. One card per work
-   * or product: when two cards show the same one, tag only one of them. The tagged cards are what
-   * the home page's "Used and cited by" numbers count: the 'software' ones are the products, the
-   * others the papers, theses, reports, courses and books (counted by hand in src/data/usedBy.ts
-   * until the page counts the tags).
+   * or product: when two cards show the same one, tag only one of them. The card shows the tag
+   * after its date, and the home page's "Used and cited by" numbers count it (src/utils/usedBy.ts).
    */
   use?: AchievementUse,
 };

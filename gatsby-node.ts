@@ -9,10 +9,11 @@ import {
   projectMapToArray,
 } from './src/utils/project';
 import { findPublicationAnchorProblems, PublicationReference } from './src/utils/publication';
+import { findUsedByProblems } from './src/utils/usedBy';
 import { projects } from './src/data/projects';
 import { publications } from './src/data/publications';
 import { profile } from './src/data/profile';
-import { usedByEntities } from './src/data/usedBy';
+import { usedByEntities, usedByStats } from './src/data/usedBy';
 import { Project } from './src/types/Project';
 import { Highlight } from './src/types/Profile';
 import { UsedByEntity } from './src/types/UsedBy';
@@ -139,8 +140,20 @@ function checkAnchors(args: CreatePagesArgs): void {
   }
 }
 
+// The "Used and cited by" numbers are counted from the cards' tags, but the countries' label names
+// some by hand ("among them the US, UK…"). One that no tagged work comes from fails the build, so
+// the label never names a country the number does not count; so does a tag's country with no name
+// for the cards to show, or one a tag lists twice.
+function checkUsedBy(args: CreatePagesArgs): void {
+  const problems = findUsedByProblems(usedByStats, projects);
+  if (problems.length) {
+    args.reporter.panicOnBuild(`Used and cited by:\n  ${problems.join('\n  ')}`);
+  }
+}
+
 export async function createPages(args: CreatePagesArgs): Promise<void> {
   checkAnchors(args);
+  checkUsedBy(args);
   await createPostPages(args);
   await createProjectPages(args);
 }

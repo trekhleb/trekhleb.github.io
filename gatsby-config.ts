@@ -6,7 +6,7 @@ import {
   metaFieldSiteUrl,
   metaFieldTitle,
   siteMetadata,
-} from './src/data/siteMetadata';
+} from './src/constants/siteMetadata';
 
 const gatsbyConfig: GatsbyConfig = {
   siteMetadata,

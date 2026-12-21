@@ -15,12 +15,13 @@ import { usedByEntities, usedByStats } from '../../data/usedBy';
 import PostsList from '../elements/PostsList';
 import SubscriptionForm from '../shared/SubscriptionForm';
 import { resolveHighlights } from '../../utils/profile';
+import { resolveUsedByStats } from '../../utils/usedBy';
 import { getGitHubProjectStars, projectMapToArray, selectFeaturedProjects } from '../../utils/project';
 import { numberToHeadlineString } from '../../utils/numbers';
 import { fullYearsBetween } from '../../utils/time';
 import { routes } from '../../constants/routes';
 import { IndexPageQuery } from '../../pages/__generated__/IndexPageQuery';
-import { siteURL } from '../../constants/siteMeta';
+import { siteURL } from '../../data/siteMeta';
 
 type AboutScreenProps = {
   profile: ProfileType,
@@ -46,6 +47,7 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
   const fullName = `${profile.firstName} ${profile.lastName}`;
 
   const highlights = resolveHighlights(profile, projects, publications);
+  const usedByNumbers = resolveUsedByStats(usedByStats, projects);
   const featuredProjects = selectFeaturedProjects(projects, 6);
   const projectsNum = projectMapToArray(projects).length;
   const postsNum = posts?.allMdx?.totalCount || 0;
@@ -103,7 +105,7 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
         moreLabel={allOf(publicationsNum, 'publications')}
       >
         <ErrorBoundary>
-          <UsedBy stats={usedByStats} entities={usedByEntities} />
+          <UsedBy stats={usedByNumbers} entities={usedByEntities} />
         </ErrorBoundary>
       </Section>
 
