@@ -1,11 +1,11 @@
 import { UsedByEntity, UsedByStat } from '../types/UsedBy';
 
-// Counted by hand, unlike the site's other numbers: computing them would mean tagging every paper,
-// thesis, report, course and book with its kind and country. Counted in December 2026. They only
-// grow, so at worst they understate; recount when adding a notable citation, course or product.
+// Typed by hand until the page counts the cards' `use` tags (src/types/Achievement.ts), which give the
+// same numbers: 57 tagged works (papers, theses, reports, courses and books) from 23 countries, and 6
+// products that run the code today. When a card is tagged or untagged, these change with it.
 export const usedByStats: UsedByStat[] = [
-  { value: '58', label: 'papers, theses, reports, courses and books use or cite my work' },
-  { value: '24', label: 'countries they come from, among them the US, UK, Korea and Brazil' },
+  { value: '57', label: 'papers, theses, reports, courses and books use or cite my work' },
+  { value: '23', label: 'countries they come from, among them the US, UK, Korea and Brazil' },
   { value: '6', label: 'products run my code, from genetics software to a government service' },
 ];
 

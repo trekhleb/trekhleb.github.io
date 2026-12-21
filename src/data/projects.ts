@@ -370,6 +370,7 @@ export const projects: Projects = {
         date: '2024-05-24',
         // Also here: https://arxiv.org/abs/2406.15430
         link: { url: 'https://arxiv.org/pdf/2406.15430', caption: 'See the paper' },
+        use: { kind: 'research', countries: [] },
       },
       {
         id: 'bored-com',
@@ -506,6 +507,7 @@ export const projects: Projects = {
         ],
         date: '2021-09-23',
         link: { url: 'https://idsc.miami.edu/catch-the-replay-santiago-ortiz/', caption: 'The lecture page' },
+        use: { kind: 'teaching', countries: ['US'] },
       },
       {
         id: 'infoq',
@@ -682,6 +684,7 @@ export const projects: Projects = {
         ],
         date: '2021-06-21',
         link: { url: 'https://ieeexplore.ieee.org/document/9505063', caption: 'The paper on IEEE Xplore' },
+        use: { kind: 'research', countries: ['DE'] },
       },
       {
         id: 'google-scholar',
@@ -703,6 +706,7 @@ export const projects: Projects = {
           { srcPath: 'projects/trekhleb-dev/achievements/15-unamur-2020-thesis-dp-article-levenshtein-figure-2020-4.png' },
         ],
         link: { url: 'https://pure.unamur.be/ws/portalfiles/portal/52807751/2020_DallaValleM_memoire.pdf', caption: 'The thesis (University of Namur research portal)' },
+        use: { kind: 'research', countries: ['BE'] },
       },
       {
         id: 'unipu-thesis',
@@ -715,6 +719,7 @@ export const projects: Projects = {
         ],
         date: '2018-09-26',
         link: { url: 'https://repozitorij.unipu.hr/object/unipu:2981', caption: 'The thesis (University of Pula repository)' },
+        use: { kind: 'research', countries: ['HR'] },
       },
       {
         id: 'dlr-jena-thesis',
@@ -727,6 +732,7 @@ export const projects: Projects = {
         ],
         date: '2021-03-24',
         link: { url: 'https://elib.dlr.de/145473/', caption: 'The thesis (DLR electronic library)' },
+        use: { kind: 'research', countries: ['DE'] },
       },
       {
         id: 'metropolia-thesis',
@@ -738,6 +744,7 @@ export const projects: Projects = {
         ],
         date: '2023-03-06',
         link: { url: 'https://urn.fi/URN:NBN:fi:amk-2023052212712', caption: 'The thesis (Theseus)' },
+        use: { kind: 'research', countries: ['FI'] },
       },
     ],
   },
@@ -874,6 +881,7 @@ export const projects: Projects = {
         ],
         date: '2022-10-27',
         link: { url: 'https://koreascience.kr/article/CFKO202232558326317.page', caption: 'The paper on KoreaScience (open access)' },
+        use: { kind: 'research', countries: ['KR'] },
       },
       {
         id: 'epo-search-report',
@@ -898,6 +906,7 @@ export const projects: Projects = {
         ],
         date: '2022-06-23',
         link: { url: 'https://sti.eduscol.education.fr/sites/eduscol.education.fr.sti/files/actualites/14555/14555-introduction-lintelligence-artificielle-pour-les-sciences-de-lingenieur-ensps.pdf', caption: 'The deck (PDF)' },
+        use: { kind: 'teaching', countries: ['FR'] },
       },
     ],
   },
@@ -960,6 +969,7 @@ export const projects: Projects = {
         ],
         date: '2020-08',
         link: { url: 'https://hdl.handle.net/11375/25931', caption: 'The thesis (McMaster University, MacSphere)' },
+        use: { kind: 'research', countries: ['CA'] },
       },
       {
         id: 'iscram-2021',
@@ -971,6 +981,7 @@ export const projects: Projects = {
         ],
         date: '2021',
         link: { url: 'https://idl.iscram.org/files/brunadiirr/2021/2395_BrunaDiirr_etal2021.pdf', caption: 'The paper (ISCRAM Digital Library, PDF)' },
+        use: { kind: 'research', countries: ['BR'] },
       },
     ],
   },
@@ -1181,6 +1192,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/homemade-machine-learning/achievements/07-cited-in-Hands-On-Artificial-Intelligence-for-Cybersecurity-2019.png' },
         date: '2019-08-02',
         link: { url: 'https://books.google.com/books?id=7GOnDwAAQBAJ', caption: 'See the book in Google Books' },
+        use: { kind: 'teaching', countries: ['GB'] },
       },
       {
         id: 'dive-into-machine-learning',
@@ -1196,6 +1208,7 @@ export const projects: Projects = {
         date: '2019-04-18',
         // Also here: https://repository.ihu.gr/files/8039fa71-e2cd-4a1b-97d9-126802696bfa/download/c.bertsia_llm_15.04.2019.pdf
         link: { url: 'https://repository.ihu.gr/items/9d0d87d4-1c64-4bda-b998-3f61b424f0a7', caption: 'See the paper' },
+        use: { kind: 'research', countries: ['GR'] },
       },
       {
         id: 'strathmore-thesis',
@@ -1210,6 +1223,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/homemade-machine-learning/achievements/11-Application-of-Deep-Learning-Techniques-for-Oil-Gas-Industry-2022.png' },
         date: '2022',
         link: { url: 'https://doi.editoracubo.com.br/10.4322/978-65-86503-83-8.c13.pdf', caption: 'See the book' },
+        use: { kind: 'teaching', countries: ['BR'] },
       },
       {
         id: 'pycoders-349',
@@ -1251,6 +1265,7 @@ export const projects: Projects = {
         ],
         date: '2022-12',
         link: { url: 'https://doi.org/10.25772/QA5Q-SX30', caption: 'The thesis (VCU Scholars Compass)' },
+        use: { kind: 'research', countries: ['US'] },
       },
       {
         id: 'strathmore-dissertation',
@@ -1263,6 +1278,7 @@ export const projects: Projects = {
         ],
         date: '2024-03',
         link: { url: 'http://hdl.handle.net/11071/16160', caption: 'The dissertation (Strathmore University SU+ repository)' },
+        use: { kind: 'research', countries: ['KE'] },
       },
       {
         id: 'github-readme-references',
@@ -1291,6 +1307,7 @@ export const projects: Projects = {
         ],
         date: '2023-11',
         link: { url: 'https://clancylab.github.io/software_carpentry/Lectures/Lecture12.pdf', caption: 'Lecture 12 (PDF, slide 31)' },
+        use: { kind: 'teaching', countries: ['US'] },
       },
       {
         id: 'german-environment-agency',
@@ -1302,6 +1319,7 @@ export const projects: Projects = {
         ],
         date: '2026-01',
         link: { url: 'https://doi.org/10.60810/openumwelt-8001', caption: 'The report (DOI)' },
+        use: { kind: 'public', countries: ['DE'] },
       },
       {
         id: 'udemy-course',
@@ -1336,6 +1354,7 @@ export const projects: Projects = {
         ],
         date: '2023-10-11',
         link: { url: 'https://github.com/aronwalsh/MLforMaterials', caption: 'The course repository' },
+        use: { kind: 'teaching', countries: ['GB'] },
       },
       {
         id: 'turing-way-workshop',
@@ -1346,6 +1365,7 @@ export const projects: Projects = {
         ],
         date: '2019-03-01',
         link: { url: 'https://github.com/the-turing-way/the-turing-way/blob/e696043861e09d04ee4703b69ce2674cfc5aa4c1/workshops/boost-research-reproducibility-binder/workshop-presentations/zero-to-binder.md', caption: 'The workshop material on GitHub' },
+        use: { kind: 'teaching', countries: ['GB'] },
       },
       {
         id: 'pesquet-handbook',
@@ -1356,6 +1376,7 @@ export const projects: Projects = {
         ],
         date: '2026-12-14',
         link: { url: 'https://www.bpesquet.fr/mlhandbook/algorithms/linear_regression.html#example-using-a-linear-model-to-predict-country-happiness', caption: 'The chapter' },
+        use: { kind: 'teaching', countries: ['FR'] },
       },
     ],
   },
@@ -1716,6 +1737,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/javascript-algorithms/achievements/42-Developer-Technical-Interview-Notes-2025.png' },
         date: '2025-04-07',
         link: { url: 'https://books.google.com/books?id=aUZUEQAAQBAJ', caption: 'See the book in Google Books' },
+        use: { kind: 'teaching', countries: ['KR'] },
       },
       {
         id: 'easys-git-book',
@@ -1723,6 +1745,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/javascript-algorithms/achievements/43-Git-book-2024.png' },
         date: '2024-08-09',
         link: { url: 'https://books.google.com/books?id=vw4dEQAAQBAJ', caption: 'See the book in Google Books' },
+        use: { kind: 'teaching', countries: ['KR'] },
       },
       {
         id: 'syntest-benchmark',
@@ -1745,6 +1768,7 @@ export const projects: Projects = {
         date: '2024-05',
         // Also here dl.acm.org/doi/10.1145/3643991.3644912
         link: { url: 'https://arxiv.org/html/2405.05541v1', caption: 'See the paper on arXiv' },
+        use: { kind: 'research', countries: ['NZ'] },
       },
       {
         id: 'sbft-2024',
@@ -1753,6 +1777,7 @@ export const projects: Projects = {
         date: '2024-04-14',
         // Also here dl.acm.org/doi/10.1145/3643659.3643928
         link: { url: 'https://repository.tudelft.nl/file/File_d8f52062-ebcb-4d05-a56d-9298e8b7bf78', caption: 'See the paper (TU Delft repository)' },
+        use: { kind: 'research', countries: ['NL'] },
       },
       {
         id: 'ssbse-2022',
@@ -1760,6 +1785,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/javascript-algorithms/achievements/47-Guess-What-Test-Case-Generation-2022.png' },
         date: '2022-11-15',
         link: { url: 'https://link.springer.com/chapter/10.1007/978-3-031-21251-2_5', caption: 'See the paper in Springer' },
+        use: { kind: 'research', countries: ['NL'] },
       },
       {
         id: 'vissoft-2022',
@@ -1772,6 +1798,7 @@ export const projects: Projects = {
         date: '2022-10',
         // Also here https://ieeexplore.ieee.org/document/9978351
         link: { url: 'https://domiii.github.io/dbux/pdg', caption: 'See the details' },
+        use: { kind: 'research', countries: ['TW'] },
       },
       {
         id: 'daily-stars-explorer',
@@ -1818,6 +1845,7 @@ export const projects: Projects = {
         date: '2023-09-25',
         // Also here: https://dl.acm.org/doi/epdf/10.1145/3613372.3613412
         link: { url: 'https://dl.acm.org/doi/10.1145/3613372.3613412', caption: 'See the paper' },
+        use: { kind: 'research', countries: ['BR'] },
       },
       {
         id: 'qianguyihao-web',
@@ -1833,6 +1861,7 @@ export const projects: Projects = {
         date: '2021-12-08',
         // Also here: http://repositorio.utfpr.edu.br/jspui/bitstream/1/30141/1/estudoempiricoduplicacaocodigojavascript.pdf
         link: { url: 'http://repositorio.utfpr.edu.br/jspui/handle/1/30141', caption: 'See the thesis' },
+        use: { kind: 'research', countries: ['BR'] },
       },
       {
         id: 'zenn-ai-shift',
@@ -1854,6 +1883,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/javascript-algorithms/achievements/59-TU-Delft-Research-Project-Erwin-Li-2023-06-25.png' },
         date: '2023-06-25',
         link: { url: 'https://repository.tudelft.nl/file/File_9c3a2e23-83c5-4004-930b-c3b2f5a0a3f7', caption: 'See the paper (pdf)' },
+        use: { kind: 'research', countries: ['NL'] },
       },
       {
         id: 'abo-akademi-thesis',
@@ -1861,6 +1891,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/javascript-algorithms/achievements/60-Abo-Akademi-thesis-2023-10-29.png' },
         date: '2023-10-29',
         link: { url: 'https://www.doria.fi/handle/10024/188141', caption: 'See the thesis' },
+        use: { kind: 'research', countries: ['FI'] },
       },
       {
         id: 'program-with-erik',
@@ -1889,6 +1920,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/javascript-algorithms/achievements/65-waterloo.png' },
         date: '2023-04-01',
         link: { url: 'https://plg.uwaterloo.ca/~migod/846/2023-Winter/projects/05-Funmi-Anuradha-report.pdf', caption: 'See the paper' },
+        use: { kind: 'research', countries: ['CA'] },
       },
       {
         id: 'tu-delft-thesis-2020',
@@ -1896,6 +1928,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/javascript-algorithms/achievements/66-music-genre-detection-2020-06-09.png' },
         date: '2020-06-09',
         link: { url: 'https://repository.tudelft.nl/record/uuid:f26347d8-be90-4099-887d-fd668275ef0e', caption: 'See the thesis' },
+        use: { kind: 'research', countries: ['NL'] },
       },
       {
         id: 'js-rising-stars-2018',
@@ -2048,6 +2081,7 @@ export const projects: Projects = {
         ],
         date: '2025-07-20',
         link: { url: 'https://doi.org/10.5753/semish.2025.9259', caption: 'See the paper' },
+        use: { kind: 'research', countries: ['BR'] },
       },
       {
         id: 'porto-thesis-2020',
@@ -2060,6 +2094,7 @@ export const projects: Projects = {
         ],
         date: '2020-07-09',
         link: { url: 'https://hdl.handle.net/10216/128283', caption: 'See the dissertation' },
+        use: { kind: 'research', countries: ['PT'] },
       },
       {
         id: 'maze-solver-paper',
@@ -2157,6 +2192,7 @@ export const projects: Projects = {
         ],
         date: '2020-09-14',
         link: { url: 'https://doi.org/10.1007/s10664-020-09882-z', caption: 'See the paper (open access)' },
+        use: { kind: 'research', countries: ['NL'] },
       },
       {
         id: 'uemcon-2022',
@@ -2167,6 +2203,7 @@ export const projects: Projects = {
         ],
         date: '2022-10-26',
         link: { url: 'https://ieeexplore.ieee.org/document/9965680', caption: 'The paper on IEEE Xplore' },
+        use: { kind: 'research', countries: ['US'] },
       },
       {
         id: 'iciss-2019',
@@ -2179,6 +2216,7 @@ export const projects: Projects = {
         ],
         date: '2019-03-16',
         link: { url: 'https://doi.org/10.1145/3322645.3322695', caption: 'See the paper (ACM, free access)' },
+        use: { kind: 'research', countries: ['PH'] },
       },
       {
         id: 'sac-2024',
@@ -2192,6 +2230,7 @@ export const projects: Projects = {
         ],
         date: '2024-05-21',
         link: { url: 'https://doi.org/10.1145/3605098.3635927', caption: 'See the paper (ACM, free access)' },
+        use: { kind: 'research', countries: ['US'] },
       },
       {
         id: 'vuw-thesis',
@@ -2204,6 +2243,7 @@ export const projects: Projects = {
         ],
         date: '2024-11-07',
         link: { url: 'https://doi.org/10.26686/wgtn.27633654', caption: 'The thesis (open access)' },
+        use: { kind: 'research', countries: ['NZ'] },
       },
       {
         id: 'utrecht-thesis',
@@ -2215,6 +2255,7 @@ export const projects: Projects = {
         ],
         date: '2022-06-16',
         link: { url: 'https://studenttheses.uu.nl/server/api/core/bitstreams/464cfa46-d23b-483c-a004-ea2561b8cc2e/content', caption: 'The thesis (Utrecht University student theses)' },
+        use: { kind: 'research', countries: ['NL'] },
       },
       {
         id: 'bth-thesis',
@@ -2227,6 +2268,7 @@ export const projects: Projects = {
         ],
         date: '2024-10-28',
         link: { url: 'https://urn.kb.se/resolve?urn=urn:nbn:se:bth-27000', caption: 'The thesis (DiVA, open access)' },
+        use: { kind: 'research', countries: ['SE'] },
       },
       {
         id: 'snu-thesis',
@@ -2239,6 +2281,7 @@ export const projects: Projects = {
         ],
         date: '2021-02',
         link: { url: 'https://s-space.snu.ac.kr/handle/10371/175175', caption: 'The dissertation (SNU Open Repository, S-Space)' },
+        use: { kind: 'research', countries: ['KR'] },
       },
       {
         id: 'drexel-thesis',
@@ -2251,6 +2294,7 @@ export const projects: Projects = {
         ],
         date: '2021-12',
         link: { url: 'https://doi.org/10.17918/00000901', caption: 'The dissertation (Drexel University, open access)' },
+        use: { kind: 'research', countries: ['US'] },
       },
       {
         id: 'buet-thesis',
@@ -2263,6 +2307,7 @@ export const projects: Projects = {
         ],
         date: '2023-10',
         link: { url: 'http://lib.buet.ac.bd:8080/xmlui/handle/123456789/6872', caption: 'The thesis (BUET Institutional Repository)' },
+        use: { kind: 'research', countries: ['BD'] },
       },
       {
         id: 'lille-thesis',
@@ -2274,6 +2319,7 @@ export const projects: Projects = {
         ],
         date: '2024-12-18',
         link: { url: 'https://theses.hal.science/tel-05424736v1', caption: 'The thesis (HAL open science)' },
+        use: { kind: 'research', countries: ['FR'] },
       },
       {
         id: 'koblenz-thesis',
@@ -2286,6 +2332,7 @@ export const projects: Projects = {
         ],
         date: '2019-12',
         link: { url: 'https://opus4.kobv.de/opus4-uni-koblenz/frontdoor/index/index/docId/2009', caption: 'The thesis (OPUS, University of Koblenz)' },
+        use: { kind: 'research', countries: ['DE'] },
       },
       {
         id: 'hagenberg-thesis',
@@ -2297,6 +2344,7 @@ export const projects: Projects = {
         ],
         date: '2019-06',
         link: { url: 'https://theses.fh-hagenberg.at/index.php/thesis/Grafeneder19', caption: 'The thesis (FH Hagenberg thesis server)' },
+        use: { kind: 'research', countries: ['AT'] },
       },
       {
         id: 'porto-thesis-2021',
@@ -2308,6 +2356,7 @@ export const projects: Projects = {
         ],
         date: '2021-07-28',
         link: { url: 'https://hdl.handle.net/10216/135614', caption: 'The dissertation (U.Porto open repository)' },
+        use: { kind: 'research', countries: ['PT'] },
       },
       {
         id: 'ufes-thesis',
@@ -2319,6 +2368,7 @@ export const projects: Projects = {
         ],
         date: '2020-12-11',
         link: { url: 'https://engenhariaeletrica.ufes.br/sites/engenhariaeletrica.ufes.br/files/field/anexo/pg_ii_-_marcos_correa_barcelos_junior_-_final-_2020.1.pdf', caption: 'The graduation project (UFES, PDF)' },
+        use: { kind: 'research', countries: ['BR'] },
       },
       {
         id: 'imanager-journal',
@@ -2330,6 +2380,7 @@ export const projects: Projects = {
         ],
         date: '2018-06',
         link: { url: 'https://doi.org/10.26634/jse.12.4.14588', caption: 'The article (DOI)' },
+        use: { kind: 'research', countries: ['IN'] },
       },
       {
         id: 'uab-thesis',
@@ -2343,6 +2394,7 @@ export const projects: Projects = {
         ],
         date: '2019-02-12',
         link: { url: 'https://ddd.uab.cat/record/203341', caption: 'The project (UAB digital repository)' },
+        use: { kind: 'research', countries: ['ES'] },
       },
       {
         id: 'icici-2026',
@@ -2503,6 +2555,7 @@ export const projects: Projects = {
         ],
         date: '2018-12-07',
         link: { url: 'https://github.com/statgen/localzoom/blob/develop/NOTICE.md', caption: 'LocalZoom\'s third-party code notice' },
+        use: { kind: 'software', countries: ['US'] },
       },
       {
         id: 'genome-biology-2026',
@@ -2628,6 +2681,7 @@ export const projects: Projects = {
         ],
         date: '2020-03-11',
         link: { url: 'https://www.npmjs.com/package/email-misspelled', caption: 'The email-misspelled package' },
+        use: { kind: 'software', countries: [] },
       },
       {
         id: 'unipi-caps',
@@ -2641,6 +2695,7 @@ export const projects: Projects = {
         ],
         date: '2020-02-20',
         link: { url: 'https://github.com/Unipisa/caps/blob/develop/frontend/src/modules/upload-csv.js', caption: 'The CAPS source code' },
+        use: { kind: 'software', countries: ['IT'] },
       },
       {
         id: 'umich-medical-dictionary',
@@ -2653,6 +2708,7 @@ export const projects: Projects = {
         ],
         date: '2020-04-09',
         link: { url: 'https://github.com/mlibrary/medical-dictionary', caption: 'The dictionary\'s repository' },
+        use: { kind: 'software', countries: ['US'] },
       },
       {
         id: 'umich-medical-dictionary-site',
@@ -2713,6 +2769,7 @@ export const projects: Projects = {
         ],
         date: '2019-09-13',
         link: { url: 'https://github.com/adammertel/historical-geocoding-assistant/blob/dev/app/base.js#L197-L250', caption: 'The source code' },
+        use: { kind: 'software', countries: ['CZ'] },
       },
       {
         id: 'monkeytype',
@@ -2752,6 +2809,7 @@ export const projects: Projects = {
         ],
         date: '2026-11-16',
         link: { url: 'https://arxiv.org/abs/2611.20969', caption: 'The preprint on arXiv' },
+        use: { kind: 'research', countries: ['IN', 'AU'] },
       },
       {
         id: 'la-bonne-alternance',
@@ -2767,6 +2825,7 @@ export const projects: Projects = {
         ],
         date: '2026-12-08',
         link: { url: 'https://github.com/mission-apprentissage/labonnealternance/blob/fb4296d98c8a424a9bcaaa1ac20f2311e013ba2b/ui/components/ItemDetail/CandidatureLba/CandidatureLbaModalBody.tsx#L342', caption: 'The application form on GitHub' },
+        use: { kind: 'software', countries: ['FR'] },
       },
       {
         id: 'clickhouse',
@@ -2845,6 +2904,7 @@ export const projects: Projects = {
         ],
         date: '2026-06-22',
         link: { url: 'https://doi.org/10.1016/j.isci.2026.116408', caption: 'See the paper' },
+        use: { kind: 'research', countries: [] },
       },
       {
         id: 'university-of-split-textbook',
@@ -2860,6 +2920,7 @@ export const projects: Projects = {
         ],
         date: '2021-11',
         link: { url: 'https://ai.fesb.hr/knjiga/AI-knjiga-FINAL.pdf', caption: 'The textbook (PDF, page 217)' },
+        use: { kind: 'teaching', countries: ['HR'] },
       },
       {
         id: 'columbia-nyspi',
@@ -2870,6 +2931,7 @@ export const projects: Projects = {
         ],
         date: '2019-06',
         link: { url: 'https://www.bnl.gov/nysds19/files/talks/session6/he_nysds19.pdf', caption: 'The slides (slide 17)' },
+        use: { kind: 'research', countries: ['US'] },
       },
     ],
   },
@@ -2925,6 +2987,7 @@ export const projects: Projects = {
         image: { srcPath: 'projects/learn-python/achievements/04-Introduction-to-Programming-for-the-Organic-Chemist-2023-08-31.png' },
         date: '2023-08-31',
         link: { url: 'https://onlinelibrary.wiley.com/doi/10.1002/9781119855668.ch9', caption: 'See the book' },
+        use: { kind: 'teaching', countries: ['US'] },
       },
       {
         id: 'pycoders-332',
