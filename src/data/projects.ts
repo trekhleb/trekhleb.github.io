@@ -2656,11 +2656,15 @@ export const projects: Projects = {
       },
       {
         id: 'umich-medical-dictionary-site',
-        title: 'The University of Michigan Library\'s Plain Language Medical Dictionary, whose search runs this repository\'s credited Levenshtein distance code, is listed in the U.S. Department of Veterans Affairs\' Health Literacy Resources and embedded in Grand Valley State University\'s consumer-health guide',
+        title: 'The University of Michigan Library\'s Plain Language Medical Dictionary, whose search runs this repository\'s credited Levenshtein distance code, is recommended in the U.S. Agency for Healthcare Research and Quality\'s Health Literacy Universal Precautions Toolkit (3rd edition, 2024), listed in the U.S. Department of Veterans Affairs\' Health Literacy Resources and embedded in Grand Valley State University\'s consumer-health guide',
         image: [
           { srcPath: 'projects/javascript-algorithms/achievements/147-umich-plain-language-medical-dictionary-live-site-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/147-umich-plain-language-medical-dictionary-search-pnemonia-finds-pneumonia-2026-12-21.png' },
           { srcPath: 'projects/javascript-algorithms/achievements/147-umich-medical-dictionary-served-main-js-levenshtein-credit-2026-12-14.png' },
           { srcPath: 'projects/javascript-algorithms/achievements/147-umich-medical-dictionary-search-calls-levenshtein-distance-2026-12-14.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/147-ahrq-health-literacy-universal-precautions-toolkit-3rd-edition-tool-4-2026-12-21.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/147-ahrq-toolkit-tool-4-find-alternatives-in-plain-language-medical-dictionary-2026-12-21.png' },
+          { srcPath: 'projects/javascript-algorithms/achievements/147-ahrq-toolkit-tool-4-page-originally-created-february-2024-2026-12-21.png' },
           { srcPath: 'projects/javascript-algorithms/achievements/147-va-health-literacy-resources-links-plain-language-medical-dictionary-2026-12-14.png' },
           { srcPath: 'projects/javascript-algorithms/achievements/147-gvsu-consumer-health-guide-embeds-plain-language-medical-dictionary-2026-12-14.png' },
           { srcPath: 'projects/javascript-algorithms/achievements/147-umich-library-blog-plmd-interviews-and-fuzzy-search-2020-04-29.png' },

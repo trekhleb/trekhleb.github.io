@@ -1,109 +1,109 @@
 {
   "trekhleb/bible-cross-references": {
-    "stars": 218,
+    "stars": 221,
     "forks": 43,
-    "updatedAt": "2026-12-15T16:01:48.596Z"
+    "updatedAt": "2026-12-21T19:32:03.979Z"
   },
   "trekhleb/yesbrainer": {
-    "stars": 40,
+    "stars": 39,
     "forks": 8,
-    "updatedAt": "2026-12-15T16:01:48.884Z"
+    "updatedAt": "2026-12-21T19:32:04.285Z"
   },
   "trekhleb/claude-pod": {
     "stars": 50,
     "forks": 17,
-    "updatedAt": "2026-12-15T16:01:49.201Z"
+    "updatedAt": "2026-12-21T19:32:04.581Z"
   },
   "trekhleb/cali-vibe": {
     "stars": 13,
     "forks": 0,
-    "updatedAt": "2026-12-15T16:01:49.515Z"
+    "updatedAt": "2026-12-21T19:32:04.872Z"
   },
   "trekhleb/homemade-gpt-js": {
     "stars": 94,
     "forks": 13,
-    "updatedAt": "2026-12-15T16:01:49.800Z"
+    "updatedAt": "2026-12-21T19:32:05.172Z"
   },
   "trekhleb/micrograd-ts": {
     "stars": 74,
     "forks": 10,
-    "updatedAt": "2026-12-15T16:01:50.076Z"
+    "updatedAt": "2026-12-21T19:32:05.473Z"
   },
   "trekhleb/self-parking-car-evolution": {
     "stars": 766,
     "forks": 86,
-    "updatedAt": "2026-12-15T16:01:50.476Z"
+    "updatedAt": "2026-12-21T19:32:05.766Z"
   },
   "trekhleb/js-image-carver": {
-    "stars": 1597,
+    "stars": 1595,
     "forks": 150,
-    "updatedAt": "2026-12-15T16:01:50.755Z"
+    "updatedAt": "2026-12-21T19:32:06.042Z"
   },
   "trekhleb/trekhleb.github.io": {
     "stars": 241,
     "forks": 29,
-    "updatedAt": "2026-12-15T16:01:51.051Z"
+    "updatedAt": "2026-12-21T19:32:06.324Z"
   },
   "trekhleb/links-detector": {
     "stars": 186,
     "forks": 28,
-    "updatedAt": "2026-12-15T16:01:51.331Z"
+    "updatedAt": "2026-12-21T19:32:06.621Z"
   },
   "trekhleb/machine-learning-experiments": {
-    "stars": 1835,
-    "forks": 328,
-    "updatedAt": "2026-12-15T16:01:51.608Z"
+    "stars": 1836,
+    "forks": 326,
+    "updatedAt": "2026-12-21T19:32:06.905Z"
   },
   "trekhleb/state-of-the-art-shitcode": {
-    "stars": 6213,
-    "forks": 333,
-    "updatedAt": "2026-12-15T16:01:51.920Z"
+    "stars": 6215,
+    "forks": 332,
+    "updatedAt": "2026-12-21T19:32:07.179Z"
   },
   "trekhleb/covid-19": {
     "stars": 264,
     "forks": 68,
-    "updatedAt": "2026-12-15T16:01:52.210Z"
+    "updatedAt": "2026-12-21T19:32:07.465Z"
   },
   "trekhleb/nano-neuron": {
-    "stars": 2269,
+    "stars": 2268,
     "forks": 122,
-    "updatedAt": "2026-12-15T16:01:52.501Z"
+    "updatedAt": "2026-12-21T19:32:07.785Z"
   },
   "trekhleb/use-position": {
     "stars": 307,
     "forks": 49,
-    "updatedAt": "2026-12-15T16:01:52.788Z"
+    "updatedAt": "2026-12-21T19:32:08.055Z"
   },
   "trekhleb/homemade-machine-learning": {
-    "stars": 24883,
-    "forks": 4173,
-    "updatedAt": "2026-12-15T16:01:53.083Z"
+    "stars": 24878,
+    "forks": 4171,
+    "updatedAt": "2026-12-21T19:32:08.333Z"
   },
   "trekhleb/promote-your-next-startup": {
     "stars": 2260,
     "forks": 203,
-    "updatedAt": "2026-12-15T16:01:53.418Z"
+    "updatedAt": "2026-12-21T19:32:08.616Z"
   },
   "trekhleb/javascript-algorithms": {
-    "stars": 196761,
-    "forks": 30939,
+    "stars": 196760,
+    "forks": 30935,
     "contributors": 210,
     "translations": 18,
-    "updatedAt": "2026-12-15T16:01:54.271Z"
+    "updatedAt": "2026-12-21T19:32:09.525Z"
   },
   "trekhleb/machine-learning-octave": {
     "stars": 902,
     "forks": 250,
-    "updatedAt": "2026-12-15T16:01:54.547Z"
+    "updatedAt": "2026-12-21T19:32:09.804Z"
   },
   "trekhleb/learn-python": {
-    "stars": 18696,
-    "forks": 3025,
-    "updatedAt": "2026-12-15T16:01:54.829Z"
+    "stars": 18773,
+    "forks": 3043,
+    "updatedAt": "2026-12-21T19:32:10.085Z"
   },
   "trekhleb/angular-library-seed": {
     "stars": 200,
     "forks": 85,
-    "updatedAt": "2026-12-15T16:01:55.152Z"
+    "updatedAt": "2026-12-21T19:32:10.372Z"
   }
 }
