@@ -1160,21 +1160,25 @@ export const projects: Projects = {
         id: 'hacker-news',
         title: 'Listed on Hacker News front page',
         image: { srcPath: 'projects/homemade-machine-learning/achievements/00-hacker-news-2019-11-02.png' },
+        date: '2018-12-26',
       },
       {
         id: 'github-explore',
         title: 'Listed on GitHub Explore page',
         image: { srcPath: 'projects/homemade-machine-learning/achievements/01-github-explore-2019-11-02.png' },
+        date: '2019-01-04',
       },
       {
         id: 'github-trending-developer',
         title: 'GitHub trending devs of the day',
         image: { srcPath: 'projects/homemade-machine-learning/achievements/02-github-trending-devs-day-2019-11-02.png' },
+        date: '2019-01',
       },
       {
         id: 'github-trending-day',
         title: 'Trending repository of the day on GitHub',
         image: { srcPath: 'projects/homemade-machine-learning/achievements/03-github-trending-repo-day-2019-11-02.png' },
+        date: '2019-01-03',
       },
       {
         id: 'github-trending-jupyter-week',
@@ -1186,6 +1190,7 @@ export const projects: Projects = {
         id: 'github-trending-week',
         title: 'Trending repository of the week on GitHub',
         image: { srcPath: 'projects/homemade-machine-learning/achievements/06-github-trending-week-2019-11-02.png' },
+        date: '2019-01-04',
       },
       {
         id: 'packt-book',

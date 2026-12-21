@@ -6,6 +6,7 @@ import { routes } from './src/constants/routes';
 import {
   AchievementReference,
   findAchievementAnchorProblems,
+  findAchievementDateProblems,
   projectMapToArray,
 } from './src/utils/project';
 import { findPublicationAnchorProblems, PublicationReference } from './src/utils/publication';
@@ -151,9 +152,19 @@ function checkUsedBy(args: CreatePagesArgs): void {
   }
 }
 
+// The project pages sort achievements by date as text, so a date not written as a zero-padded
+// YYYY, YYYY-MM or YYYY-MM-DD fails the build rather than land a card out of place.
+function checkAchievementDates(args: CreatePagesArgs): void {
+  const problems = findAchievementDateProblems(projects);
+  if (problems.length) {
+    args.reporter.panicOnBuild(`Achievement dates:\n  ${problems.join('\n  ')}`);
+  }
+}
+
 export async function createPages(args: CreatePagesArgs): Promise<void> {
   checkAnchors(args);
   checkUsedBy(args);
+  checkAchievementDates(args);
   await createPostPages(args);
   await createProjectPages(args);
 }

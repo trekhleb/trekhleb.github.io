@@ -98,6 +98,58 @@ export function getProjectAchievementLink(projectID: ProjectID, achievementID: s
   };
 }
 
+// The orders a project page can show its achievements in: by date, oldest or newest first, or
+// the cards that show the work used or cited (with a `use` tag) first, then the rest, both newest
+// first.
+export type AchievementOrder = 'oldest' | 'newest' | 'usedFirst';
+
+// A date given as a year or a month counts as its end ('2018' as '2018-99-99'): a year's ranking
+// comes out as the year ends, so "JavaScript Rising Stars 2018" follows what happened in 2018.
+// The dates are zero-padded 'YYYY', 'YYYY-MM' or 'YYYY-MM-DD' (the build checks it), so they
+// compare as text.
+const achievementDateKey = (date: string): string => `${date}-99-99`.slice(0, 10);
+
+// A card without a date goes after the dated ones, in either direction.
+const compareAchievementDates = (a: Achievement, b: Achievement, newestFirst: boolean): number => {
+  if (!a.date || !b.date) {
+    return Number(!a.date) - Number(!b.date);
+  }
+  const oldestFirst = achievementDateKey(a.date).localeCompare(achievementDateKey(b.date));
+  return newestFirst ? -oldestFirst : oldestFirst;
+};
+
+// A sorted copy. Cards that tie keep their order in the data: the sort is stable.
+export function sortAchievements(
+  achievements: Achievement[],
+  order: AchievementOrder,
+): Achievement[] {
+  return [...achievements].sort((a: Achievement, b: Achievement): number => {
+    if (order === 'usedFirst') {
+      const usedFirst = Number(!a.use) - Number(!b.use);
+      return usedFirst || compareAchievementDates(a, b, true);
+    }
+    return compareAchievementDates(a, b, order === 'newest');
+  });
+}
+
+// What is wrong with the achievements' dates (`date` and a tag's `until`): one that is not a
+// zero-padded 'YYYY', 'YYYY-MM' or 'YYYY-MM-DD', which the project page would sort out of place.
+// Empty when all is well. The build runs it.
+export function findAchievementDateProblems(projects: Projects): string[] {
+  const problems: string[] = [];
+  projectMapToArray(projects).forEach((project: Project) => {
+    (project.achievements || []).forEach((achievement: Achievement) => {
+      [achievement.date, achievement.use?.until].forEach((date: string | undefined) => {
+        if (date && !/^\d{4}(-\d{2}(-\d{2})?)?$/.test(date)) {
+          problems.push(`projects/${project.id}/#${achievement.id}: '${date}' is not `
+            + 'a YYYY, YYYY-MM or YYYY-MM-DD date');
+        }
+      });
+    });
+  });
+  return problems;
+}
+
 export function getProjectLink(projectID: ProjectID): Link {
   return {
     url: `${routes.projects.path}/${projectID}/`,

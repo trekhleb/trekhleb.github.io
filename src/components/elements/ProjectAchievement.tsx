@@ -23,10 +23,12 @@ import { fullSizeImageURL, toImageList } from '../../utils/image';
 
 type ProjectAchievementsProps = {
   achievement: Achievement | null | undefined,
+  // The order of the list the card is in: when it changes, the card's pictures keep their place.
+  listOrder?: string,
 };
 
 const ProjectAchievement = (props: ProjectAchievementsProps): React.ReactElement | null => {
-  const { achievement } = props;
+  const { achievement, listOrder } = props;
 
   const location = useLocation();
 
@@ -143,6 +145,7 @@ const ProjectAchievement = (props: ProjectAchievementsProps): React.ReactElement
       onSlideClick={openViewer}
       onActiveIndexChange={setActiveIndex}
       syncIndex={syncIndex}
+      listOrder={listOrder}
       label={achievement.title}
     />
   ) : (

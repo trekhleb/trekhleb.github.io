@@ -1,4 +1,4 @@
-import React, { ChangeEvent } from 'react';
+import React, { ChangeEvent, useEffect, useRef } from 'react';
 import { FiChevronDown } from '@react-icons/all-files/fi/FiChevronDown';
 
 export type SelectOption = {
@@ -12,6 +12,8 @@ export type SelectProps = {
   value?: string,
   className?: string,
   disabled?: boolean,
+  // For a <label htmlFor> that names it.
+  id?: string,
   ariaLabel?: string,
   // Stretches the control across its container on phones (it is content-sized on wider screens).
   fullWidth?: boolean,
@@ -29,6 +31,7 @@ const Select = (props: SelectProps): React.ReactElement => {
     value,
     className = '',
     disabled = false,
+    id = undefined,
     ariaLabel = undefined,
     fullWidth = false,
   } = props;
@@ -50,12 +53,29 @@ const Select = (props: SelectProps): React.ReactElement => {
     onChange(event.target.value);
   };
 
+  // The select can show another choice than the page by the time the page's scripts start: a reader
+  // on a slow connection can pick one before them. React leaves what it shows alone, so the page
+  // takes it up. (The browser restoring an earlier choice on Back or reload is turned off below:
+  // the page starts from its own state.)
+  const selectRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    const shown = selectRef.current?.value;
+    if (shown && shown !== value && options.some((option) => option.value === shown)) {
+      onChange(shown);
+    }
+    // Once, when the page starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className={`relative inline-flex max-w-full items-center ${fullWidth ? 'w-full sm:w-auto' : ''}`}>
       <select
+        ref={selectRef}
+        id={id}
         onChange={onSelectChange}
         value={value}
         disabled={disabled}
+        autoComplete="off"
         aria-label={ariaLabel}
         className={classes}
       >

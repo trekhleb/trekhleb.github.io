@@ -1667,14 +1667,14 @@ export const publications: Publication[] = [
     },
   },
   {
-    id: 'hacker-news-2019-11-02',
+    id: 'hacker-news-2018-12-26',
     title: 'Homemade Machine Learning (github.com/trekhleb)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
-    date: '2019-11-02',
+    date: '2018-12-26',
     publisher: Publisher.HackerNews,
     tag: PublicationTag.Featured,
     link: {
-      url: 'https://news.ycombinator.com/front?day=2019-11-02',
+      url: 'https://news.ycombinator.com/front?day=2018-12-26&p=2',
     },
   },
   {

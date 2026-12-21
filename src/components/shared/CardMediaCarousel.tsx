@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { IGatsbyImageData } from 'gatsby-plugin-image';
 import { FiChevronLeft } from '@react-icons/all-files/fi/FiChevronLeft';
 import { FiChevronRight } from '@react-icons/all-files/fi/FiChevronRight';
@@ -24,6 +24,8 @@ type CardMediaCarouselProps = {
   // Jumps to this slide whenever it changes: the viewer opened from the card has moved on, and the
   // card should be showing the same picture by the time the viewer closes.
   syncIndex?: number,
+  // Changes whenever the list the card is in is re-ordered (see the effect below).
+  listOrder?: string,
   // Names the set for screen readers — normally the title of the thing being illustrated.
   label?: string,
 };
@@ -43,6 +45,7 @@ const CardMediaCarousel = (props: CardMediaCarouselProps): React.ReactElement | 
     onSlideClick,
     onActiveIndexChange,
     syncIndex,
+    listOrder,
     label = 'Pictures',
   } = props;
 
@@ -82,6 +85,14 @@ const CardMediaCarousel = (props: CardMediaCarouselProps): React.ReactElement | 
       scrollToIndex(syncIndex, true);
     }
   }, [syncIndex, scrollToIndex]);
+
+  // Re-ordering the list moves the card, and a moved row of pictures is back at its first one with
+  // no scroll event to say so. Before the move is painted, the row returns to the picture on show.
+  useLayoutEffect(() => {
+    scrollToIndex(activeIndex, true);
+    // Only when the list is re-ordered, not when the picture on show changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listOrder]);
 
   if (!count) {
     return null;
