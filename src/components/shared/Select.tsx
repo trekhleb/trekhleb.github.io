@@ -1,5 +1,6 @@
 import React, { ChangeEvent, useEffect, useRef } from 'react';
 import { FiChevronDown } from '@react-icons/all-files/fi/FiChevronDown';
+import { getHydratedSelectAction } from '../../utils/select';
 
 export type SelectOption = {
   value: string,
@@ -53,15 +54,26 @@ const Select = (props: SelectProps): React.ReactElement => {
     onChange(event.target.value);
   };
 
-  // The select can show another choice than the page by the time the page's scripts start: a reader
-  // on a slow connection can pick one before them. React leaves what it shows alone, so the page
-  // takes it up. (The browser restoring an earlier choice on Back or reload is turned off below:
-  // the page starts from its own state.)
+  // When the page's scripts start, React leaves the built select as it is, which may not show the
+  // page's choice: the page may start from its URL (?sort=), or a reader on a slow connection may
+  // have picked an option already. See getHydratedSelectAction. (The browser restoring an earlier
+  // choice on Back or reload is turned off below: the page starts from its own state.)
   const selectRef = useRef<HTMLSelectElement>(null);
   useEffect(() => {
-    const shown = selectRef.current?.value;
-    if (shown && shown !== value && options.some((option) => option.value === shown)) {
-      onChange(shown);
+    const select = selectRef.current;
+    const shown = select ? select.options[select.selectedIndex] : undefined;
+    if (!select || !shown) {
+      return;
+    }
+    const action = getHydratedSelectAction(
+      { value: shown.value, isBuilt: shown.defaultSelected },
+      value,
+      options.map((option: SelectOption) => option.value),
+    );
+    if (action === 'adopt') {
+      onChange(shown.value);
+    } else if (action === 'show' && value !== undefined) {
+      select.value = value;
     }
     // Once, when the page starts.
     // eslint-disable-next-line react-hooks/exhaustive-deps

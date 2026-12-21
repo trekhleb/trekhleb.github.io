@@ -9,6 +9,7 @@
     "fetch-stars": "node ./src/scripts/fetchGitHubStars.js",
     "lint": "eslint 'src/**/*.{js,ts,tsx}'",
     "type": "tsc --noEmit",
+    "test": "node ./src/scripts/test.js",
     "develop": "gatsby develop",
     "develop-secure": "gatsby develop --https",
     "develop-mobile": "gatsby develop --host 0.0.0.0",

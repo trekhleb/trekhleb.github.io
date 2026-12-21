@@ -46,6 +46,9 @@ jobs:
       - name: Run type checking
         run: npm run type
 
+      - name: Run unit tests
+        run: npm test
+
   deploy:
     runs-on: ubuntu-latest
     needs: test
