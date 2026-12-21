@@ -705,6 +705,7 @@ export const projects: Projects = {
           { srcPath: 'projects/trekhleb-dev/achievements/15-unamur-2020-thesis-dp-article-levenshtein-figure-2020-3.png' },
           { srcPath: 'projects/trekhleb-dev/achievements/15-unamur-2020-thesis-dp-article-levenshtein-figure-2020-4.png' },
         ],
+        date: '2020',
         link: { url: 'https://pure.unamur.be/ws/portalfiles/portal/52807751/2020_DallaValleM_memoire.pdf', caption: 'The thesis (University of Namur research portal)' },
         use: { kind: 'research', countries: ['BE'] },
       },
