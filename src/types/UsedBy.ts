@@ -1,7 +1,10 @@
 import { ProjectID } from './Project';
 
-// How an organization uses the work, which picks its icon: teaching (a course or a textbook),
-// research (a paper or a thesis), software (a product that runs the code) or a public body.
+// How the work is used: on a card (Achievement's `use`), and as a name's icon on the home page.
+// - research: a paper, a thesis or a research report;
+// - teaching: a course, a workshop, a syllabus or a book;
+// - public: a public body's own document, such as an agency's report or a patent search report;
+// - software: a product or service that runs the code, whoever runs it (a government too).
 export type UsedByKind = 'teaching' | 'research' | 'software' | 'public';
 
 // One organization that uses or cites the work, with the exact fact behind it.
