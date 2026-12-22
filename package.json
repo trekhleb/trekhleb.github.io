@@ -20,9 +20,7 @@
     "prebuild": "npm run fetch-stars",
     "build": "gatsby build",
     "serve": "gatsby serve",
-    "clean": "gatsby clean",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages --dist ./public --branch public"
+    "clean": "gatsby clean"
   },
   "dependencies": {
     "@gatsbyjs/reach-router": "^2.0.1",

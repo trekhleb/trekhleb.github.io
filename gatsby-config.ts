@@ -110,15 +110,6 @@ const gatsbyConfig: GatsbyConfig = {
             },
           },
 
-          // @see: https://www.gatsbyjs.com/plugins/gatsby-remark-images/
-          {
-            resolve: 'gatsby-remark-images',
-            options: {
-              maxWidth: 1000,
-              linkImagesToOriginal: false,
-            },
-          },
-
           // @see: https://www.gatsbyjs.com/plugins/gatsby-remark-prismjs/
           {
             resolve: 'gatsby-remark-prismjs',

@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import {
   anySize, expect, open, test,
 } from './fixtures';
+import { animationsDone } from './read';
 import { sitemapPaths } from './site';
 
 /*
@@ -107,10 +108,8 @@ test('the main kinds of page, and the picture viewer, have no new accessibility 
   await open(page, '/projects/javascript-algorithms/');
   await page.getByRole('link', { name: 'Open the screenshot' }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  // Once its controls have faded in (an animation that never ends, if any, aside).
-  await page.waitForFunction(() => document.getAnimations().every((animation: Animation) => (
-    animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity
-  )));
+  // Once its controls have faded in.
+  await animationsDone(page);
   await scan(page, viewer, knownIssuesOnPhone, found);
   const { listed, seen } = knownAndFound(knownIssuesOnPhone, found, [...phonePages, viewer]);
   expect(seen, 'the known issues, by how many elements each has: update knownIssuesOnPhone').toEqual(listed);

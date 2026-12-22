@@ -107,6 +107,23 @@ test.describe('the projects page', () => {
     await expect.poll(() => misplaced(page, mostAchievements), 'the sort picked last').toEqual([]);
   });
 
+  test('comes back from a project\'s page to the list as it was: its sort, the card in view', async ({ page }) => {
+    await open(page, `/projects/?sort=${mostStarred.value}`);
+    await expect.poll(() => misplaced(page, mostStarred), 'most starred first').toEqual([]);
+    const cards = await readProjectCards(page);
+    // A card well down the list, so the list scrolls to it.
+    const card = cards[Math.min(9, cards.length - 1)];
+    const link = page.getByRole('link', { name: `Learn more about ${card.name}`, exact: true });
+    await link.evaluate((element: Element) => element.scrollIntoView({ block: 'center' }));
+    await link.click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(card.name);
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`/projects/\\?sort=${mostStarred.value}$`));
+    await expect(sortControl(page)).toHaveValue(mostStarred.value);
+    await expect.poll(() => misplaced(page, mostStarred), 'still most starred first').toEqual([]);
+    await expect(link, 'back where the reader left the list').toBeInViewport();
+  });
+
   test('adds up the stars and the achievements of the projects shown', anySize, async ({ page }) => {
     await open(page, '/projects/');
     const cards = await readProjectCards(page);

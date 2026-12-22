@@ -1,5 +1,20 @@
 import { expect, open, test } from './fixtures';
 
+const resizerPost = '/blog/2021/content-aware-image-resizing-in-javascript/';
+
+// A 64 x 48 PNG, all one colour: a picture for the reader to pick.
+const pickedPicture = {
+  name: 'picked.png',
+  mimeType: 'image/png',
+  buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAAAwCAIAAAAuKetIAAAAQ0lEQVR42u3PQQkAAAgEsItjCPtjLCv4FQYrsEzXaxEQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQuFoOKBDTXECg5QAAAABJRU5ErkJggg==', 'base64'),
+};
+
+// A tenth narrower, then a tenth lower: a quick run of every step of it, by columns and by rows.
+const resizes = [
+  { name: 'a tenth narrower', width: 90, height: 100 },
+  { name: 'a tenth lower', width: 100, height: 90 },
+];
+
 /*
   The posts a reader can try things in: each one's widget works, the way a reader would use it.
   (The every-page tests load them; these use them.)
@@ -37,28 +52,62 @@ test.describe('the interactive posts', () => {
     }
   });
 
-  test('resize a picture by content, seam by seam, to the size asked for', async ({ page }) => {
-    test.slow();
-    await open(page, '/blog/2021/content-aware-image-resizing-in-javascript/');
-    // The first resizer: it works on the picture at the size it is shown.
+  resizes.forEach((resize) => {
+    test(`resize a picture by content, seam by seam, to the size asked for: ${resize.name}`, async ({ page }) => {
+      test.slow();
+      await open(page, resizerPost);
+      // The first resizer: it works on the picture at the size it is shown.
+      const original = page.getByRole('img', { name: 'Original', exact: true }).first();
+      const isLoaded = (image: HTMLImageElement): boolean => image.complete && image.width > 0;
+      await expect.poll(() => original.evaluate(isLoaded)).toBe(true);
+      const sizeOf = (image: HTMLImageElement): { width: number, height: number } => (
+        { width: image.width, height: image.height }
+      );
+      const shown = await original.evaluate(sizeOf);
+      await page.getByRole('spinbutton', { name: 'Width, percent of the original' }).first().fill(String(resize.width));
+      await page.getByRole('spinbutton', { name: 'Height, percent of the original' }).first().fill(String(resize.height));
+      await page.getByRole('button', { name: 'Resize', exact: true }).first().click();
+      const resized = page.getByRole('img', { name: 'Resized', exact: true }).first();
+      await expect(resized).toBeVisible({ timeout: 60_000 });
+      // Within a pixel: the resizer rounds its own way.
+      const width = Number(await resized.getAttribute('width'));
+      const height = Number(await resized.getAttribute('height'));
+      expect(Math.abs(width - (resize.width * shown.width) / 100), `${width}px wide from ${shown.width}px`).toBeLessThanOrEqual(1);
+      expect(Math.abs(height - (resize.height * shown.height) / 100), `${height}px high from ${shown.height}px`).toBeLessThanOrEqual(1);
+    });
+  });
+
+  test('paint a mask over the picture with a mouse, and clear it', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'painted with a mouse here');
+    await open(page, resizerPost);
     const original = page.getByRole('img', { name: 'Original', exact: true }).first();
     const isLoaded = (image: HTMLImageElement): boolean => image.complete && image.width > 0;
     await expect.poll(() => original.evaluate(isLoaded)).toBe(true);
-    const sizeOf = (image: HTMLImageElement): { width: number, height: number } => (
-      { width: image.width, height: image.height }
-    );
-    const shown = await original.evaluate(sizeOf);
-    // A tenth narrower, as high: a quick run of every step of it.
-    await page.getByRole('spinbutton', { name: 'Width, percent of the original' }).first().fill('90');
-    await page.getByRole('spinbutton', { name: 'Height, percent of the original' }).first().fill('100');
-    await page.getByRole('button', { name: 'Resize', exact: true }).first().click();
-    const resized = page.getByRole('img', { name: 'Resized', exact: true }).first();
-    await expect(resized).toBeVisible({ timeout: 60_000 });
-    // Within a pixel: the resizer rounds its own way.
-    const width = Number(await resized.getAttribute('width'));
-    const height = Number(await resized.getAttribute('height'));
-    expect(Math.abs(width - (90 * shown.width) / 100), `${width}px wide from ${shown.width}px`).toBeLessThanOrEqual(1);
-    expect(Math.abs(height - shown.height), `${height}px high from ${shown.height}px`).toBeLessThanOrEqual(1);
+    const clear = page.getByRole('button', { name: 'Clear mask' }).first();
+    await expect(clear).toBeDisabled();
+    // A stroke across the middle of the picture (the mask lies over it).
+    await original.evaluate((image: HTMLElement) => image.scrollIntoView({ block: 'center' }));
+    const box = await original.boundingBox();
+    if (!box) {
+      throw new Error('the picture is not on the page');
+    }
+    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2, { steps: 10 });
+    await page.mouse.up();
+    await expect(clear).toBeEnabled();
+    await clear.click();
+    await expect(clear).toBeDisabled();
+  });
+
+  test('take a picture the reader picks, in place of the post\'s', async ({ page }) => {
+    await open(page, resizerPost);
+    await page.locator('input[type="file"]').first().setInputFiles(pickedPicture);
+    // Shown with its size beside it.
+    const original = page.getByRole('img', { name: 'Original', exact: true }).first();
+    const pickedWidth = (image: HTMLImageElement): number => image.naturalWidth;
+    await expect.poll(() => original.evaluate(pickedWidth)).toBe(64);
+    await expect(page.getByText('64 x 48 px', { exact: true })).toBeVisible();
   });
 
   test('show the angles a device reports, once the reader turns them on', async ({ page, context, browserName }) => {
@@ -87,6 +136,57 @@ test.describe('the interactive posts', () => {
       // Rounded to hundredths.
       await expect(angles).toHaveText(['ɑ: 12.35', 'β: 67.89', 'γ: -23.46'], { timeout: 1000 });
     }).toPass({ timeout: 10_000 });
+  });
+
+  test('turn the cube as the device turns, once the reader turns it on', async ({ page, context, browserName }) => {
+    if (browserName === 'chromium') {
+      await context.grantPermissions(['accelerometer', 'gyroscope', 'magnetometer']);
+    }
+    await open(page, '/blog/2021/gyro-web/');
+    await page.getByText('Turn the Gyro-Cube ON', { exact: true }).click();
+    await expect(page.getByText('Turn the Gyro-Cube OFF', { exact: true })).toBeVisible();
+    // The device turned (as in the test above); the cube turns the other way, to stay level.
+    const cube = page.locator('.gyro-cube');
+    await expect(async () => {
+      await page.evaluate(() => {
+        const reading = new Event('deviceorientation');
+        Object.assign(reading, {
+          alpha: 30, beta: 120, gamma: -45, absolute: false,
+        });
+        window.dispatchEvent(reading);
+      });
+      await expect(cube).toHaveAttribute('style', /rotateX\(30deg\) rotateY\(45deg\) rotateZ\(30deg\)/, { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
+  });
+
+  test('zoom the observations post\'s graph in and out, and move it with a mouse', async ({ page, isMobile }) => {
+    await open(page, '/blog/2023/observations/');
+    const viewport = page.locator('.react-flow__viewport');
+    const transform = async (): Promise<number[]> => (
+      ((await viewport.getAttribute('style')) || '').match(/-?[\d.]+/g) || []
+    ).map(Number);
+    const scale = async (): Promise<number> => (await transform())[2];
+    const start = await scale();
+    await page.getByRole('button', { name: 'zoom in' }).click();
+    await expect.poll(scale, 'zoomed in').toBeGreaterThan(start);
+    const zoomed = await scale();
+    await page.getByRole('button', { name: 'zoom out' }).click();
+    await expect.poll(scale, 'zoomed out').toBeLessThan(zoomed);
+    if (!isMobile) {
+      // Dragged from a corner of the graph (between its nodes): the whole graph moves with it.
+      const pane = page.locator('.react-flow__pane');
+      await pane.evaluate((element: Element) => element.scrollIntoView({ block: 'center' }));
+      const box = await pane.boundingBox();
+      if (!box) {
+        throw new Error('the graph is not on the page');
+      }
+      const [x, y] = await transform();
+      await page.mouse.move(box.x + 12, box.y + 12);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 112, box.y + 72, { steps: 10 });
+      await page.mouse.up();
+      await expect.poll(async () => (await transform()).slice(0, 2), 'moved').toEqual([x + 100, y + 60]);
+    }
   });
 
   test('draw the observations post\'s graph, each observation a node that leads to it', async ({ page }) => {

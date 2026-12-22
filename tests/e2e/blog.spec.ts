@@ -43,6 +43,22 @@ test.describe('the blog', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(older.title);
   });
 
+  test('takes the reader back to their place in the list, and forward to the post again', async ({ page }) => {
+    const posts = await readPosts(page);
+    // A post well down the list, so the list scrolls to it.
+    const post = posts[Math.min(15, posts.length - 1)];
+    const link = page.getByRole('link', { name: post.title, exact: true });
+    await link.evaluate((element: Element) => element.scrollIntoView({ block: 'center' }));
+    expect(await page.evaluate(() => window.scrollY), 'scrolled down the list').toBeGreaterThan(500);
+    await link.click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(post.title);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/blog\/$/);
+    await expect(link, 'back where the reader left the list').toBeInViewport();
+    await page.goForward();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(post.title);
+  });
+
   test('takes the reader to a section from the table of contents', async ({ page, isMobile }) => {
     test.skip(isMobile, 'the table of contents is beside the post, on wide screens');
     // It hangs in the margin beside the article from 1440px.
@@ -57,6 +73,25 @@ test.describe('the blog', () => {
     await expect.poll(() => scrollLanded(page)).toBe(true);
     await expectJustBelowHeader(page.locator(`[id="${decodeURIComponent(href.slice(1))}"]`));
     await expect(entry).toHaveAttribute('aria-current', 'location');
+  });
+
+  test('marks the section being read in the table of contents, as the reader scrolls', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the table of contents is beside the post, on wide screens');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await open(page, samplePost);
+    const entries = tableOfContents(page).getByRole('link');
+    // Scrolled by the reader (not through the contents) until a section's heading is just below
+    // the sticky header: its entry is the one marked.
+    const readFrom = async (entry: Locator): Promise<void> => {
+      const id = decodeURIComponent((await entry.getAttribute('href') || '').slice(1));
+      await page.locator(`[id="${id}"]`).evaluate((heading: Element) => {
+        window.scrollBy(0, heading.getBoundingClientRect().top - 60);
+      });
+      await expect(entry).toHaveAttribute('aria-current', 'location');
+    };
+    await readFrom(entries.nth(3));
+    await readFrom(entries.nth(1));
+    await expect(tableOfContents(page).locator('[aria-current]')).toHaveCount(1);
   });
 
   test('zooms a post\'s picture over the page on a click, and puts it back with Escape or a tap', async ({ page, isMobile }) => {
@@ -118,6 +153,29 @@ test.describe('the blog', () => {
     await expect(page.getByRole('img', { name: 'Sigmoid graph', exact: true })).toHaveCount(1);
   });
 
+  test('zooms a post\'s picture from the keyboard, and puts it back with Escape', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+    await open(page, samplePost);
+    const picture = page.getByRole('img', { name: 'Sigmoid graph', exact: true }).last();
+    await picture.evaluate((image: HTMLElement) => image.scrollIntoView({ block: 'center' }));
+    const isLoaded = (image: HTMLImageElement): boolean => image.complete && image.naturalWidth > 0;
+    await expect.poll(() => picture.evaluate(isLoaded)).toBe(true);
+    const before = await picture.boundingBox();
+    if (!before) {
+      throw new Error('the picture is not on the page');
+    }
+    // Tab reaches it; Enter zooms it (bigger, over the page).
+    await picture.focus();
+    await expect(picture).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => (await picture.boundingBox())?.width || 0, 'zoomed in (px wide)').toBeGreaterThan(before.width + 20);
+    // Escape, again if the zoom still took itself for opening: back in its place, alone.
+    await expect(async () => {
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('img', { name: 'Sigmoid graph', exact: true })).toHaveCount(1, { timeout: 1500 });
+    }).toPass({ timeout: 15_000 });
+  });
+
   test('lets the keyboard scroll a wide code block sideways', async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone scrolls it with a finger');
     await open(page, samplePost);
@@ -162,6 +220,27 @@ test.describe('the blog', () => {
       await expect.poll(labels, { timeout: 2000 }).toContain('Copied');
     }).toPass({ timeout: 15_000 });
     await expect.poll(async () => (await labels()).at(-1), 'the button\'s label after a moment').toBe('Copy code to clipboard');
+    if (readBack) {
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
+    }
+  });
+
+  test('copies a code block from the keyboard too', async ({
+    page, context, browserName, isMobile,
+  }) => {
+    test.skip(isMobile, 'a phone has no keyboard');
+    const readBack = browserName === 'chromium';
+    if (readBack) {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    }
+    await open(page, samplePost);
+    const block = page.getByRole('main').locator('pre').first();
+    const code = await block.innerText();
+    const button = block.locator('..').getByRole('button');
+    const labels = await recordAttribute(button, 'aria-label');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(labels).toContain('Copied');
     if (readBack) {
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(code);
     }

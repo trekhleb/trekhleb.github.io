@@ -192,6 +192,14 @@ export const scrollLanded = (page: Page): Promise<boolean> => page.evaluate(() =
   })
 ));
 
+// Once the page's animations are over (any that never ends aside): the picture viewer, once its
+// opening has landed and its controls have faded in, takes gestures and clicks.
+export const animationsDone = (page: Page): Promise<unknown> => page.waitForFunction(() => (
+  document.getAnimations().every((animation: Animation) => (
+    animation.playState !== 'running' || animation.effect?.getTiming().iterations === Infinity
+  ))
+));
+
 /*
   Checks that a part of the page the page scrolled to (an anchor's target) sits just below the
   sticky header, 40 to 160px from the top of the window: not under it, nor far below (lower only

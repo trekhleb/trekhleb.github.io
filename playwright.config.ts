@@ -24,7 +24,12 @@ export default defineConfig({
   // A check waits up to 10 s for the page to come right (5 s by default): CI's machines are slow,
   // and Safari on a phone takes a while to move to another page there. A broken page still fails.
   expect: { timeout: 10_000 },
-  // On CI, the github reporter: a dot per test as the run goes, and failures as notes on the code.
+  // A test has a minute on CI (30 s here). CI's machine has 4 CPUs: Safari there, decoding every
+  // picture of the heaviest pages for one test, can keep another test's page from loading for over
+  // 30 s.
+  timeout: process.env.CI ? 60_000 : 30_000,
+  // On CI, the github reporter: failures as notes on the code (and, as it prints nothing itself,
+  // Playwright adds its dot reporter: a dot per test as the run goes).
   reporter: [
     [process.env.CI ? 'github' : 'list'],
     ['html', { open: 'never' }],

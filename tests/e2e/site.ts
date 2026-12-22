@@ -28,6 +28,25 @@ export const knownPaths: string[] = fs.readFileSync(join(__dirname, 'known-urls.
   .map((line: string) => line.trim())
   .filter((line: string) => line.startsWith('/'));
 
+// Every post with an embedded YouTube player, from its source (src/posts/<year>/<folder>/index.md
+// or .mdx, published at /blog/<year>/<folder>/): its path, and each player's address in order.
+export type PostVideos = { path: string, videos: string[] };
+export const postsWithVideos = (): PostVideos[] => {
+  const posts = join(__dirname, '..', '..', 'src', 'posts');
+  const folders = (dir: string): string[] => fs.readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  return folders(posts).flatMap((year) => folders(join(posts, year)).map((folder) => {
+    const source = ['index.mdx', 'index.md']
+      .map((name) => join(posts, year, folder, name))
+      .find((file) => fs.existsSync(file));
+    const text = source ? fs.readFileSync(source, 'utf8') : '';
+    const videos = [...text.matchAll(/<iframe[^>]*\ssrc="(https:\/\/www\.youtube(?:-nocookie)?\.com\/embed\/[^"]+)"/g)]
+      .map(([, address]) => address);
+    return { path: `/blog/${year}/${folder}/`, videos };
+  })).filter((post) => post.videos.length);
+};
+
 const locs = (xml: string): string[] => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
 
 // The pages the sitemap lists, as paths ('/', '/projects/', '/blog/2018/…/').

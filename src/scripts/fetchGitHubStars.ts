@@ -11,6 +11,15 @@ import { GitHubStars } from '../types/GitHubStars';
 
 const gitHubAPIBasePath = 'https://api.github.com';
 
+// Every request to GitHub's API names its sender, and carries a token when one is given (CI's own
+// GITHUB_TOKEN on master, for a higher rate limit than an anonymous request's). Without one, as
+// locally, the requests are anonymous.
+const gitHubToken = process.env.GITHUB_TOKEN;
+const gitHubHeaders: Record<string, string> = {
+  'User-Agent': 'trekhleb.github.io',
+  ...(gitHubToken ? { Authorization: `Bearer ${gitHubToken}` } : {}),
+};
+
 const starsJSONPath = path.resolve(__dirname, '..', 'data', '__generated__', 'projectStars.json');
 
 // The projects highlighted on the home page also get their contributors and README translations
@@ -61,9 +70,18 @@ type GitHubRateLimits = {
 async function fetchGitHubRateLimits(): Promise<GitHubRateLimits> {
   return new Promise((resolve, reject) => {
     const requestURL = `${gitHubAPIBasePath}/rate_limit`;
-    fetch(requestURL)
-      .then((resp) => resp.json() as Promise<GitHubRateLimits>)
+    fetch(requestURL, { headers: gitHubHeaders })
+      .then((resp) => {
+        if (!resp.ok) {
+          throw new Error(`Cannot fetch the rate limits: HTTP ${resp.status}`);
+        }
+        return resp.json() as Promise<GitHubRateLimits>;
+      })
       .then((limits: GitHubRateLimits) => {
+        if (!limits?.resources?.core) {
+          reject(new Error('Cannot read the rate limits from the response'));
+          return;
+        }
         resolve(limits);
       })
       .catch((err) => reject(err));
@@ -90,11 +108,17 @@ async function fetchGitHubProject(project: Project): Promise<GitHubProject> {
     }
 
     const requestURL = `${gitHubAPIBasePath}/repos/${owner}/${repo}`;
-    fetch(requestURL)
-      .then((resp) => resp.json() as Promise<GitHubProject>)
+    fetch(requestURL, { headers: gitHubHeaders })
+      .then((resp) => {
+        if (!resp.ok) {
+          throw new Error(`Cannot fetch ${owner}/${repo}: HTTP ${resp.status}`);
+        }
+        return resp.json() as Promise<GitHubProject>;
+      })
       .then((repository: GitHubProject) => {
         if (repository?.message) {
           reject(new Error(repository?.message));
+          return;
         }
         resolve(repository);
       })
@@ -106,7 +130,7 @@ async function fetchGitHubProject(project: Project): Promise<GitHubProject> {
 // With one contributor per page, the number of the "last" page is the number of contributors
 // (people with a GitHub account, as listed on the repository page).
 async function fetchContributorsCount(owner: string, repo: string): Promise<number> {
-  const resp = await fetch(`${gitHubAPIBasePath}/repos/${owner}/${repo}/contributors?per_page=1`);
+  const resp = await fetch(`${gitHubAPIBasePath}/repos/${owner}/${repo}/contributors?per_page=1`, { headers: gitHubHeaders });
   if (!resp.ok) {
     throw new Error(`Cannot fetch contributors of ${owner}/${repo}: HTTP ${resp.status}`);
   }
@@ -121,7 +145,7 @@ async function fetchContributorsCount(owner: string, repo: string): Promise<numb
 // README translations live next to README.md as README.<language>.md (e.g. README.uk-UA.md).
 // @see: https://docs.github.com/en/rest/repos/contents#get-repository-content
 async function fetchReadmeTranslationsCount(owner: string, repo: string): Promise<number> {
-  const resp = await fetch(`${gitHubAPIBasePath}/repos/${owner}/${repo}/contents/`);
+  const resp = await fetch(`${gitHubAPIBasePath}/repos/${owner}/${repo}/contents/`, { headers: gitHubHeaders });
   if (!resp.ok) {
     throw new Error(`Cannot list the files of ${owner}/${repo}: HTTP ${resp.status}`);
   }
@@ -140,8 +164,8 @@ async function main(): Promise<void> {
 
   logInfo(`Found ${ghProjects.length} GitHub projects to query`);
 
-  // For unauthenticated requests, the rate limit allows for up to 60 requests per hour.
-  // @see: https://docs.github.com/en/rest/overview/resources-in-the-rest-api#rate-limiting
+  // Anonymous requests may make 60 an hour; with CI's GITHUB_TOKEN, 1,000.
+  // @see: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
   try {
     logInfo('\nChecking rate limits');
     const rateLimits: GitHubRateLimits = await fetchGitHubRateLimits();

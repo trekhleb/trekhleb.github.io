@@ -4,7 +4,7 @@ import {
   anySize, expect, open, tabKey, test,
 } from './fixtures';
 import {
-  knownPaths, otherSites, productionURL, sitemapPaths,
+  knownPaths, otherSites, postsWithVideos, productionURL, sitemapPaths,
 } from './site';
 
 // What holds the site together: its navigation, the keyboard's way in, the 404 page, the
@@ -147,6 +147,34 @@ test.describe('the site', () => {
       (await request.get(`/${name}/`)).status() === 404 ? null : name
     )))).filter(Boolean);
     expect(taken).toEqual([]);
+  });
+
+  test('embeds each post\'s YouTube videos, as its source has them', anySize, async ({ page }) => {
+    const posts = postsWithVideos();
+    expect(posts.length, 'posts with a YouTube player').toBeGreaterThan(3);
+    // (The tests keep other sites out, so a player stays empty: its address is what is checked.)
+    const youTubeAddresses = (frames: Element[]): string[] => frames
+      .map((frame) => frame.getAttribute('src') || '')
+      .filter((address) => address.includes('youtube'));
+    for (const post of posts) {
+      await open(page, post.path);
+      const shown = await page.getByRole('main').locator('iframe').evaluateAll(youTubeAddresses);
+      expect(shown, `${post.path}: its YouTube players`).toEqual(post.videos);
+    }
+  });
+
+  test('opens the newsletter page and the RSS feed from the footer', async ({ page }) => {
+    await open(page, '/');
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Subscribe', exact: true }).click();
+    await expect(page).toHaveURL(/\/subscribe\/$/);
+    await expect(page.getByRole('main').getByRole('textbox', { name: 'Email' })).toBeVisible();
+    // The feed is a file, not one of the site's pages: the browser loads it.
+    const [feed] = await Promise.all([
+      page.waitForResponse((response) => new URL(response.url()).pathname === '/rss.xml'),
+      page.getByRole('contentinfo').getByRole('link', { name: 'RSS', exact: true }).click(),
+    ]);
+    expect(feed.status()).toBe(200);
+    expect(feed.headers()['content-type']).toMatch(/xml/);
   });
 
   test('has a newsletter form that asks for an email before anything is sent', async ({ page }) => {

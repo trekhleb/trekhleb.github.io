@@ -93,6 +93,10 @@ Use [react-icons.github.io](https://react-icons.github.io/react-icons) to search
 
 Use [tailwindcss.com](https://tailwindcss.com) to search for available CSS classes.
 
+### Deployment
+
+CI (`.github/workflows/CI.yml`) deploys `master` to GitHub Pages once the site has passed its tests: on every push, every day (with fresh star counts), and on demand (the Actions tab, CI, "Run workflow"). The repository's Settings → Pages → Source must be "GitHub Actions".
+
 ### Custom Domain Support
 
-To serve the [trekhleb.github.io](https://trekhleb.github.io) web-site on a custom domain [trekhleb.dev](https://trekhleb.dev) make sure that the `public` branch has `CNAME` file in the root folder. For more details read [this](https://docs.github.com/en/free-pro-team@latest/github/working-with-github-pages/configuring-a-custom-domain-for-your-github-pages-site).
+The site is served on the custom domain [trekhleb.dev](https://trekhleb.dev) set in the repository's Settings → Pages. `static/CNAME` names the same domain in the build, where the tests check it. For more details read [this](https://docs.github.com/en/free-pro-team@latest/github/working-with-github-pages/configuring-a-custom-domain-for-your-github-pages-site).

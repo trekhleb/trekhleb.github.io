@@ -2,8 +2,8 @@ import type { Locator, Page } from '@playwright/test';
 
 import { expect, open, test } from './fixtures';
 import {
-  AchievementCard, countNextTo, dateKey, expectJustBelowHeader, latestFirst, notOnce, outOfOrder,
-  readAchievementCards, readProjectCards, scrollLanded,
+  AchievementCard, animationsDone, countNextTo, dateKey, expectJustBelowHeader, latestFirst,
+  notOnce, outOfOrder, readAchievementCards, readProjectCards, scrollLanded,
 } from './read';
 
 /*
@@ -49,6 +49,28 @@ const cardWithPictures = async (page: Page): Promise<{ card: Locator, secondDot:
   const first = page.getByRole('region', { name: 'Achievements' }).locator('[id]').filter({ has: dot }).first();
   const card = page.locator(`[id="${await first.getAttribute('id')}"]`);
   return { card, secondDot: card.getByRole('button', { name: /^Show picture 2 of \d+$/ }) };
+};
+
+// The first achievement card with a single picture (most have one), by its anchor.
+const cardWithOnePicture = async (page: Page): Promise<Locator> => {
+  const cards = await readAchievementCards(page);
+  for (let index = 0; index < cards.length; index += 1) {
+    const card = page.locator(`[id="${cards[index].id}"]`);
+    if (await card.getByRole('link', { name: 'Open the screenshot' }).count() === 1
+      && await card.getByRole('button', { name: /^Show picture/ }).count() === 0) {
+      return card;
+    }
+  }
+  throw new Error('no achievement card with a single picture');
+};
+
+// A card's picture opened in the viewer, once the viewer has landed (it takes no gesture before).
+const openViewer = async (page: Page, card: Locator): Promise<Locator> => {
+  await card.getByRole('link', { name: 'Open the screenshot' }).first().click();
+  const viewer = page.getByRole('dialog');
+  await expect(viewer).toBeVisible();
+  await animationsDone(page);
+  return viewer;
 };
 
 test.describe('a project page', () => {
@@ -197,6 +219,115 @@ test.describe('a project page', () => {
     await expect(viewer).toBeHidden();
     await expect.poll(() => card.evaluate((element) => element.contains(document.activeElement)), 'focus back on the card').toBe(true);
     await expect(card.getByRole('button', { name: /^Show picture 2 of \d+$/ })).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('moves through the viewer\'s pictures with its arrows, which stop at either end', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the arrows are for a mouse: a phone swipes (below)');
+    await openProjectWithMostAchievements(page);
+    const { card } = await cardWithPictures(page);
+    const count = await card.getByRole('button', { name: /^Show picture \d+ of \d+$/ }).count();
+    const viewer = await openViewer(page, card);
+    const previous = viewer.getByRole('button', { name: 'Previous picture' });
+    const next = viewer.getByRole('button', { name: 'Next picture' });
+    await expect(previous).toBeDisabled();
+    for (let index = 2; index <= count; index += 1) {
+      await next.click();
+      await expect(viewer.getByText(`Picture ${index} of ${count}`, { exact: true })).toBeAttached();
+    }
+    await expect(next).toBeDisabled();
+    await previous.click();
+    await expect(viewer.getByText(`Picture ${count - 1} of ${count}`, { exact: true })).toBeAttached();
+  });
+
+  test('swipes between the viewer\'s pictures, and puts it away with a drag down, on a phone', async ({ page, isMobile, browserName }) => {
+    test.skip(!isMobile, 'a desktop has the arrows (above)');
+    test.skip(browserName !== 'chromium', 'Playwright makes up a finger\'s drag in Chrome only');
+    await openProjectWithMostAchievements(page);
+    const { card, secondDot } = await cardWithPictures(page);
+    const viewer = await openViewer(page, card);
+    // A finger drawn from one point of the screen to another, in ten moves.
+    const cdp = await page.context().newCDPSession(page);
+    type Point = { x: number, y: number };
+    const drag = async (from: Point, to: Point): Promise<void> => {
+      const at = (share: number): Point[] => [{
+        x: Math.round(from.x + (to.x - from.x) * share),
+        y: Math.round(from.y + (to.y - from.y) * share),
+      }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+      for (let step = 1; step <= 10; step += 1) {
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(step / 10) });
+      }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    const { width, height } = page.viewportSize() || { width: 0, height: 0 };
+    // Right to left across the picture: the next one.
+    await drag({ x: width * 0.8, y: height / 2 }, { x: width * 0.2, y: height / 2 });
+    await expect(viewer.getByText(/^Picture 2 of \d+$/)).toBeAttached();
+    // Down, well past the distance it takes: put away, the card on the picture it was on.
+    await drag({ x: width / 2, y: height / 2 }, { x: width / 2, y: height / 2 + 240 });
+    await expect(viewer).toBeHidden();
+    await expect(secondDot).toHaveAttribute('aria-current', 'true');
+  });
+
+  test('puts the viewer away with a click or a tap beside the picture, not on it', async ({ page, isMobile }) => {
+    await openProjectWithMostAchievements(page);
+    const { card } = await cardWithPictures(page);
+    const viewer = await openViewer(page, card);
+    const press = async (x: number, y: number): Promise<void> => {
+      if (isMobile) {
+        await page.touchscreen.tap(x, y);
+      } else {
+        await page.mouse.click(x, y);
+      }
+    };
+    const { width, height } = page.viewportSize() || { width: 0, height: 0 };
+    // On the picture, in the middle of the screen: it stays.
+    await press(width / 2, height / 2);
+    await page.waitForTimeout(500);
+    await expect(viewer).toBeVisible();
+    // Beside it, in the top left corner (the buttons are at the top right): put away.
+    await press(8, 8);
+    await expect(viewer).toBeHidden();
+  });
+
+  test('opens a card\'s only picture in the viewer, with no arrows or dots', async ({ page }) => {
+    await openProjectWithMostAchievements(page);
+    const viewer = await openViewer(page, await cardWithOnePicture(page));
+    await expect(viewer.getByText('Picture 1 of 1', { exact: true })).toBeAttached();
+    await expect(viewer.getByRole('button', { name: /^(Previous picture|Next picture|Show picture .+)$/ })).toHaveCount(0);
+    await viewer.getByRole('button', { name: 'Close' }).click();
+    await expect(viewer).toBeHidden();
+  });
+
+  test('moves a card to its next picture when dragged with a mouse, without opening the viewer', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone swipes (above)');
+    await openProjectWithMostAchievements(page);
+    const { card, secondDot } = await cardWithPictures(page);
+    const row = card.getByRole('group', { name: /^1 of \d+$/ }).locator('..');
+    await row.evaluate((element: Element) => element.scrollIntoView({ block: 'center' }));
+    const box = await row.boundingBox();
+    if (!box) {
+      throw new Error('the row of pictures is not on screen');
+    }
+    // Pressed on the picture, drawn right to left over more than half of it, and let go.
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.7, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.1, y, { steps: 12 });
+    await page.mouse.up();
+    await expect(secondDot).toHaveAttribute('aria-current', 'true');
+    // A drag is not a click: no viewer.
+    await expect(page.getByRole('dialog')).toBeHidden();
+  });
+
+  test('leads back to every project with its "All projects" link', async ({ page }) => {
+    await open(page, '/projects/');
+    const [first] = await readProjectCards(page);
+    await page.getByRole('link', { name: `Learn more about ${first.name}`, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(first.name);
+    await page.getByRole('link', { name: /All projects/ }).click();
+    await expect(page).toHaveURL(/\/projects\/$/);
+    await expect(page.getByRole('combobox', { name: 'Sort by: projects' })).toBeVisible();
   });
 
   test('opens at a card linked to by its anchor, the card in view and in focus', async ({ page }) => {
