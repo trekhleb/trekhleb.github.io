@@ -3,7 +3,8 @@ import { expect, Page, test as base } from '@playwright/test';
 export { expect };
 
 /*
-  Every browser test runs with these, without asking:
+  Every test's page comes with these, without asking (a test that only asks the server, with
+  `request`, opens no page and gets none of them):
   - nothing leaves the site under test: analytics and anything else from another host gets an
     empty answer, so the tests count no visits and never wait on someone else's server;
   - a script error, a React error (a page that renders differently in the browser than it was
@@ -18,9 +19,9 @@ export { expect };
 */
 const knownErrors = [/^404 .*\/page-data\/rss\.xml\/page-data\.json$/];
 
-export const test = base.extend<{ allowedErrors: RegExp[], errors: string[] }>({
+export const test = base.extend<{ allowedErrors: RegExp[] }>({
   allowedErrors: [[], { option: true }],
-  errors: [async ({ page, baseURL, allowedErrors }, use): Promise<void> => {
+  page: async ({ page, baseURL, allowedErrors }, use): Promise<void> => {
     const errors: string[] = [];
     const record = (error: string): void => {
       if (![...knownErrors, ...allowedErrors].some((allowed: RegExp) => allowed.test(error))) {
@@ -48,18 +49,18 @@ export const test = base.extend<{ allowedErrors: RegExp[], errors: string[] }>({
         record(message.text());
       }
     });
-    // Every other host (matched by a pattern, which the browser's side of Playwright checks, so
-    // the site's own requests do not each wait on this process).
-    const otherHosts = new RegExp(`^(?!${site.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/)`);
+    // Every other host's address (matched by a pattern, which the browser's side of Playwright
+    // checks, so the site's own requests do not each wait on this process).
+    const otherHosts = new RegExp(`^(?!${site.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:/|$))https?://`);
     await page.route(otherHosts, (route) => route.fulfill({
       status: 204,
       // Readable from the page, as the real answer would be: a script that fetches it logs no
       // error.
       headers: { 'access-control-allow-origin': '*' },
     }));
-    await use(errors);
+    await use(page);
     expect(errors, 'errors on the page').toEqual([]);
-  }, { auto: true }],
+  },
 });
 
 /*
@@ -76,3 +77,7 @@ export const open = async (page: Page, path: string): Promise<void> => {
 // Tests that come out the same in any browser and at any screen size: they run once, in desktop
 // Chrome; every other project skips them (see playwright.config.ts).
 export const anySize = { tag: '@any-size' };
+
+// The key that moves through links and buttons: Tab, but in Safari on a Mac Tab moves through
+// links only with Option held (its default setting); Option changes nothing elsewhere.
+export const tabKey = (browserName: string): string => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab');

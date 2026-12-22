@@ -61,6 +61,8 @@ test.describe('search engines and link previews', () => {
   let pages: PageTags[] = [];
   test.beforeAll(async ({ browser }, testInfo) => {
     test.setTimeout(180_000);
+    // Afresh, should the reading ever run again.
+    pages = [];
     const baseURL = testInfo.project.use.baseURL || '';
     const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const site = new URL(baseURL).origin;
@@ -94,7 +96,7 @@ test.describe('search engines and link previews', () => {
 
   test('keep pages marked "noindex" out of the sitemap, but for the known ones', anySize, () => {
     const listedNoindex = pages.filter((tags) => /noindex/i.test(tags.robots)).map((tags) => tags.path);
-    expect(listedNoindex.sort(), 'pages of the sitemap that say "noindex" (see knownNoindexInSitemap)').toEqual(knownNoindexInSitemap);
+    expect(listedNoindex.sort(), 'pages of the sitemap that say "noindex" (see knownNoindexInSitemap)').toEqual([...knownNoindexInSitemap].sort());
   });
 
   test('give each page its own title and description', anySize, () => {

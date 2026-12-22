@@ -115,3 +115,14 @@ test('the main kinds of page, and the picture viewer, have no new accessibility 
   const { listed, seen } = knownAndFound(knownIssuesOnPhone, found, [...phonePages, viewer]);
   expect(seen, 'the known issues, by how many elements each has: update knownIssuesOnPhone').toEqual(listed);
 });
+
+// A page in the lists above that is not scanned (a typo, a page gone) would hide nothing and say
+// nothing: every one must be.
+test('lists only pages it scans among the known issues', anySize, async ({ request }) => {
+  const paths = await sitemapPaths(request);
+  const places = (known: Record<string, Record<string, number>>): string[] => (
+    Object.values(known).flatMap((pages) => Object.keys(pages))
+  );
+  expect(places(knownIssues).filter((path) => !paths.includes(path)), 'in knownIssues, not in the sitemap').toEqual([]);
+  expect(places(knownIssuesOnPhone).filter((where) => ![...phonePages, viewer].includes(where)), 'in knownIssuesOnPhone, not scanned on the phone').toEqual([]);
+});

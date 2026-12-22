@@ -17,7 +17,6 @@ import { productionURL, sitemapPaths } from './site';
 const samplePost = '/blog/2021/self-parking-car-evolution/';
 
 const tableOfContents = (page: Page): Locator => page.getByRole('navigation', { name: 'Table of contents' });
-const copyButtons = (page: Page): Locator => page.getByRole('main').getByRole('button', { name: 'Copy code to clipboard' });
 
 test.describe('the blog', () => {
   test('lists every post, newest first, as many as beside the heading and in the sitemap', anySize, async ({ page, request }) => {
@@ -76,23 +75,37 @@ test.describe('the blog', () => {
     const isLoaded = (image: HTMLImageElement): boolean => image.complete && image.naturalWidth > 0;
     await expect.poll(() => picture.evaluate(isLoaded)).toBe(true);
     const before = await picture.boundingBox();
+    if (!before) {
+      throw new Error('the picture is not on the page');
+    }
     const middle = (page.viewportSize()?.height || 0) / 2;
-    const boxNow = async (): Promise<string> => JSON.stringify(await picture.boundingBox());
     await picture.click();
     // In the middle of the screen, and standing still.
     await expect.poll(async () => {
       const box = await picture.boundingBox();
-      const isInMiddle = !!box && Math.abs(box.y + box.height / 2 - middle) <= 2;
-      const box1 = await boxNow();
       await page.waitForTimeout(200);
-      return isInMiddle && box1 === await boxNow();
+      const later = await picture.boundingBox();
+      return !!box && Math.abs(box.y + box.height / 2 - middle) <= 2
+        && JSON.stringify(box) === JSON.stringify(later);
     }, { timeout: 10_000 }).toBe(true);
     if (!isMobile) {
-      expect((await picture.boundingBox())?.width).toBeGreaterThan((before?.width || 0) + 20);
+      expect((await picture.boundingBox())?.width).toBeGreaterThan(before.width + 20);
     }
-    // Back in its place, as it was: a tap on it on a phone (which has no keys); Escape on a
-    // desktop, again if the zoom still took itself for opening (once closed, Escape does nothing).
-    const isBack = async (): Promise<boolean> => (await boxNow()) === JSON.stringify(before);
+    /*
+      Back in its place, as it was (its size and where it stands across, within a pixel; how far
+      down may change, as a GIF above that loads late pushes the text down): a tap on it on a phone
+      (which has no keys); Escape on a desktop, again if the zoom still took itself for opening
+      (once closed, Escape does nothing).
+    */
+    const isBack = async (): Promise<boolean> => {
+      // The zoomed copy gone (on a phone it has the picture's own size and place across).
+      if (await page.getByRole('img', { name: 'Sigmoid graph', exact: true }).count() !== 1) {
+        return false;
+      }
+      const box = await picture.boundingBox();
+      return !!box && Math.abs(box.width - before.width) <= 1
+        && Math.abs(box.height - before.height) <= 1 && Math.abs(box.x - before.x) <= 1;
+    };
     if (isMobile) {
       await picture.click();
       await expect.poll(isBack).toBe(true);
@@ -135,8 +148,10 @@ test.describe('the blog', () => {
       await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     }
     await open(page, samplePost);
-    const code = await page.getByRole('main').locator('pre').first().innerText();
-    const button = copyButtons(page).first();
+    // The first code block and its button (found by where it is: its name changes once clicked).
+    const block = page.getByRole('main').locator('pre').first();
+    const code = await block.innerText();
+    const button = block.locator('..').getByRole('button');
     // Every label the button takes from here on: "Copied" for 1.6 s, then its own again (a
     // moment that a check made after the click can miss: Firefox's click can return late).
     const labels = await recordAttribute(button, 'aria-label');

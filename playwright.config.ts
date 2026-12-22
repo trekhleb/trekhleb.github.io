@@ -21,6 +21,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // A retry tells a flaky test (reported as "flaky") from a broken page, which fails twice.
   retries: process.env.CI ? 1 : 0,
+  // A check waits up to 10 s for the page to come right (5 s by default): CI's machines are slow,
+  // and Safari on a phone takes a while to move to another page there. A broken page still fails.
+  expect: { timeout: 10_000 },
+  // On CI, the github reporter: a dot per test as the run goes, and failures as notes on the code.
   reporter: [
     [process.env.CI ? 'github' : 'list'],
     ['html', { open: 'never' }],

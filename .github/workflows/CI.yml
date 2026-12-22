@@ -62,7 +62,9 @@ jobs:
   # the site fails before it is merged.
   site:
     runs-on: ubuntu-24.04
-    # The build alone takes 25-45 minutes (every picture processed afresh), the browser tests 15-20.
+    # Built from scratch every time, nothing cached: the tests and the deploy get exactly this
+    # commit's site, with no file left over from an earlier build (a page deleted since, an old
+    # script). The build takes 25-45 minutes (every picture processed), the browser tests 15-20.
     timeout-minutes: 120
     needs: test
     steps:
@@ -80,18 +82,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Cache Gatsby cache folder
-        uses: actions/cache@v5
-        with:
-          path: .cache
-          key: gatsby-cache-folder
-
-      - name: Cache Gatsby public folder
-        uses: actions/cache@v5
-        with:
-          path: public
-          key: gatsby-public-folder
 
       # A pull request builds with the star counts in the repo (--ignore-scripts skips prebuild,
       # which fetches fresh ones from GitHub), so its tests never depend on GitHub's API.
@@ -149,8 +139,10 @@ jobs:
       - name: Deploy
         shell: bash
         run: |
+          # The clone below holds the token in its settings: gone whatever happens.
+          trap 'rm -rf "$GITHUB_WORKSPACE/live"' EXIT
           remote="https://${github_token}@github.com/${repository}"
-          newest=$(git ls-remote --exit-code "$remote" refs/heads/master | cut -f1)
+          newest=$(git ls-remote --exit-code "$remote" refs/heads/master | cut -f1) || newest=''
           if [ -z "$newest" ]; then
             echo "::error title=Not deployed::master's newest commit could not be read."
             exit 1
@@ -173,7 +165,6 @@ jobs:
             git commit --quiet -m "Updates"
             git push --quiet origin public
           fi
-          cd .. && rm -rf live
         env:
           user_name: 'github-actions-bot'
           user_email: 'github-actions-bot@users.noreply.github.com'

@@ -30,8 +30,9 @@ const isAddress = (url: string | null | undefined): boolean => {
   if (!url || /\s/.test(url)) {
     return false;
   }
+  // A page of the site: a path from its root (not "//host/…", which names another host).
   if (url.startsWith('/')) {
-    return true;
+    return !url.startsWith('//');
   }
   try {
     return ['https:', 'http:'].includes(new URL(url).protocol);
@@ -107,6 +108,11 @@ describe('projects', () => {
       .filter((project: Project) => !(Number(getGitHubProjectStars(project)) > 0))
       .map((project: Project) => project.id);
     expect(starless, 'run `npm run fetch-stars`').toEqual([]);
+  });
+
+  it('writes every address that must keep working as a path from the site\'s root', () => {
+    // The browser tests ask only the lines that start with "/" (tests/e2e/site.ts).
+    expect(knownAddresses.filter((address: string) => !address.startsWith('/'))).toEqual([]);
   });
 
   it('lists every project\'s page among the addresses that must keep working (tests/e2e/known-urls.txt)', () => {

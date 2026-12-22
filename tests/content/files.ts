@@ -16,6 +16,10 @@ export const listFiles = (dir: string): string[] => fs.readdirSync(dir, { withFi
   not: there the picture would just be missing.
 */
 export const fileExists = (base: string, relativePath: string): boolean => {
+  // A path from the root (of the site, or the disk) is not relative to anything here.
+  if (relativePath.startsWith('/')) {
+    return false;
+  }
   let current = base;
   const found = relativePath.split('/').every((part: string): boolean => {
     if (part === '' || part === '.') {
@@ -34,7 +38,15 @@ export const fileExists = (base: string, relativePath: string): boolean => {
     current = path.join(current, part);
     return entries.includes(part);
   });
-  return found && fs.statSync(current).isFile();
+  if (!found) {
+    return false;
+  }
+  try {
+    return fs.statSync(current).isFile();
+  } catch (e) {
+    // A link to a file that is not there.
+    return false;
+  }
 };
 
 /*

@@ -23,7 +23,10 @@ test.describe('search engines read every page as they did', () => {
   // The files search engines and feed readers fetch; their build times left out.
   ['/sitemap-index.xml', '/sitemap-0.xml', '/rss.xml', '/robots.txt'].forEach((file: string) => {
     test(file, async ({ request }) => {
-      const text = (await (await request.get(file)).text())
+      // There to compare (a reference taken from a 404 page would compare nothing).
+      const response = await request.get(file);
+      expect(response.status(), `${file} answers`).toBe(200);
+      const text = (await response.text())
         .replace(/<lastBuildDate>[^<]*<\/lastBuildDate>/, '<lastBuildDate/>');
       // A sitemap's order is not its content: one address per line, sorted.
       const content = file.startsWith('/sitemap')

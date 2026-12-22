@@ -1,7 +1,7 @@
 import type { Page, Request } from '@playwright/test';
 
 import {
-  anySize, expect, open, test,
+  anySize, expect, open, tabKey, test,
 } from './fixtures';
 import {
   knownPaths, otherSites, productionURL, sitemapPaths,
@@ -9,10 +9,6 @@ import {
 
 // What holds the site together: its navigation, the keyboard's way in, the 404 page, the
 // addresses other sites link to, and the newsletter form.
-
-// Tab moves through links in Safari on a Mac only with Option held (its default setting); Option
-// changes nothing elsewhere.
-const tabKey = (browserName: string): string => (browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
 
 // The mailing list the newsletter form sends to (Mailchimp): its account and its list.
 const mailingList = { host: 'dev.us1.list-manage.com', account: '7714f14ff32085c685da2cfaa', list: '53ffa81463' };

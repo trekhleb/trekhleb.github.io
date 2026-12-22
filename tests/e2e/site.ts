@@ -94,7 +94,12 @@ export const findLinkProblem = async (
   if (!['http:', 'https:'].includes(url.protocol) || (url.origin !== site && !onProduction)) {
     return null;
   }
-  const anchor = decodeURIComponent(url.hash.slice(1));
+  let anchor: string;
+  try {
+    anchor = decodeURIComponent(url.hash.slice(1));
+  } catch (e) {
+    return `${href}: a malformed anchor`;
+  }
   const answer = await ask(request, url.pathname + url.search, !!anchor);
   if (answer.status !== 200) {
     return `${href}: answers ${answer.status}`;

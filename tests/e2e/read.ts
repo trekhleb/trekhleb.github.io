@@ -144,7 +144,8 @@ export const readAchievementCards = async (page: Page): Promise<AchievementCard[
         return child.getAttribute?.('aria-hidden') === 'true' ? '' : spoken(child);
       })
       .join('');
-    const kindPattern = new RegExp(`^(${kinds.join('|')})(until .+)?$`);
+    // "Product", or "Product until 2023" (with or without space between, as the markup has it).
+    const kindPattern = new RegExp(`^(${kinds.join('|')})(\\s*until .+)?$`);
     // The cards are the parts of the section with an anchor (an id like 'hacker-news-2018').
     const cards = [...region.querySelectorAll('[id]')]
       .filter((element: Element) => /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(element.id))
@@ -212,11 +213,14 @@ export const expectJustBelowHeader = async (target: Locator): Promise<void> => {
   changes back faster than a check made after an action can see: returns a function that reads
   them, to poll (`await expect.poll(values).toEqual(['true', 'false'])`).
 */
+let recordings = 0;
 export const recordAttribute = async (
   element: Locator,
   attribute: string,
 ): Promise<() => Promise<string[]>> => {
-  const key = `recorded ${attribute}`;
+  // Each recording keeps its own values, even of the same attribute in the same test.
+  recordings += 1;
+  const key = `recorded ${attribute} ${recordings}`;
   await element.evaluate((node: Element, [name, storeKey]: string[]) => {
     const values: string[] = [];
     Object.assign(window, { [storeKey]: values });

@@ -11,11 +11,16 @@ type TooltipProps = {
 
 const POPOVER_MAX_WIDTH = 320;
 const VIEWPORT_GUTTER = 16;
+// How long a mouse may be off it before it closes: long enough to cross the hair's-breadth gap
+// between the round button and the popover on the way to a link in it.
+const CLOSE_DELAY_MS = 150;
 
 /*
-  Rich tooltip that also works without a mouse: opens on hover, on tap/click and on keyboard focus,
-  closes with Escape or a click outside. The popover is shifted so it never leaves the viewport and
-  is not rendered while closed (so it can never cause horizontal overflow on phones).
+  Rich tooltip that also works without a mouse: opens on hover (a mouse's), on tap/click and on
+  keyboard focus, stays open while the keyboard moves through its links, and closes with Escape
+  (the keyboard back on its button) or a click outside. The popover is shifted so it never leaves
+  the viewport and is not rendered while closed (so it can never cause horizontal overflow on
+  phones). Open, it is drawn above the other tooltips' buttons, which come later on the page.
 */
 const Tooltip = (props: TooltipProps): React.ReactElement => {
   const { children, content, label = 'More details' } = props;
@@ -23,6 +28,8 @@ const Tooltip = (props: TooltipProps): React.ReactElement => {
   const [isVisible, setIsVisible] = useState(false);
   const [style, setStyle] = useState<CSSProperties>({});
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<number>();
   const id = useId();
 
   const place = (): void => {
@@ -64,6 +71,11 @@ const Tooltip = (props: TooltipProps): React.ReactElement => {
     };
     const onKeyDown = (event: KeyboardEvent): void => {
       if (event.key === 'Escape') {
+        // From one of its links, the keyboard goes back to the button.
+        const focused = document.activeElement;
+        if (focused !== buttonRef.current && containerRef.current?.contains(focused)) {
+          buttonRef.current?.focus();
+        }
         hide();
       }
     };
@@ -77,21 +89,61 @@ const Tooltip = (props: TooltipProps): React.ReactElement => {
     };
   }, [isVisible]);
 
+  useEffect(() => (): void => window.clearTimeout(closeTimer.current), []);
+
+  // A mouse's hover opens it, not a finger's: a tap is a hover and a click at once on a phone, and
+  // the click would close at once what the hover opened. A mouse that leaves has a moment to come
+  // back (onto the popover's links) before it closes.
+  const onPointerEnter = (event: React.PointerEvent): void => {
+    if (event.pointerType === 'mouse') {
+      window.clearTimeout(closeTimer.current);
+      show();
+    }
+  };
+  const onPointerLeave = (event: React.PointerEvent): void => {
+    if (event.pointerType === 'mouse') {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = window.setTimeout(hide, CLOSE_DELAY_MS);
+    }
+  };
+
+  // Focus from the keyboard opens it; focus from a tap or a click is left to that click.
+  const onFocus = (event: React.FocusEvent<HTMLButtonElement>): void => {
+    let fromKeyboard = true;
+    try {
+      fromKeyboard = event.currentTarget.matches(':focus-visible');
+    } catch (error) {
+      // A browser that does not know :focus-visible: any focus opens it.
+    }
+    if (fromKeyboard) {
+      show();
+    }
+  };
+
+  // Open while the keyboard is on the button or on one of its links; closed once it leaves them.
+  const onBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      hide();
+    }
+  };
+
   return (
     <div
       ref={containerRef}
-      className="shared-tooltip-container relative z-10 inline-flex"
-      onMouseEnter={show}
-      onMouseLeave={hide}
+      // Open, above the other tooltips' buttons (z-10, later on the page), below the header (z-40).
+      className={`shared-tooltip-container relative inline-flex ${isVisible ? 'z-30' : 'z-10'}`}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
+      onBlur={onBlur}
     >
       <button
+        ref={buttonRef}
         type="button"
         aria-label={label}
         aria-expanded={isVisible}
         aria-controls={id}
         onClick={toggle}
-        onFocus={show}
-        onBlur={hide}
+        onFocus={onFocus}
         className="-m-1.5 inline-flex h-8 w-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-subtle hover:text-fg"
       >
         {children}

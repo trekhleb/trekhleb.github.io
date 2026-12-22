@@ -27,7 +27,6 @@ type PageSeen = {
   unsafeNewTabs: string[],
   codeBlocks: number,
   uncolouredCode: string[],
-  sideways: number,
 };
 
 /*
@@ -83,7 +82,9 @@ const readPictures = async (): Promise<PicturesSeen> => {
     here.forEach((picture) => picture.setAttribute('loading', 'eager'));
     await Promise.all(here.map(loaded));
   }
+  // Any on show the way down did not reach (a picture moved by another that loaded late).
   const pictures = all.filter(isOnShow);
+  pictures.forEach((picture) => picture.setAttribute('loading', 'eager'));
   await Promise.all(pictures.map(loaded));
   // A loaded picture still transparent (a picture's blurred stand-in, made transparent once the
   // picture is in, is no fault). Given up to 5 s to fade in.
@@ -136,7 +137,15 @@ const readPage = (): PageSeen => {
     mainHeadings: document.querySelectorAll('h1').length,
     // Links within the page ("#…") whose element is not there.
     missingAnchors: [...document.querySelectorAll('a[href^="#"]')]
-      .map((link) => decodeURIComponent((link.getAttribute('href') || '').slice(1)))
+      .map((link) => {
+        const id = (link.getAttribute('href') || '').slice(1);
+        // A malformed "%…" is kept as written: no element has it, so it shows as missing.
+        try {
+          return decodeURIComponent(id);
+        } catch (error) {
+          return id;
+        }
+      })
       .filter((id) => id && !document.getElementById(id))
       .map((id) => `#${id}`),
     links: [...document.querySelectorAll('a[href]')].map((link) => link.getAttribute('href') || ''),
@@ -157,7 +166,6 @@ const readPage = (): PageSeen => {
       .filter((block) => !/\blanguage-(text|shell|bash)\b/.test(block.className))
       .filter((block) => !block.querySelector('.token'))
       .map((block) => (block.textContent || '').trim().slice(0, 40)),
-    sideways: document.documentElement.scrollWidth - window.innerWidth,
   };
 };
 
@@ -202,7 +210,9 @@ Array.from({ length: parts }, (_, index: number) => index + 1).forEach((part: nu
         }
 
         if (isMobile) {
-          expect.soft(seen.sideways, `${path} scrolls sideways on a phone by (px)`).toBeLessThanOrEqual(1);
+          // With every picture in (one that loads late may widen the page).
+          const sideways = await page.evaluate(sidewaysScroll);
+          expect.soft(sideways, `${path} scrolls sideways on a phone by (px)`).toBeLessThanOrEqual(1);
           // And on the narrowest phones the design allows for.
           const phoneSize = page.viewportSize();
           await page.setViewportSize({ width: 320, height: 640 });

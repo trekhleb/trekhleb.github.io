@@ -124,9 +124,10 @@ test.describe('a project page', () => {
     test.skip(!isMobile, 'a desktop has the arrows (above)');
     await openProjectWithMostAchievements(page);
     const { card, secondDot } = await cardWithPictures(page);
-    await card.scrollIntoViewIfNeeded();
-    // The row of pictures, which scrolls sideways under a finger and snaps to one picture.
+    // The row of pictures, which scrolls sideways under a finger and snaps to one picture: in the
+    // middle of the screen, clear of the sticky header.
     const row = card.getByRole('group', { name: /^1 of \d+$/ }).locator('..');
+    await row.evaluate((element: Element) => element.scrollIntoView({ block: 'center' }));
     const box = await row.boundingBox();
     if (!box) {
       throw new Error('the row of pictures is not on screen');

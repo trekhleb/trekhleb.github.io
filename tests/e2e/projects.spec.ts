@@ -68,13 +68,17 @@ test.describe('the projects page', () => {
     const scriptsHeld = new Promise<void>((resolve) => { releaseScripts = resolve; });
     await page.route(/\.js$/, async (route) => {
       await scriptsHeld;
-      await route.continue();
+      // On to the other routes: one from another host still gets the tests' empty answer.
+      await route.fallback();
     });
-    await page.goto('/projects/', { waitUntil: 'domcontentloaded' });
-    await sortControl(page).selectOption({ label: mostStarred.label });
-    // Picked while nothing runs yet: the address is as it was (the scripts would have changed it).
-    await expect(page).toHaveURL(/\/projects\/$/);
-    releaseScripts();
+    try {
+      await page.goto('/projects/', { waitUntil: 'domcontentloaded' });
+      await sortControl(page).selectOption({ label: mostStarred.label });
+      // Picked while nothing runs yet: the address is as it was (the scripts would change it).
+      await expect(page).toHaveURL(/\/projects\/$/);
+    } finally {
+      releaseScripts();
+    }
     await expect(page).toHaveURL(/\/projects\/\?sort=starsDesc$/);
     await expect.poll(() => misplaced(page, mostStarred), 'most starred first').toEqual([]);
     await expect(sortControl(page)).toHaveValue(mostStarred.value);
@@ -129,6 +133,8 @@ test.describe('the projects page', () => {
 
   test('shows a card\'s other tags with "+ more", and hides them with "- less"', async ({ page }) => {
     await open(page, '/projects/');
+    // Once the page's scripts have sorted the cards (a sort would move the card under the test).
+    await expect.poll(() => misplaced(page, newest), 'newest first').toEqual([]);
     // The first list of tags with the button, whichever way it reads ("+ more" or "- less").
     const tags = page.getByRole('main').getByRole('list')
       .filter({ has: page.getByRole('button', { name: /^(\+ more|- less)$/ }) })
@@ -147,6 +153,8 @@ test.describe('the projects page', () => {
 
   test('opens a project\'s page from its card', async ({ page }) => {
     await open(page, '/projects/');
+    // Once the page's scripts have sorted the cards (the page as built has another order).
+    await expect.poll(() => misplaced(page, newest), 'newest first').toEqual([]);
     const [first] = await readProjectCards(page);
     await page.getByRole('link', { name: `Learn more about ${first.name}`, exact: true }).click();
     await expect(page).toHaveURL(/\/projects\/[^/]+\/$/);
@@ -155,6 +163,7 @@ test.describe('the projects page', () => {
 
   test('opens a project\'s achievements from the "Achievements" link on its card', async ({ page }) => {
     await open(page, '/projects/');
+    await expect.poll(() => misplaced(page, newest), 'newest first').toEqual([]);
     // The first card with achievements, and its link ("/projects/<project>#achievements", the one
     // link of the site built without a trailing slash).
     const card = (await readProjectCards(page)).find((projectCard) => projectCard.achievements > 0);

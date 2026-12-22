@@ -1,6 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, open, test } from './fixtures';
+import {
+  anySize, expect, open, tabKey, test,
+} from './fixtures';
 import {
   countNextTo, expectJustBelowHeader, recordAttribute, scrollLanded,
 } from './read';
@@ -21,6 +23,53 @@ const optionsOf = async (filter: Locator): Promise<FilterOption[]> => (
 );
 
 const byType = (page: Page): Locator => page.getByRole('combobox', { name: 'Filter publications by type' });
+
+// The publications whose publisher has a tooltip, and a row's button that opens it.
+const rowsWithTooltip = (page: Page): Locator => (
+  rows(page).filter({ has: page.getByRole('button', { name: /^About / }) })
+);
+const aboutButton = (row: Locator): Locator => row.getByRole('button', { name: /^About / });
+
+// The tooltip a button opens, by the id it names (aria-controls): not any other that is open (a
+// button the scrolling page brings under a resting mouse opens its own).
+const tooltipOf = async (button: Locator): Promise<Locator> => (
+  button.page().locator(`[id="${await button.getAttribute('aria-controls')}"]`)
+);
+
+// In the browser: a tooltip's links, where they go and how they open.
+type TooltipLink = { href: string, target: string | null, rel: string };
+const readLinks = (links: Element[]): TooltipLink[] => links.map((link) => ({
+  href: link.getAttribute('href') || '',
+  target: link.getAttribute('target'),
+  rel: link.getAttribute('rel') || '',
+}));
+
+// In the browser: whether an open tooltip covers another row's button.
+const coversAnotherButton = (tooltip: Element): boolean => {
+  const box = tooltip.getBoundingClientRect();
+  return [...document.querySelectorAll('main button[aria-label^="About "]')].some((other) => {
+    const at = other.getBoundingClientRect();
+    return !tooltip.parentElement?.contains(other) && at.top < box.bottom && at.bottom > box.top
+      && at.left < box.right && at.right > box.left;
+  });
+};
+
+// In the browser: whatever is drawn over a tooltip (it should own every point of its box).
+const drawnOver = (tooltip: Element): string[] => {
+  const card = tooltip.querySelector('.shared-tooltip-content') || tooltip;
+  const box = card.getBoundingClientRect();
+  const found: string[] = [];
+  for (let x = box.left + 4; x < box.right - 4; x += 16) {
+    for (let y = box.top + 4; y < box.bottom - 4; y += 16) {
+      const top = document.elementFromPoint(x, y);
+      if (top && !tooltip.contains(top)) {
+        const name = top.getAttribute('aria-label') || top.closest('[aria-label]')?.getAttribute('aria-label') || '';
+        found.push(`${top.tagName.toLowerCase()} ${name}`.trim());
+      }
+    }
+  }
+  return [...new Set(found)];
+};
 const byPublisher = (page: Page): Locator => page.getByRole('combobox', { name: 'Filter publications by publisher' });
 
 test.describe('the publications page', () => {
@@ -87,21 +136,14 @@ test.describe('the publications page', () => {
   test('tells about a publisher in a tooltip that stays on screen, until Escape or a tap elsewhere', async ({ page, isMobile }) => {
     await open(page, '/publications/');
     const about = page.getByRole('main').getByRole('button', { name: /^About / }).first();
-    const tooltip = page.getByRole('tooltip');
+    const tooltip = await tooltipOf(about);
     await about.scrollIntoViewIfNeeded();
     if (isMobile) {
-      // Every value the button's aria-expanded takes from here on.
+      // Every value the button's aria-expanded takes from here on: one tap opens it, and it stays
+      // open (a tap is a hover, a focus and a click to the page: none of them may close it again).
       const expandedValues = await recordAttribute(about, 'aria-expanded');
       await about.tap();
-      /*
-        A known bug: on a phone, the first tap opens the tooltip and closes it at once (a tap is a
-        hover, a focus and a click to the page, and the click toggles it); a second tap opens it.
-        This checks today's behaviour, so that anything else here still fails; once the bug is
-        fixed, it fails too (the tap leaves ['true']): then expect the tooltip open after the first
-        tap, without a second.
-      */
-      await expect.poll(expandedValues, 'aria-expanded after the first tap: the known bug, pinned (see above): fixed? expect [\'true\']').toEqual(['true', 'false']);
-      await about.tap();
+      await expect.poll(expandedValues, 'aria-expanded after a tap').toEqual(['true']);
     } else {
       await about.hover();
     }
@@ -120,6 +162,120 @@ test.describe('the publications page', () => {
     await expect(about).toHaveAttribute('aria-expanded', 'false');
   });
 
+  test('tells who each publisher is in its tooltip, with links that open in a new tab', anySize, async ({ page }) => {
+    // Every publisher's tooltip, one after another.
+    test.setTimeout(120_000);
+    await open(page, '/publications/');
+    const buttons = page.getByRole('main').getByRole('button', { name: /^About / });
+    const labels = [...new Set(await buttons.evaluateAll((all: Element[]) => (
+      all.map((button) => button.getAttribute('aria-label') || '')
+    )))];
+    expect(labels.length, 'publishers with a tooltip').toBeGreaterThan(5);
+    const problems: string[] = [];
+    for (const label of labels) {
+      const button = buttons.and(page.getByLabel(label, { exact: true })).first();
+      await button.scrollIntoViewIfNeeded();
+      await button.hover();
+      const tooltip = await tooltipOf(button);
+      await expect(tooltip, label).toBeVisible();
+      const publisher = label.replace(/^About /, '');
+      const text = await tooltip.innerText();
+      const links = await tooltip.getByRole('link').evaluateAll(readLinks);
+      problems.push(
+        // ("Sidebar.io" may read "Sidebar … sidebar.io".)
+        ...(text.toLowerCase().includes(publisher.toLowerCase()) ? [] : [`${label}: the tooltip does not name ${publisher}`]),
+        ...(links.length ? [] : [`${label}: no link`]),
+        ...links
+          .filter((link) => !/^https?:\/\//.test(link.href) || link.target !== '_blank' || !/noopener/.test(link.rel))
+          .map((link) => `${label}: ${link.href} (a web address, opened in a new tab with noopener)`),
+      );
+      await page.keyboard.press('Escape');
+      await expect(tooltip, label).toBeHidden();
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('draws an open tooltip above the rest of the page', async ({ page, isMobile }) => {
+    await open(page, '/publications/');
+    // A tooltip that covers another row's button (a check that something could be drawn over it).
+    const triggers = rowsWithTooltip(page);
+    let covered = false;
+    let tooltip = page.getByRole('tooltip');
+    for (let index = 0; index < 8 && !covered; index += 1) {
+      const button = aboutButton(triggers.nth(index));
+      tooltip = await tooltipOf(button);
+      await button.scrollIntoViewIfNeeded();
+      if (isMobile) {
+        await button.tap();
+        // (A first tap may close it again on a phone: a known bug, checked below.)
+        if (await button.getAttribute('aria-expanded') !== 'true') {
+          await button.tap();
+        }
+      } else {
+        await button.hover();
+      }
+      await expect(tooltip).toBeVisible();
+      covered = await tooltip.evaluate(coversAnotherButton);
+      if (!covered) {
+        await page.keyboard.press('Escape');
+        await expect(tooltip).toBeHidden();
+      }
+    }
+    expect(covered, 'an open tooltip over another row\'s button').toBe(true);
+    // Every point of it is the tooltip's own, nothing else's.
+    expect(await tooltip.evaluate(drawnOver), 'drawn over the tooltip').toEqual([]);
+  });
+
+  test('keeps a publisher\'s tooltip open while the pointer moves onto its links', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a phone has no pointer to move');
+    await open(page, '/publications/');
+    const button = aboutButton(rowsWithTooltip(page).first());
+    await button.scrollIntoViewIfNeeded();
+    await button.hover();
+    const tooltip = await tooltipOf(button);
+    const link = tooltip.getByRole('link').first();
+    await expect(link).toBeVisible();
+    // From the button to the link the way a hand moves a mouse: through every point between.
+    const from = await button.boundingBox();
+    const to = await link.boundingBox();
+    if (!from || !to) {
+      throw new Error('the button or the link is not on screen');
+    }
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 20 });
+    await expect(tooltip).toBeVisible();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    // The link is what the pointer is on, there to be clicked.
+    const onTop = await link.evaluate((element: Element) => {
+      const box = element.getBoundingClientRect();
+      const middle = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      return element.contains(middle);
+    });
+    expect(onTop, 'the link under the pointer').toBe(true);
+  });
+
+  test('takes the keyboard into a tooltip\'s links, and back to its button with Escape', async ({
+    page, isMobile, browserName,
+  }) => {
+    test.skip(isMobile, 'a phone has no keyboard to move with');
+    await open(page, '/publications/');
+    const row = rowsWithTooltip(page).first();
+    const button = aboutButton(row);
+    await row.getByRole('heading', { level: 2 }).getByRole('link').focus();
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    const tooltip = await tooltipOf(button);
+    await expect(tooltip).toBeVisible();
+    // On into the tooltip: its first link, the tooltip still open.
+    await page.keyboard.press(tabKey(browserName));
+    await expect(tooltip.getByRole('link').first()).toBeFocused();
+    await expect(tooltip).toBeVisible();
+    // Escape closes it, and the keyboard is back on the button.
+    await page.keyboard.press('Escape');
+    await expect(tooltip).toBeHidden();
+    await expect(button).toBeFocused();
+  });
+
   test('opens a publisher\'s tooltip from the keyboard', async ({ page, isMobile }) => {
     test.skip(isMobile, 'a phone has no keyboard to move with');
     await open(page, '/publications/');
@@ -133,9 +289,10 @@ test.describe('the publications page', () => {
     await page.keyboard.press('Tab');
     await expect(about).toBeFocused();
     await expect(about).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByRole('tooltip')).toBeVisible();
+    const tooltip = await tooltipOf(about);
+    await expect(tooltip).toBeVisible();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('tooltip')).toBeHidden();
+    await expect(tooltip).toBeHidden();
   });
 
   test('opens at a publication linked to by its anchor, in view and in focus', async ({ page }) => {

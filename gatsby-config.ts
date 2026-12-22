@@ -8,6 +8,20 @@ import {
   siteMetadata,
 } from './src/constants/siteMetadata';
 
+// What the feed's queries give its serializer (below): the site's address, and every post.
+type FeedQuery = {
+  site: { siteMetadata: Record<string, string> },
+  allMdx: {
+    edges: {
+      node: {
+        fields: { slug: string },
+        frontmatter: { title: string, date: string, summary: string },
+      },
+    }[],
+  },
+};
+type FeedItem = Record<string, unknown>;
+
 const gatsbyConfig: GatsbyConfig = {
   siteMetadata,
 
@@ -167,8 +181,8 @@ const gatsbyConfig: GatsbyConfig = {
         `,
         feeds: [
           {
-            serialize: ({ query: { site, allMdx } }: any): any => {
-              return allMdx.edges.map((edge: any): any => {
+            serialize: ({ query: { site, allMdx } }: { query: FeedQuery }): FeedItem[] => {
+              return allMdx.edges.map((edge: FeedQuery['allMdx']['edges'][number]): FeedItem => {
                 const url = site.siteMetadata[metaFieldSiteUrl] + edge.node.fields.slug;
                 return {
                   ...edge.node.frontmatter,
