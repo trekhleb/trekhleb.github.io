@@ -11,10 +11,11 @@ import { GitHubStars } from '../types/GitHubStars';
 
 const gitHubAPIBasePath = 'https://api.github.com';
 
-// Every request to GitHub's API names its sender, and carries a token when one is given (CI's own
-// GITHUB_TOKEN on master, for a higher rate limit than an anonymous request's). Without one, as
-// locally, the requests are anonymous.
-const gitHubToken = process.env.GITHUB_TOKEN;
+// Every request to GitHub's API names its sender, and carries a token when one is given: CI's own
+// GITHUB_TOKEN on master, as STARS_GITHUB_TOKEN, for a higher rate limit than an anonymous
+// request's. A variable of its own, so a GITHUB_TOKEN left in a shell for other tools (perhaps
+// expired) never reaches it: locally, the requests are anonymous.
+const gitHubToken = process.env.STARS_GITHUB_TOKEN;
 const gitHubHeaders: Record<string, string> = {
   'User-Agent': 'trekhleb.github.io',
   ...(gitHubToken ? { Authorization: `Bearer ${gitHubToken}` } : {}),
@@ -164,7 +165,7 @@ async function main(): Promise<void> {
 
   logInfo(`Found ${ghProjects.length} GitHub projects to query`);
 
-  // Anonymous requests may make 60 an hour; with CI's GITHUB_TOKEN, 1,000.
+  // Anonymous requests may make 60 an hour; with CI's token, 1,000.
   // @see: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
   try {
     logInfo('\nChecking rate limits');

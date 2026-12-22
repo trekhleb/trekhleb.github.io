@@ -135,6 +135,15 @@ describe('blog posts', () => {
     expect(posts.length).toBeGreaterThanOrEqual(40);
   });
 
+  it('has no Markdown under src/posts but the posts themselves (each one a page of the site)', () => {
+    // Every .md and .mdx there becomes a page, in the blog's list and the RSS feed: a notes.md or
+    // README.md left in a post's folder would be published as an untitled post.
+    const others = listFiles(postsDir)
+      .filter((file: string) => /\.mdx?$/.test(file) && !/[/\\]index\.mdx?$/.test(file))
+      .map((file: string) => path.relative(repoRoot, file));
+    expect(others).toEqual([]);
+  });
+
   it('gives every post a title, a summary, a cover that is there, and a date', () => {
     const problems = posts.flatMap((post: Post): string[] => {
       const parsed = parse(post);
@@ -153,6 +162,8 @@ describe('blog posts', () => {
         typeof summary === 'string' && summary.trim() ? '' : `${post.file}: no summary`,
         isDate ? '' : `${post.file}: date "${date}" is not written as YYYY-MM-DD`,
         typeof cover === 'string' && fileExists(post.dir, cover) ? '' : `${post.file}: no cover at ${cover}`,
+        // A picture the build can process (Sharp): a GIF or SVG cover would show nothing.
+        typeof cover !== 'string' || /\.(png|jpe?g|webp|avif|tiff?)$/i.test(cover) ? '' : `${post.file}: cover ${cover} is not PNG, JPEG, WebP, AVIF or TIFF`,
       ];
     }).filter(Boolean);
     expect(problems).toEqual([]);

@@ -54,6 +54,11 @@ const coversAnotherButton = (tooltip: Element): boolean => {
   });
 };
 
+// In the browser: scrolls an element near the top of the screen, just below the sticky header.
+const nearTheTop = (element: Element): void => {
+  window.scrollBy(0, element.getBoundingClientRect().top - 120);
+};
+
 // In the browser: whatever is drawn over a tooltip (it should own every point of its box).
 const drawnOver = (tooltip: Element): string[] => {
   const card = tooltip.querySelector('.shared-tooltip-content') || tooltip;
@@ -62,7 +67,9 @@ const drawnOver = (tooltip: Element): string[] => {
   for (let x = box.left + 4; x < box.right - 4; x += 16) {
     for (let y = box.top + 4; y < box.bottom - 4; y += 16) {
       const top = document.elementFromPoint(x, y);
-      if (top && !tooltip.contains(top)) {
+      if (!top) {
+        found.push('(off screen: not checked)');
+      } else if (!tooltip.contains(top)) {
         const name = top.getAttribute('aria-label') || top.closest('[aria-label]')?.getAttribute('aria-label') || '';
         found.push(`${top.tagName.toLowerCase()} ${name}`.trim());
       }
@@ -204,13 +211,10 @@ test.describe('the publications page', () => {
     for (let index = 0; index < 8 && !covered; index += 1) {
       const button = aboutButton(triggers.nth(index));
       tooltip = await tooltipOf(button);
-      await button.scrollIntoViewIfNeeded();
+      // Near the top of the screen, below the header: the whole tooltip fits below it.
+      await button.evaluate(nearTheTop);
       if (isMobile) {
         await button.tap();
-        // (A first tap may close it again on a phone: a known bug, checked below.)
-        if (await button.getAttribute('aria-expanded') !== 'true') {
-          await button.tap();
-        }
       } else {
         await button.hover();
       }
@@ -262,7 +266,7 @@ test.describe('the publications page', () => {
     const row = rowsWithTooltip(page).first();
     const button = aboutButton(row);
     await row.getByRole('heading', { level: 2 }).getByRole('link').focus();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey(browserName));
     await expect(button).toBeFocused();
     const tooltip = await tooltipOf(button);
     await expect(tooltip).toBeVisible();
@@ -276,23 +280,54 @@ test.describe('the publications page', () => {
     await expect(button).toBeFocused();
   });
 
-  test('opens a publisher\'s tooltip from the keyboard', async ({ page, isMobile }) => {
+  test('opens a publisher\'s tooltip from the keyboard', async ({ page, isMobile, browserName }) => {
     test.skip(isMobile, 'a phone has no keyboard to move with');
     await open(page, '/publications/');
     // The first publication with a tooltip about its publisher, and its title's link.
     const row = rows(page).filter({ has: page.getByRole('button', { name: /^About / }) }).first();
     const about = row.getByRole('button', { name: /^About / });
     const title = row.getByRole('heading', { level: 2 }).getByRole('link');
-    // Tab from the title, the link just before the button (a button, which Safari's Tab reaches
-    // too).
+    // Tab from the title, the link just before the button (Option+Tab in Safari on a Mac, whose
+    // Tab skips links and buttons unless the system's keyboard navigation is on).
     await title.focus();
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tabKey(browserName));
     await expect(about).toBeFocused();
     await expect(about).toHaveAttribute('aria-expanded', 'true');
     const tooltip = await tooltipOf(about);
     await expect(tooltip).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(tooltip).toBeHidden();
+  });
+
+  test('keeps a tooltip the keyboard opened open while the mouse presses on it and its link', async ({
+    page, isMobile, browserName,
+  }) => {
+    test.skip(isMobile, 'a phone has no keyboard to open it with');
+    await open(page, '/publications/');
+    const row = rowsWithTooltip(page).first();
+    const button = aboutButton(row);
+    await row.getByRole('heading', { level: 2 }).getByRole('link').focus();
+    await page.keyboard.press(tabKey(browserName));
+    await expect(button).toBeFocused();
+    const tooltip = await tooltipOf(button);
+    await expect(tooltip).toBeVisible();
+    // A press on its text (to select a word, say): still open.
+    const box = await tooltip.locator('.shared-tooltip-content').boundingBox();
+    if (!box) {
+      throw new Error('the tooltip is not on screen');
+    }
+    await page.mouse.click(box.x + 8, box.y + 8);
+    await expect(tooltip).toBeVisible();
+    // A click on its link reaches the link (kept here from opening the publisher's site).
+    const link = tooltip.getByRole('link').first();
+    await link.evaluate((element: HTMLElement) => {
+      element.addEventListener('click', (event: Event) => {
+        event.preventDefault();
+        document.body.dataset.tooltipLinkClicked = 'yes';
+      });
+    });
+    await link.click();
+    await expect(page.locator('body')).toHaveAttribute('data-tooltip-link-clicked', 'yes');
   });
 
   test('opens at a publication linked to by its anchor, in view and in focus', async ({ page }) => {

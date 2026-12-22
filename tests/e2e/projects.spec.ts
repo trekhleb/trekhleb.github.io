@@ -4,7 +4,8 @@ import {
   anySize, expect, open, test,
 } from './fixtures';
 import {
-  countNextTo, parseNumber, ProjectCard, projectsOutOfPlace, readProjectCards,
+  countNextTo, expectJustBelowHeader, parseNumber, ProjectCard, projectsOutOfPlace,
+  readProjectCards, scrollLanded,
 } from './read';
 
 /*
@@ -191,7 +192,9 @@ test.describe('the projects page', () => {
     await expect(page).toHaveURL(new RegExp(`/projects/${project}/?#achievements$`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(card?.name || '');
     const achievements = page.getByRole('region', { name: 'Achievements' });
-    await expect(page.locator('[id="achievements"]')).toBeInViewport();
+    // Clear of the sticky header (in view alone would pass under it).
+    await expect.poll(() => scrollLanded(page)).toBe(true);
+    await expectJustBelowHeader(page.locator('[id="achievements"]'));
     expect(await countNextTo(achievements, 'Achievements')).toBe(card?.achievements);
   });
 });

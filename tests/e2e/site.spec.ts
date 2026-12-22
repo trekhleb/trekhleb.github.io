@@ -133,8 +133,9 @@ test.describe('the site', () => {
     expect(robots).toContain(`Sitemap: ${productionURL}/sitemap-index.xml`);
   });
 
-  // GitHub Pages serves the site at trekhleb.dev (and the other repos' sites under it) because of
-  // this file: without it, the domain would show nothing.
+  // The domain trekhleb.dev (the other repos' sites live under it) is set in the repository's
+  // Settings > Pages, which a deploy from GitHub Actions uses; this file names it too, as a deploy
+  // from a branch (the way back, if ever needed) requires.
   test('keeps the CNAME file that holds the trekhleb.dev domain', anySize, async ({ request }) => {
     const response = await request.get('/CNAME');
     expect(response.status()).toBe(200);

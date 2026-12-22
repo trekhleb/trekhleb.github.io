@@ -164,15 +164,24 @@ test.describe('the blog', () => {
     if (!before) {
       throw new Error('the picture is not on the page');
     }
-    // Tab reaches it; Enter zooms it (bigger, over the page).
+    // Tab reaches it (in the keyboard's way through the page); Enter zooms it (bigger, over it).
+    await expect(picture).toHaveAttribute('tabindex', '0');
     await picture.focus();
     await expect(picture).toBeFocused();
     await page.keyboard.press('Enter');
     await expect.poll(async () => (await picture.boundingBox())?.width || 0, 'zoomed in (px wide)').toBeGreaterThan(before.width + 20);
-    // Escape, again if the zoom still took itself for opening: back in its place, alone.
+    // Escape, again if the zoom still took itself for opening: back in its place, alone, as it was.
+    const isBack = async (): Promise<boolean> => {
+      if (await page.getByRole('img', { name: 'Sigmoid graph', exact: true }).count() !== 1) {
+        return false;
+      }
+      const box = await picture.boundingBox();
+      return !!box && Math.abs(box.width - before.width) <= 1
+        && Math.abs(box.height - before.height) <= 1 && Math.abs(box.x - before.x) <= 1;
+    };
     await expect(async () => {
       await page.keyboard.press('Escape');
-      await expect(page.getByRole('img', { name: 'Sigmoid graph', exact: true })).toHaveCount(1, { timeout: 1500 });
+      await expect.poll(isBack, { timeout: 1500 }).toBe(true);
     }).toPass({ timeout: 15_000 });
   });
 

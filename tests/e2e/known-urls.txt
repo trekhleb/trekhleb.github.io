@@ -1,7 +1,7 @@
 # Addresses that people, search engines and other sites link to: each must keep working (answer
-# 200) whatever the site is built with. Add a new post or project page here once it is published
-# (the content tests fail until it is listed). Never remove one: an address whose page moved needs
-# a page left there that leads on to the new one.
+# 200) whatever the site is built with. Add a new post or project page here in the same change
+# that adds it (the content tests fail until it is listed). Never remove one: an address whose
+# page moved needs a page left there that leads on to the new one.
 #
 # Every page in the sitemap on 2026-12-22:
 /

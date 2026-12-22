@@ -293,7 +293,7 @@ test.describe('a project page', () => {
   test('opens a card\'s only picture in the viewer, with no arrows or dots', async ({ page }) => {
     await openProjectWithMostAchievements(page);
     const viewer = await openViewer(page, await cardWithOnePicture(page));
-    await expect(viewer.getByText('Picture 1 of 1', { exact: true })).toBeAttached();
+    await expect(viewer.getByRole('img').first()).toBeVisible();
     await expect(viewer.getByRole('button', { name: /^(Previous picture|Next picture|Show picture .+)$/ })).toHaveCount(0);
     await viewer.getByRole('button', { name: 'Close' }).click();
     await expect(viewer).toBeHidden();

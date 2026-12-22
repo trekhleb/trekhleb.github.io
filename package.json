@@ -53,7 +53,6 @@
     "gatsby-remark-prismjs": "^7.10.0",
     "gatsby-source-filesystem": "^5.10.0",
     "gatsby-transformer-sharp": "^5.10.0",
-    "gh-pages": "^5.0.0",
     "node-fetch": "^2.6.11",
     "postcss": "^8.4.23",
     "prismjs": "^1.25.0",

@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['tests/unit/**/*.test.ts', 'tests/content/**/*.test.ts'],
+    // Each file in a process of its own (the time-zone test sets the process's TZ).
+    pool: 'forks',
     // Each test starts afresh: spies, stubbed globals and stubbed environment variables undone.
     restoreMocks: true,
     unstubGlobals: true,

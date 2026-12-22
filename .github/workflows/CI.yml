@@ -5,17 +5,10 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
-  schedule:
-    # ┌───────────── minute (0 - 59)
-    # │ ┌───────────── hour (0 - 23)
-    # │ │ ┌───────────── day of the month (1 - 31)
-    # │ │ │ ┌───────────── month (1 - 12 or JAN-DEC)
-    # │ │ │ │ ┌───────────── day of the week (0 - 6 or SUN-SAT)
-    # │ │ │ │ │
-    # * * * * *
-    - cron: '42 7 * * *'
   # A run by hand: the Actions tab, CI, "Run workflow". On master it deploys too.
   workflow_dispatch:
+  # The daily run: .github/workflows/daily.yml calls this workflow (see why there).
+  workflow_call:
 
 # Every job only reads the repo; the deploy job alone may publish the site (its own permissions).
 permissions:
@@ -77,6 +70,10 @@ jobs:
     concurrency:
       group: ci-site-${{ github.ref }}
       cancel-in-progress: true
+    outputs:
+      # The kept site's name, one per attempt: "Re-run all jobs" keeps it again, and the deploy
+      # takes exactly one (two of the same name in a run would stop it).
+      artifact: github-pages-${{ github.run_attempt }}
     steps:
       # Nothing here pushes, so the workflow's token is not kept on disk.
       - name: Checkout repository
@@ -96,12 +93,15 @@ jobs:
       # On master, the projects' numbers fresh from GitHub, asked for with the workflow's token (a
       # higher rate limit than an anonymous request's). The token goes to this step alone: never to
       # the build or the browser tests. A pull request keeps the numbers in the repo, so its tests
-      # never depend on GitHub's API.
+      # never depend on GitHub's API. If GitHub's API fails, the site is built with the numbers in
+      # the repo (the script writes nothing unless every project was read), and this step shows the
+      # failure.
       - name: Fetch the projects' stars
         if: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        continue-on-error: true
         run: npm run fetch-stars
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STARS_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Without prebuild (which fetches the stars: done above, or not at all).
       - name: Build
@@ -140,32 +140,23 @@ jobs:
         if: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: public/
           retention-days: 3
 
-  # Puts the tested site live on GitHub Pages, from master, once both jobs have passed. GitHub
-  # Pages' own deploy: a token that GitHub issues to this job alone, for this deploy alone (no
-  # secret is stored anywhere), and no git. Needs the repository's Settings > Pages > Source set to
-  # "GitHub Actions"; the custom domain is the one set there (static/CNAME stays for the tests).
-  deploy:
+  # Only master's newest commit goes live. A run of an older one (one re-run by hand, or one
+  # overtaken by a newer push) leaves the site as it is, with a notice on the run's page, and
+  # records no deploy. A failure to read master stops the deploy and fails the run.
+  newest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 5
     needs: [ test, site ]
     if: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    # One deploy at a time, never cut short; a newer one waiting replaces an older one waiting.
-    concurrency:
-      group: deploy-pages
-      cancel-in-progress: false
+    # Nothing to read but the public repo's branch, and nothing to write.
+    permissions: {}
+    outputs:
+      live: ${{ steps.check.outputs.live }}
     steps:
-      # Only master's newest commit goes live. A run of an older one (one re-run by hand, or one
-      # overtaken by a newer push) leaves the site as it is, with a notice on the run's page. A
-      # failure to read master stops the deploy and fails the run.
       - name: Check that this is master's newest commit
         id: check
         shell: bash
@@ -180,12 +171,33 @@ jobs:
           fi
           if [ "$newest" != "$GITHUB_SHA" ]; then
             echo "::notice title=Not deployed::master has moved on to $newest since $GITHUB_SHA."
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "live=false" >> "$GITHUB_OUTPUT"
           else
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "live=true" >> "$GITHUB_OUTPUT"
           fi
 
+  # Puts the tested site live on GitHub Pages, once the newest-commit check has passed. GitHub
+  # Pages' own deploy: a token that GitHub issues to this job alone, for this deploy alone (no
+  # secret is stored anywhere), and no git. Needs the repository's Settings > Pages > Source set to
+  # "GitHub Actions"; the custom domain is the one set there (static/CNAME stays for the tests).
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [ newest, site ]
+    if: ${{ needs.newest.outputs.live == 'true' }}
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One deploy at a time, never cut short; a newer one waiting replaces an older one waiting.
+    concurrency:
+      group: deploy-pages
+      cancel-in-progress: false
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        if: ${{ steps.check.outputs.deploy == 'true' }}
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.site.outputs.artifact }}

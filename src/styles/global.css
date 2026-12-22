@@ -443,10 +443,12 @@
   outline-offset: -2px;
   border-radius: 0.75rem;
 }
-/* On the dark block, the rings (the block's and its copy button's) are the light accent: the page's
-   blue would stand out from it less than WCAG's 3:1 for a focus ring. */
+/* On a dark background (a code block and its copy button, the tooltip's popover and its links), the
+   rings are the light accent: the page's blue would stand out from it less than WCAG's 3:1 for a
+   focus ring. */
 .gatsby-highlight > pre[class*='language-']:focus-visible,
-.code-copy:focus-visible {
+.code-copy:focus-visible,
+.shared-tooltip-content a:focus-visible {
   outline-color: rgb(147 180 253);
 }
 /* Language label, top-left, from the data-language attribute — no JS needed. */

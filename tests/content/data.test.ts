@@ -6,7 +6,7 @@ import { Link } from '../../src/types/Link';
 import { Project } from '../../src/types/Project';
 import { Publication, PublicationTag } from '../../src/types/Publication';
 import {
-  findAchievementAnchorProblems, findAchievementDateProblems, getGitHubProjectStars,
+  findAchievementAnchorProblems, findAchievementDateProblems, getGitHubProjectStats,
   projectMapToArray,
 } from '../../src/utils/project';
 import { resolveHighlights } from '../../src/utils/profile';
@@ -87,6 +87,14 @@ describe('pictures', () => {
     expect(pictures.length).toBeGreaterThan(100);
   });
 
+  it('names only pictures the build can process (PNG, JPEG, WebP, AVIF, TIFF)', () => {
+    // A GIF or SVG would show nothing: the site shows what Sharp makes of each picture.
+    const other = pictures
+      .filter((picture: Named) => !/\.(png|jpe?g|webp|avif|tiff?)$/i.test(picture.srcPath))
+      .map((picture: Named) => `${picture.where}: ${picture.srcPath}`);
+    expect(other).toEqual([]);
+  });
+
   it('has every picture the data names, at exactly that path', () => {
     const missing = pictures
       .filter((picture: Named) => !files.has(picture.srcPath))
@@ -102,10 +110,11 @@ describe('projects', () => {
   });
 
   it('has the stars of every project with a GitHub repository (src/data/__generated__/projectStars.json)', () => {
-    // A project missing there shows no stars, and drops out of the total, without an error.
+    // A project missing there shows no stars, and drops out of the total, without an error. (One
+    // in it with 0 stars, a new repository's, is fine.)
     const starless = projectList
       .filter((project: Project) => project.gitHubRepo)
-      .filter((project: Project) => !(Number(getGitHubProjectStars(project)) > 0))
+      .filter((project: Project) => getGitHubProjectStats(project) === null)
       .map((project: Project) => project.id);
     expect(starless, 'run `npm run fetch-stars`').toEqual([]);
   });

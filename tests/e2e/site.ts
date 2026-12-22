@@ -109,8 +109,12 @@ export const findLinkProblem = async (
     return `${href}: not an address`;
   }
   const site = new URL(pageURL).origin;
-  const onProduction = url.origin === productionURL && sections.has(url.pathname.split('/')[1]);
-  if (!['http:', 'https:'].includes(url.protocol) || (url.origin !== site && !onProduction)) {
+  const section = url.pathname.split('/')[1];
+  const onProduction = url.origin === productionURL && sections.has(section);
+  // Another repo's site under the domain is not asked, even when the tests run on trekhleb.dev
+  // itself: its addresses and #/… routes are its own.
+  if (!['http:', 'https:'].includes(url.protocol) || otherSites.includes(section)
+    || (url.origin !== site && !onProduction)) {
     return null;
   }
   let anchor: string;

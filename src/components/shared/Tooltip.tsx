@@ -15,6 +15,16 @@ const VIEWPORT_GUTTER = 16;
 // between the round button and the popover on the way to a link in it.
 const CLOSE_DELAY_MS = 150;
 
+// Whether the keyboard's focus (the one shown: :focus-visible) is in an element.
+const hasKeyboardFocus = (element: HTMLElement | null): boolean => {
+  try {
+    return !!element?.querySelector(':focus-visible');
+  } catch (error) {
+    // A browser that does not know :focus-visible: any focus counts.
+    return !!element?.contains(document.activeElement);
+  }
+};
+
 /*
   Rich tooltip that also works without a mouse: opens on hover (a mouse's), on tap/click and on
   keyboard focus, stays open while the keyboard moves through its links, and closes with Escape
@@ -93,7 +103,7 @@ const Tooltip = (props: TooltipProps): React.ReactElement => {
 
   // A mouse's hover opens it, not a finger's: a tap is a hover and a click at once on a phone, and
   // the click would close at once what the hover opened. A mouse that leaves has a moment to come
-  // back (onto the popover's links) before it closes.
+  // back (onto the popover's links) before it closes, unless the keyboard is in it.
   const onPointerEnter = (event: React.PointerEvent): void => {
     if (event.pointerType === 'mouse') {
       window.clearTimeout(closeTimer.current);
@@ -103,7 +113,11 @@ const Tooltip = (props: TooltipProps): React.ReactElement => {
   const onPointerLeave = (event: React.PointerEvent): void => {
     if (event.pointerType === 'mouse') {
       window.clearTimeout(closeTimer.current);
-      closeTimer.current = window.setTimeout(hide, CLOSE_DELAY_MS);
+      closeTimer.current = window.setTimeout(() => {
+        if (!hasKeyboardFocus(containerRef.current)) {
+          hide();
+        }
+      }, CLOSE_DELAY_MS);
     }
   };
 
@@ -121,8 +135,11 @@ const Tooltip = (props: TooltipProps): React.ReactElement => {
   };
 
   // Open while the keyboard is on the button or on one of its links; closed once it leaves them.
+  // A press of the mouse on it moves the focus out first (to the row, or nowhere: Safari does not
+  // focus a link it clicks), so while the pointer is on it, it stays open.
   const onBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
-    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+    const container = event.currentTarget;
+    if (!container.contains(event.relatedTarget as Node | null) && !container.matches(':hover')) {
       hide();
     }
   };

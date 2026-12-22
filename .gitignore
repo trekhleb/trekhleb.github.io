@@ -8,7 +8,7 @@ tmp
 # Test reports
 /coverage/
 /playwright-report/
-/playwright-report-visual/
+/playwright-report-visual*/
 /test-results/
 /test-results-visual/
 /.visual-reference/

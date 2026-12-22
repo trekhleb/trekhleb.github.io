@@ -202,12 +202,15 @@ export const animationsDone = (page: Page): Promise<unknown> => page.waitForFunc
 
 /*
   Checks that a part of the page the page scrolled to (an anchor's target) sits just below the
-  sticky header, 40 to 160px from the top of the window: not under it, nor far below (lower only
-  near the end of a page, which scrolls no further). After the scroll has landed (scrollLanded).
+  sticky header: under its bottom edge (65px from the top of the window on a desktop, 57px on a
+  phone) and no more than 160px from the top (lower only near the end of a page, which scrolls no
+  further). After the scroll has landed (scrollLanded).
 */
 export const expectJustBelowHeader = async (target: Locator): Promise<void> => {
   const top = (await target.boundingBox())?.y ?? -1;
-  expect(top, 'below the sticky header: px from the top').toBeGreaterThanOrEqual(40);
+  const header = await target.page().getByRole('banner').first().boundingBox();
+  const headerBottom = Math.floor((header?.y ?? 0) + (header?.height ?? 0));
+  expect(top, `below the sticky header (its bottom: ${headerBottom}px): px from the top`).toBeGreaterThanOrEqual(headerBottom);
   const atEnd = await target.page().evaluate(() => (
     window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
   ));

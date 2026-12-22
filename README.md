@@ -95,7 +95,7 @@ Use [tailwindcss.com](https://tailwindcss.com) to search for available CSS class
 
 ### Deployment
 
-CI (`.github/workflows/CI.yml`) deploys `master` to GitHub Pages once the site has passed its tests: on every push, every day (with fresh star counts), and on demand (the Actions tab, CI, "Run workflow"). The repository's Settings → Pages → Source must be "GitHub Actions".
+CI (`.github/workflows/CI.yml`) deploys `master` to GitHub Pages once the site has passed its tests: on every push, and on demand (the Actions tab, CI, "Run workflow"). `.github/workflows/daily.yml` runs it every day too, with fresh star counts; after 60 days without a push GitHub turns that daily run off, and the Actions tab offers to turn it back on. The repository's Settings → Pages → Source must be "GitHub Actions".
 
 ### Custom Domain Support
 
