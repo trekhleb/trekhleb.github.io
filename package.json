@@ -7,8 +7,12 @@
   "license": "0BSD",
   "scripts": {
     "fetch-stars": "node ./src/scripts/fetchGitHubStars.js",
-    "lint": "eslint 'src/**/*.{js,ts,tsx}'",
+    "lint": "eslint 'src/**/*.{js,ts,tsx}' 'tests/**/*.ts' 'gatsby-*.{ts,tsx}' 'playwright*.config.ts' 'vitest.config.mts'",
     "type": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:visual": "playwright test --config playwright.visual.config.ts",
     "develop": "gatsby develop",
     "develop-secure": "gatsby develop --https",
     "develop-mobile": "gatsby develop --host 0.0.0.0",
@@ -16,9 +20,7 @@
     "prebuild": "npm run fetch-stars",
     "build": "gatsby build",
     "serve": "gatsby serve",
-    "clean": "gatsby clean",
-    "predeploy": "npm run build",
-    "deploy": "gh-pages --dist ./public --branch public"
+    "clean": "gatsby clean"
   },
   "dependencies": {
     "@gatsbyjs/reach-router": "^2.0.1",
@@ -51,7 +53,6 @@
     "gatsby-remark-prismjs": "^7.10.0",
     "gatsby-source-filesystem": "^5.10.0",
     "gatsby-transformer-sharp": "^5.10.0",
-    "gh-pages": "^5.0.0",
     "node-fetch": "^2.6.11",
     "postcss": "^8.4.23",
     "prismjs": "^1.25.0",
@@ -64,15 +65,21 @@
     "ts-node": "^10.9.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/gatsbyjs__reach-router": "^2.0.0",
-    "@types/node": "^20.2.4",
+    "@types/node": "^22.20.8",
     "@types/react": "^18.2.7",
     "@types/react-dom": "^18.2.4",
     "@types/react-helmet": "^6.1.6",
-    "typescript": "^5.0.4"
+    "@vitest/coverage-v8": "^5.1.2",
+    "gray-matter": "^4.0.3",
+    "jsdom": "^27.4.0",
+    "typescript": "^5.0.4",
+    "vitest": "^5.1.2"
   },
   "engines": {
-    "node": ">=18.15.0",
-    "npm": ">=9.5.0"
+    "node": "^22.12.0",
+    "npm": ">=10.9.0"
   }
 }

@@ -12,7 +12,7 @@ import {
   siteImageHeight,
   defaultSiteTitle,
   authorName,
-} from '../../constants/siteMeta';
+} from '../../data/siteMeta';
 
 type TitleMode = 'prefix' | 'suffix' | 'bare';
 

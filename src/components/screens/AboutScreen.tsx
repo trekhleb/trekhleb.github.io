@@ -10,15 +10,18 @@ import ErrorBoundary from '../shared/ErrorBoundary';
 import Highlights from '../elements/Highlights';
 import Section from '../shared/Section';
 import FeaturedProjects from '../elements/FeaturedProjects';
+import UsedBy from '../elements/UsedBy';
+import { usedByEntities, usedByStats } from '../../data/usedBy';
 import PostsList from '../elements/PostsList';
 import SubscriptionForm from '../shared/SubscriptionForm';
 import { resolveHighlights } from '../../utils/profile';
+import { resolveUsedByStats } from '../../utils/usedBy';
 import { getGitHubProjectStars, projectMapToArray, selectFeaturedProjects } from '../../utils/project';
 import { numberToHeadlineString } from '../../utils/numbers';
 import { fullYearsBetween } from '../../utils/time';
 import { routes } from '../../constants/routes';
 import { IndexPageQuery } from '../../pages/__generated__/IndexPageQuery';
-import { siteURL } from '../../constants/siteMeta';
+import { siteURL } from '../../data/siteMeta';
 
 type AboutScreenProps = {
   profile: ProfileType,
@@ -26,6 +29,15 @@ type AboutScreenProps = {
   publications: Publication[],
   posts: IndexPageQuery,
 };
+
+// A section's "more" link: "All 155 publications" from 640px up, "155 publications" on phones,
+// where the section title beside it needs the room to stay on one line.
+const allOf = (count: number, things: string): React.ReactNode => (
+  <>
+    <span className="hidden sm:inline">All </span>
+    {`${count} ${things}`}
+  </>
+);
 
 const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
   const {
@@ -35,6 +47,7 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
   const fullName = `${profile.firstName} ${profile.lastName}`;
 
   const highlights = resolveHighlights(profile, projects, publications);
+  const usedByNumbers = resolveUsedByStats(usedByStats, projects);
   const featuredProjects = selectFeaturedProjects(projects, 6);
   const projectsNum = projectMapToArray(projects).length;
   const postsNum = posts?.allMdx?.totalCount || 0;
@@ -86,10 +99,21 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
       </ErrorBoundary>
 
       <Section
+        id="used-by"
+        title="Used and cited by"
+        moreLink={{ url: `${routes.publications.path}/` }}
+        moreLabel={allOf(publicationsNum, 'publications')}
+      >
+        <ErrorBoundary>
+          <UsedBy stats={usedByNumbers} entities={usedByEntities} />
+        </ErrorBoundary>
+      </Section>
+
+      <Section
         id="featured-projects"
         title="Featured projects"
         moreLink={{ url: `${routes.projects.path}/` }}
-        moreLabel={`All ${projectsNum} projects`}
+        moreLabel={allOf(projectsNum, 'projects')}
       >
         <ErrorBoundary>
           <FeaturedProjects projects={featuredProjects} />
@@ -100,7 +124,7 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
         id="latest-posts"
         title="Latest writing"
         moreLink={{ url: `${routes.blog.path}/` }}
-        moreLabel={`All ${postsNum} posts`}
+        moreLabel={allOf(postsNum, 'posts')}
       >
         <ErrorBoundary>
           <PostsList posts={posts?.allMdx?.nodes || []} titleLevel="h3" />

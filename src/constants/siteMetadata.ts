@@ -1,5 +1,5 @@
 import { SiteMetaData } from '../types/SiteMetaData';
-import { defaultSiteDescription, defaultSiteTitle, siteURL } from '../constants/siteMeta';
+import { defaultSiteDescription, defaultSiteTitle, siteURL } from '../data/siteMeta';
 
 export const metaFieldTitle = 'title';
 export const metaFieldDescription = 'description';

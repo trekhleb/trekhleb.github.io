@@ -9,7 +9,7 @@ import ErrorBoundary from '../shared/ErrorBoundary';
 import PostNav from '../elements/PostNav';
 import AuthorCard from '../elements/AuthorCard';
 import type { PostNavItem } from '../../types/Post';
-import { authorName, siteURL } from '../../constants/siteMeta';
+import { authorName, siteURL } from '../../data/siteMeta';
 import { getShareImage } from '../../utils/shareImage';
 
 type PostScreenProps = {

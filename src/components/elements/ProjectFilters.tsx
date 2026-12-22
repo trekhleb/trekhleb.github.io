@@ -1,6 +1,8 @@
 import React from 'react';
-import Select, { SelectOption } from '../shared/Select';
+import { SelectOption } from '../shared/Select';
+import SortBy from '../shared/SortBy';
 
+// These keys are the ?sort= values in links already out there: keep them.
 export type SortOption = 'startDateAsc' | 'startDateDesc' | 'starsDesc' | 'achievementsDesc';
 
 export const sortByStartDateAsc: SortOption = 'startDateAsc';
@@ -41,8 +43,7 @@ type ProjectFiltersProps = {
   onSort: (sortKey: SortOption) => void,
 };
 
-// Sort order control: the same pill-shaped dropdown used by every filter on the site.
-// The `?sort=` URL values are unchanged.
+// The projects page's sort control.
 const ProjectFilters = (props: ProjectFiltersProps): React.ReactElement => {
   const { onSort, sortBy } = props;
 
@@ -53,18 +54,13 @@ const ProjectFilters = (props: ProjectFiltersProps): React.ReactElement => {
       label: sorters[sorterKey].title,
     }));
 
-  // Same proximity rule as the publication filters: 8px between the label and its control.
   return (
-    <div className="grid grid-cols-[max-content_1fr] items-center gap-x-3 sm:flex sm:gap-2">
-      <span className="text-sm text-muted">Sort by:</span>
-      <Select
-        options={options}
-        value={sortBy}
-        onChange={(value: string): void => onSort(value as SortOption)}
-        ariaLabel="Sort projects"
-        fullWidth
-      />
-    </div>
+    <SortBy
+      options={options}
+      value={sortBy}
+      onChange={(value: string): void => onSort(value as SortOption)}
+      subject="projects"
+    />
   );
 };
 

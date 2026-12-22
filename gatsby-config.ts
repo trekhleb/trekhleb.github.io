@@ -6,13 +6,29 @@ import {
   metaFieldSiteUrl,
   metaFieldTitle,
   siteMetadata,
-} from './src/data/siteMetadata';
+} from './src/constants/siteMetadata';
+
+// What the feed's queries give its serializer (below): the site's address, and every post.
+type FeedQuery = {
+  site: { siteMetadata: Record<string, string> },
+  allMdx: {
+    edges: {
+      node: {
+        fields: { slug: string },
+        frontmatter: { title: string, date: string, summary: string },
+      },
+    }[],
+  },
+};
+type FeedItem = Record<string, unknown>;
 
 const gatsbyConfig: GatsbyConfig = {
   siteMetadata,
 
   flags: {
-    // Use DEV_SSR to debug the SSR related issues locally (i.e. hydration related ones).
+    // Use DEV_SSR to debug the SSR related issues locally (i.e. hydration related ones). On Node
+    // 22.14 and later, `gatsby develop` with it on can take ~15 s to answer a page (Gatsby's 5.15
+    // release notes): turn it off again after.
     DEV_SSR: false,
   },
 
@@ -87,15 +103,10 @@ const gatsbyConfig: GatsbyConfig = {
             options: {
               isIconAfterHeader: true,
               className: 'gatsby-remark-autolink-header-anchor',
-            },
-          },
-
-          // @see: https://www.gatsbyjs.com/plugins/gatsby-remark-images/
-          {
-            resolve: 'gatsby-remark-images',
-            options: {
-              maxWidth: 1000,
-              linkImagesToOriginal: false,
+              // On a page opened at an anchor (/projects/x/#id) this plugin scrolls to it itself,
+              // after Gatsby: keep the target clear of the sticky header, like scroll-padding-top
+              // in global.css and ANCHOR_OFFSET in src/utils/scroll.ts (all 80px).
+              offsetY: 80,
             },
           },
 
@@ -161,8 +172,8 @@ const gatsbyConfig: GatsbyConfig = {
         `,
         feeds: [
           {
-            serialize: ({ query: { site, allMdx } }: any): any => {
-              return allMdx.edges.map((edge: any): any => {
+            serialize: ({ query: { site, allMdx } }: { query: FeedQuery }): FeedItem[] => {
+              return allMdx.edges.map((edge: FeedQuery['allMdx']['edges'][number]): FeedItem => {
                 const url = site.siteMetadata[metaFieldSiteUrl] + edge.node.fields.slug;
                 return {
                   ...edge.node.frontmatter,

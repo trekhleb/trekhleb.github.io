@@ -1,5 +1,6 @@
-import React, { ChangeEvent } from 'react';
+import React, { ChangeEvent, useEffect, useRef } from 'react';
 import { FiChevronDown } from '@react-icons/all-files/fi/FiChevronDown';
+import { getHydratedSelectAction } from '../../utils/select';
 
 export type SelectOption = {
   value: string,
@@ -12,6 +13,8 @@ export type SelectProps = {
   value?: string,
   className?: string,
   disabled?: boolean,
+  // For a <label htmlFor> that names it.
+  id?: string,
   ariaLabel?: string,
   // Stretches the control across its container on phones (it is content-sized on wider screens).
   fullWidth?: boolean,
@@ -29,6 +32,7 @@ const Select = (props: SelectProps): React.ReactElement => {
     value,
     className = '',
     disabled = false,
+    id = undefined,
     ariaLabel = undefined,
     fullWidth = false,
   } = props;
@@ -50,12 +54,40 @@ const Select = (props: SelectProps): React.ReactElement => {
     onChange(event.target.value);
   };
 
+  // When the page's scripts start, React leaves the built select as it is, which may not show the
+  // page's choice: the page may start from its URL (?sort=), or a reader on a slow connection may
+  // have picked an option already. See getHydratedSelectAction. (The browser restoring an earlier
+  // choice on Back or reload is turned off below: the page starts from its own state.)
+  const selectRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    const select = selectRef.current;
+    const shown = select ? select.options[select.selectedIndex] : undefined;
+    if (!select || !shown) {
+      return;
+    }
+    const action = getHydratedSelectAction(
+      { value: shown.value, isBuilt: shown.defaultSelected },
+      value,
+      options.map((option: SelectOption) => option.value),
+    );
+    if (action === 'adopt') {
+      onChange(shown.value);
+    } else if (action === 'show' && value !== undefined) {
+      select.value = value;
+    }
+    // Once, when the page starts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <div className={`relative inline-flex max-w-full items-center ${fullWidth ? 'w-full sm:w-auto' : ''}`}>
       <select
+        ref={selectRef}
+        id={id}
         onChange={onSelectChange}
         value={value}
         disabled={disabled}
+        autoComplete="off"
         aria-label={ariaLabel}
         className={classes}
       >

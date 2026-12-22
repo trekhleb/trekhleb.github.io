@@ -1,109 +1,109 @@
 {
   "trekhleb/bible-cross-references": {
-    "stars": 153,
-    "forks": 32,
-    "updatedAt": "2026-11-03T18:58:37.944Z"
+    "stars": 223,
+    "forks": 43,
+    "updatedAt": "2026-12-22T18:33:43.171Z"
   },
   "trekhleb/yesbrainer": {
     "stars": 38,
-    "forks": 5,
-    "updatedAt": "2026-11-03T18:58:38.211Z"
+    "forks": 8,
+    "updatedAt": "2026-12-22T18:33:43.435Z"
   },
   "trekhleb/claude-pod": {
-    "stars": 44,
-    "forks": 15,
-    "updatedAt": "2026-11-03T18:58:38.508Z"
+    "stars": 51,
+    "forks": 17,
+    "updatedAt": "2026-12-22T18:33:43.714Z"
   },
   "trekhleb/cali-vibe": {
-    "stars": 12,
+    "stars": 13,
     "forks": 0,
-    "updatedAt": "2026-11-03T18:58:38.803Z"
+    "updatedAt": "2026-12-22T18:33:43.995Z"
   },
   "trekhleb/homemade-gpt-js": {
     "stars": 94,
     "forks": 13,
-    "updatedAt": "2026-11-03T18:58:39.078Z"
+    "updatedAt": "2026-12-22T18:33:44.300Z"
   },
   "trekhleb/micrograd-ts": {
-    "stars": 74,
+    "stars": 73,
     "forks": 10,
-    "updatedAt": "2026-11-03T18:58:39.336Z"
+    "updatedAt": "2026-12-22T18:33:44.565Z"
   },
   "trekhleb/self-parking-car-evolution": {
     "stars": 766,
     "forks": 86,
-    "updatedAt": "2026-11-03T18:58:39.608Z"
+    "updatedAt": "2026-12-22T18:33:44.850Z"
   },
   "trekhleb/js-image-carver": {
-    "stars": 1594,
+    "stars": 1595,
     "forks": 150,
-    "updatedAt": "2026-11-03T18:58:39.954Z"
+    "updatedAt": "2026-12-22T18:33:45.139Z"
   },
   "trekhleb/trekhleb.github.io": {
     "stars": 241,
-    "forks": 28,
-    "updatedAt": "2026-11-03T18:58:40.227Z"
+    "forks": 29,
+    "updatedAt": "2026-12-22T18:33:45.433Z"
   },
   "trekhleb/links-detector": {
     "stars": 186,
     "forks": 28,
-    "updatedAt": "2026-11-03T18:58:40.559Z"
+    "updatedAt": "2026-12-22T18:33:45.731Z"
   },
   "trekhleb/machine-learning-experiments": {
     "stars": 1836,
-    "forks": 328,
-    "updatedAt": "2026-11-03T18:58:40.932Z"
+    "forks": 326,
+    "updatedAt": "2026-12-22T18:33:46.016Z"
   },
   "trekhleb/state-of-the-art-shitcode": {
-    "stars": 6206,
-    "forks": 334,
-    "updatedAt": "2026-11-03T18:58:41.221Z"
+    "stars": 6216,
+    "forks": 332,
+    "updatedAt": "2026-12-22T18:33:46.307Z"
   },
   "trekhleb/covid-19": {
-    "stars": 263,
+    "stars": 264,
     "forks": 68,
-    "updatedAt": "2026-11-03T18:58:41.540Z"
+    "updatedAt": "2026-12-22T18:33:46.575Z"
   },
   "trekhleb/nano-neuron": {
-    "stars": 2272,
+    "stars": 2268,
     "forks": 122,
-    "updatedAt": "2026-11-03T18:58:41.804Z"
+    "updatedAt": "2026-12-22T18:33:46.838Z"
   },
   "trekhleb/use-position": {
     "stars": 307,
     "forks": 49,
-    "updatedAt": "2026-11-03T18:58:42.073Z"
+    "updatedAt": "2026-12-22T18:33:47.114Z"
   },
   "trekhleb/homemade-machine-learning": {
-    "stars": 24850,
-    "forks": 4186,
-    "updatedAt": "2026-11-03T18:58:42.368Z"
+    "stars": 24877,
+    "forks": 4172,
+    "updatedAt": "2026-12-22T18:33:47.392Z"
   },
   "trekhleb/promote-your-next-startup": {
-    "stars": 2242,
-    "forks": 198,
-    "updatedAt": "2026-11-03T18:58:42.631Z"
+    "stars": 2260,
+    "forks": 206,
+    "updatedAt": "2026-12-22T18:33:47.668Z"
   },
   "trekhleb/javascript-algorithms": {
-    "stars": 196718,
-    "forks": 31000,
-    "contributors": 211,
+    "stars": 196786,
+    "forks": 30949,
+    "contributors": 210,
     "translations": 18,
-    "updatedAt": "2026-11-03T18:58:43.488Z"
+    "updatedAt": "2026-12-22T18:33:48.455Z"
   },
   "trekhleb/machine-learning-octave": {
-    "stars": 900,
+    "stars": 902,
     "forks": 250,
-    "updatedAt": "2026-11-03T18:58:43.750Z"
+    "updatedAt": "2026-12-22T18:33:48.716Z"
   },
   "trekhleb/learn-python": {
-    "stars": 18480,
-    "forks": 2993,
-    "updatedAt": "2026-11-03T18:58:44.032Z"
+    "stars": 18775,
+    "forks": 3042,
+    "updatedAt": "2026-12-22T18:33:49.063Z"
   },
   "trekhleb/angular-library-seed": {
-    "stars": 201,
+    "stars": 200,
     "forks": 85,
-    "updatedAt": "2026-11-03T18:58:44.320Z"
+    "updatedAt": "2026-12-22T18:33:49.338Z"
   }
 }

@@ -8,10 +8,13 @@ import {
   getGitHubProjectStars, getGitHubProjectStats, getTotalGetHubProjectStars, projectMapToArray,
 } from './project';
 import { numberToHeadlineString } from './numbers';
+import { getPublicationAnchorLink } from './publication';
 
 export type HighlightLogo = {
-  publisher: Publisher,
+  name: string,
   image?: Image,
+  // The publications page, opened at the publication.
+  link: Link,
 };
 
 // A caption as text pieces; numbers filled in from the data and **marked** words are emphasised.
@@ -42,6 +45,15 @@ export const countCitations = (publications: Publication[]): number => {
 
 const countTag = (publications: Publication[], tag: PublicationTag): number => {
   return publications.filter((publication) => publication.tag === tag).length;
+};
+
+// How many distinct issues of a newsletter picked the work (e.g. JavaScript Weekly): its
+// publications counted by link, so an issue that featured two projects counts once.
+const countIssues = (publications: Publication[], publisher: Publisher): number => {
+  const issues = publications
+    .filter((publication) => publication.publisher === publisher)
+    .map((publication) => publication.link?.url || publication.title);
+  return new Set(issues).size;
 };
 
 // Front-page appearances are the Hacker News publications whose link is that day's front-page
@@ -118,15 +130,25 @@ export function resolveHighlights(
   const labelValues = {
     projects: projectMapToArray(projects).length,
     hackerNewsFrontPages: countHackerNewsFrontPages(publications),
+    javascriptWeeklyIssues: countIssues(publications, Publisher.JavaScriptWeekly),
     researchPapers: countTag(publications, PublicationTag.ResearchCitation),
     books: countTag(publications, PublicationTag.BookCitation),
   };
   return highlights
     .map((highlight: Highlight): ResolvedHighlight | null => {
-      const logos = (highlight.logos || []).map((publisher: Publisher): HighlightLogo => ({
-        publisher,
-        image: publishers[publisher]?.logo,
-      }));
+      // A logo whose publication is not there is left out: the build fails on it, and
+      // `gatsby develop` reports it when it starts.
+      const logos: HighlightLogo[] = [];
+      (highlight.logos || []).forEach((logo) => {
+        const publication = publications.find((p: Publication) => p.id === logo.publication);
+        if (publication) {
+          logos.push({
+            name: logo.name || publication.publisher,
+            image: publishers[publication.publisher]?.logo,
+            link: getPublicationAnchorLink(publication.id),
+          });
+        }
+      });
       // The highlighted project's own GitHub numbers ({forks}, {contributors}, {translations}).
       const project = highlight.starsOfProject ? projects[highlight.starsOfProject] : undefined;
       const gitHub = project ? getGitHubProjectStats(project) : null;

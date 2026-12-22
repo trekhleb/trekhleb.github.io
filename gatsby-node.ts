@@ -3,8 +3,17 @@ import { createFilePath } from 'gatsby-source-filesystem';
 import { CreateNodeArgs, CreatePagesArgs } from 'gatsby';
 import * as path from 'path';
 import { routes } from './src/constants/routes';
-import { projectMapToArray } from './src/utils/project';
+import {
+  findAchievementAnchorProblems,
+  findAchievementDateProblems,
+  projectMapToArray,
+} from './src/utils/project';
+import { findPublicationAnchorProblems, getHighlightLogoReferences } from './src/utils/publication';
+import { findUsedByProblems, getUsedByReferences } from './src/utils/usedBy';
 import { projects } from './src/data/projects';
+import { publications } from './src/data/publications';
+import { profile } from './src/data/profile';
+import { usedByEntities, usedByStats } from './src/data/usedBy';
 import { Project } from './src/types/Project';
 
 export function onCreateNode(args: CreateNodeArgs): void {
@@ -102,7 +111,44 @@ async function createProjectPages(args: CreatePagesArgs): Promise<void> {
   });
 }
 
+// Achievements and publications are linked to by their ids (/projects/<project>/#<id> from the home
+// page's "Used and cited by", /publications/#<id> from its "Featured in" logos): a malformed or
+// duplicate id, or a link to one that is not there, fails the build (`gatsby develop` reports it
+// when it starts), so no link ships that lands nowhere.
+function checkAnchors(args: CreatePagesArgs): void {
+  const problems: string[] = [
+    ...findAchievementAnchorProblems(projects, getUsedByReferences(usedByEntities)),
+    ...findPublicationAnchorProblems(publications, getHighlightLogoReferences(profile)),
+  ];
+  if (problems.length) {
+    args.reporter.panicOnBuild(`Anchors:\n  ${problems.join('\n  ')}`);
+  }
+}
+
+// The "Used and cited by" numbers are counted from the cards' tags, but the countries' label names
+// some by hand ("among them the US, UK…"). One that no tagged work comes from fails the build, so
+// the label never names a country the number does not count; so does a tag's country with no name
+// for the cards to show, or one a tag lists twice.
+function checkUsedBy(args: CreatePagesArgs): void {
+  const problems = findUsedByProblems(usedByStats, projects);
+  if (problems.length) {
+    args.reporter.panicOnBuild(`Used and cited by:\n  ${problems.join('\n  ')}`);
+  }
+}
+
+// The project pages sort achievements by date as text, so a date not written as a zero-padded
+// YYYY, YYYY-MM or YYYY-MM-DD fails the build rather than land a card out of place.
+function checkAchievementDates(args: CreatePagesArgs): void {
+  const problems = findAchievementDateProblems(projects);
+  if (problems.length) {
+    args.reporter.panicOnBuild(`Achievement dates:\n  ${problems.join('\n  ')}`);
+  }
+}
+
 export async function createPages(args: CreatePagesArgs): Promise<void> {
+  checkAnchors(args);
+  checkUsedBy(args);
+  checkAchievementDates(args);
   await createPostPages(args);
   await createProjectPages(args);
 }
