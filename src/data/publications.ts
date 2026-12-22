@@ -985,7 +985,7 @@ export const publications: Publication[] = [
   {
     id: 'acsac-2020',
     title: 'Understanding Promotion-as-a-Service on GitHub',
-    summary: ['A peer-reviewed paper from the 36th Annual Computer Security Applications Conference (ACSAC 2020; Tsinghua University, University of Delaware, Virginia Tech, UT Dallas, UC Irvine, Fudan University) on paid fake-star services. Its Table 2 lists my GitHub project trekhleb/homemade-machine-learning (8,749 stars in December 2018) among the well-known "Popular Author" repositories — beside Facebook Research\'s and Alibaba\'s — that fake accounts star in order to look like normal users.'],
+    summary: ['A peer-reviewed paper from the 36th Annual Computer Security Applications Conference (ACSAC 2020; Tsinghua University, University of Delaware, Virginia Tech, UT Dallas, UC Irvine, Fudan University) on paid fake-star services. Its Table 2 lists my GitHub project trekhleb/homemade-machine-learning, with 8,749 stars, among the well-known "Popular Author" repositories — beside Facebook Research\'s and Alibaba\'s — that fake accounts star in order to look like normal users.'],
     date: '2020-12-08',
     publisher: Publisher.ACM,
     tag: PublicationTag.ResearchCitation,
@@ -1668,7 +1668,7 @@ export const publications: Publication[] = [
   },
   {
     id: 'hacker-news-2018-12-26',
-    title: 'Homemade Machine Learning (github.com/trekhleb)',
+    title: 'Interactive Jupyter/Python demos of popular machine-learning algorithms (github.com/trekhleb)',
     summary: ['Published on Hacker News frontpage. The link leads to the Hacker News archive for that day where the mention can be found.'],
     date: '2018-12-26',
     publisher: Publisher.HackerNews,

@@ -1170,9 +1170,9 @@ export const projects: Projects = {
       },
       {
         id: 'github-trending-developer',
-        title: 'GitHub trending devs of the day',
+        title: 'Trending developer of the day on GitHub',
         image: { srcPath: 'projects/homemade-machine-learning/achievements/02-github-trending-devs-day-2019-11-02.png' },
-        date: '2019-01',
+        date: '2019-01-03',
       },
       {
         id: 'github-trending-day',
@@ -1182,9 +1182,9 @@ export const projects: Projects = {
       },
       {
         id: 'github-trending-jupyter-week',
-        title: 'Trending repository of the day on GitHub',
+        title: 'Among the trending Jupyter Notebook repositories of the week on GitHub',
         image: { srcPath: 'projects/homemade-machine-learning/achievements/05-github-trending-week-2019-05-09.png' },
-        date: '2019-05-09',
+        date: '2020-05-09',
       },
       {
         id: 'github-trending-week',
@@ -1250,7 +1250,7 @@ export const projects: Projects = {
       },
       {
         id: 'acsac-2020',
-        title: 'Listed among the well-known "Popular Author" repositories in a peer-reviewed ACM ACSAC 2020 security paper (8,749 stars in December 2018)',
+        title: 'Listed, with 8,749 stars, among the well-known "Popular Author" repositories in a peer-reviewed ACM ACSAC 2020 security paper',
         image: [
           { srcPath: 'projects/homemade-machine-learning/achievements/14-acsac-2020-du-table-2-well-known-repo-popular-author-8749-stars-2020-12-08-1.png' },
           { srcPath: 'projects/homemade-machine-learning/achievements/14-acsac-2020-du-table-2-well-known-repo-popular-author-8749-stars-2020-12-08-2.png' },
