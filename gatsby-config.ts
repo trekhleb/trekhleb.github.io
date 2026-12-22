@@ -8,11 +8,27 @@ import {
   siteMetadata,
 } from './src/constants/siteMetadata';
 
+// What the feed's queries give its serializer (below): the site's address, and every post.
+type FeedQuery = {
+  site: { siteMetadata: Record<string, string> },
+  allMdx: {
+    edges: {
+      node: {
+        fields: { slug: string },
+        frontmatter: { title: string, date: string, summary: string },
+      },
+    }[],
+  },
+};
+type FeedItem = Record<string, unknown>;
+
 const gatsbyConfig: GatsbyConfig = {
   siteMetadata,
 
   flags: {
-    // Use DEV_SSR to debug the SSR related issues locally (i.e. hydration related ones).
+    // Use DEV_SSR to debug the SSR related issues locally (i.e. hydration related ones). On Node
+    // 22.14 and later, `gatsby develop` with it on can take ~15 s to answer a page (Gatsby's 5.15
+    // release notes): turn it off again after.
     DEV_SSR: false,
   },
 
@@ -94,15 +110,6 @@ const gatsbyConfig: GatsbyConfig = {
             },
           },
 
-          // @see: https://www.gatsbyjs.com/plugins/gatsby-remark-images/
-          {
-            resolve: 'gatsby-remark-images',
-            options: {
-              maxWidth: 1000,
-              linkImagesToOriginal: false,
-            },
-          },
-
           // @see: https://www.gatsbyjs.com/plugins/gatsby-remark-prismjs/
           {
             resolve: 'gatsby-remark-prismjs',
@@ -165,8 +172,8 @@ const gatsbyConfig: GatsbyConfig = {
         `,
         feeds: [
           {
-            serialize: ({ query: { site, allMdx } }: any): any => {
-              return allMdx.edges.map((edge: any): any => {
+            serialize: ({ query: { site, allMdx } }: { query: FeedQuery }): FeedItem[] => {
+              return allMdx.edges.map((edge: FeedQuery['allMdx']['edges'][number]): FeedItem => {
                 const url = site.siteMetadata[metaFieldSiteUrl] + edge.node.fields.slug;
                 return {
                   ...edge.node.frontmatter,

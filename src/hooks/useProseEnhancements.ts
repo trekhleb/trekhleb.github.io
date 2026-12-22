@@ -12,7 +12,8 @@ const COPIED_LABEL = 'Copied';
 
 /*
   Progressive enhancements applied to rendered MDX content (blog posts):
-  - "Copy" button on every code block,
+  - "Copy" button on every code block, and the keyboard's focus for the block itself (so a wide
+    one can be scrolled sideways without a mouse),
   - lazy loading for plain images (GIFs copied by gatsby-remark-copy-linked-files),
   - external links get a marker class and rel="noopener".
   Only attributes are changed and new nodes appended, so React's DOM bookkeeping is never disturbed.
@@ -35,6 +36,8 @@ export const useProseEnhancements = (ref: RefObject<HTMLElement>): void => {
       if (!pre) {
         return;
       }
+      // The keyboard can take the block, to scroll a wide one sideways with the arrow keys.
+      pre.setAttribute('tabindex', '0');
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'code-copy';

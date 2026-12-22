@@ -9,7 +9,8 @@ import { themeColorLight } from './src/data/siteMeta';
 // screen while the page root is still empty — crossbar out from the centre, stem down, a pause,
 // then first in first out: the crossbar shrinks back to its centre and the stem drains away
 // downwards (pinned at its top while it grows, at its foot while it shrinks; the pin moves
-// during the pause, when both give the same position). It is inlined so it needs no request and no JS.
+// during the pause, when both give the same position). It is inlined so it needs no request and
+// no JS.
 // Built pages ship their content inside #___gatsby, so `:empty` never matches there and the
 // first frame is still the page itself; it only fills a blank screen, e.g. `gatsby develop`,
 // which renders in the browser. It fades in after 150ms so a quick render never flashes it.

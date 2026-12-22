@@ -5,40 +5,46 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
-  schedule:
-    # ┌───────────── minute (0 - 59)
-    # │ ┌───────────── hour (0 - 23)
-    # │ │ ┌───────────── day of the month (1 - 31)
-    # │ │ │ ┌───────────── month (1 - 12 or JAN-DEC)
-    # │ │ │ │ ┌───────────── day of the week (0 - 6 or SUN-SAT)
-    # │ │ │ │ │
-    # * * * * *
-    - cron: '42 7 * * *'
+  # A run by hand: the Actions tab, CI, "Run workflow". On master it deploys too.
+  workflow_dispatch:
+  # The daily run: .github/workflows/daily.yml calls this workflow (see why there).
+  workflow_call:
 
+# Every job only reads the repo; the deploy job alone may publish the site (its own permissions).
+permissions:
+  contents: read
+
+# Each action is pinned to the commit of the release named beside it: a tag can be moved to other
+# code (as in the 2025 attack on tj-actions), a commit cannot. To update one, put the new release's
+# commit and version in its place (the releases list them on github.com/actions/<name>).
 jobs:
   test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [ 18.x ]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # A newer run for the same branch or pull request replaces this one.
+    concurrency:
+      group: ci-test-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: ${{ matrix.node-version }}
+          persist-credentials: false
 
-      - name: Cache dependencies
-        uses: actions/cache@v5
+      # The Node version in .nvmrc, the one `nvm install` and `nvm use` pick locally.
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          path: |
-            **/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}
+          node-version-file: .nvmrc
+          cache: npm
 
+      # Exactly the versions in package-lock.json.
       - name: Install dependencies
-        run: npm i
+        run: npm ci
+
+      # Each package as its author published it: the npm registry's signature on each checks out.
+      - name: Check the packages' signatures
+        run: npm audit signatures
 
       - name: Run linting
         run: npm run lint
@@ -46,52 +52,152 @@ jobs:
       - name: Run type checking
         run: npm run type
 
-      - name: Run unit tests
-        run: npm test
+      - name: Run unit and content tests, with coverage
+        run: npm run test:coverage
 
-  deploy:
-    runs-on: ubuntu-latest
-    needs: test
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' }}
+  # Builds the site and tests it in Chrome, Safari and Firefox, alongside the test job; on master
+  # (pushes, the daily run, runs by hand), it keeps the tested site for the deploy job. Pull
+  # requests (Dependabot's upgrades among them) get the same build and browser tests, without the
+  # deploy, so an upgrade that breaks the site fails before it is merged.
+  site:
+    runs-on: ubuntu-24.04
+    # Built from scratch every time, nothing cached: the tests and the deploy get exactly this
+    # commit's site, with no file left over from an earlier build (a page deleted since, an old
+    # script). The build takes 25-45 minutes (every picture processed), the browser tests 15-20.
+    timeout-minutes: 120
+    # A newer run for the same branch or pull request replaces this one: on master, only the newest
+    # commit is worth building.
+    concurrency:
+      group: ci-site-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      # The kept site's name, one per attempt: "Re-run all jobs" keeps it again, and the deploy
+      # takes exactly one (two of the same name in a run would stop it).
+      artifact: github-pages-${{ github.run_attempt }}
     steps:
+      # Nothing here pushes, so the workflow's token is not kept on disk.
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 18
-
-      - name: Cache dependencies
-        uses: actions/cache@v5
-        with:
-          path: |
-            **/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install dependencies
-        run: npm i
+        run: npm ci
 
-      - name: Cache Gatsby cache folder
-        uses: actions/cache@v5
-        with:
-          path: .cache
-          key: gatsby-cache-folder
-
-      - name: Cache Gatsby public folder
-        uses: actions/cache@v5
-        with:
-          path: public
-          key: gatsby-public-folder
-
-      - name: Deploy
-        run: |
-          git config --global user.name $user_name
-          git config --global user.email $user_email
-          git remote set-url origin https://${github_token}@github.com/${repository}
-          npm run deploy
+      # On master, the projects' numbers fresh from GitHub, asked for with the workflow's token (a
+      # higher rate limit than an anonymous request's). The token goes to this step alone: never to
+      # the build or the browser tests. A pull request keeps the numbers in the repo, so its tests
+      # never depend on GitHub's API. If GitHub's API fails, the site is built with the numbers in
+      # the repo (the script writes nothing unless every project was read), and this step shows the
+      # failure.
+      - name: Fetch the projects' stars
+        if: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        continue-on-error: true
+        run: npm run fetch-stars
         env:
-          user_name: 'github-actions-bot'
-          user_email: 'github-actions-bot@users.noreply.github.com'
-          github_token: ${{ secrets.ACTIONS_DEPLOY_ACCESS_TOKEN }}
-          repository: ${{ github.repository }}
+          STARS_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Without prebuild (which fetches the stars: done above, or not at all).
+      - name: Build
+        run: npm run build --ignore-scripts
+
+      # Every browser on every run, the daily one too: it deploys whatever is newest on master,
+      # which may have failed in one of them on its push.
+      # The browser tests can be turned off without changing this file: on GitHub, the repository's
+      # Settings > Secrets and variables > Actions > Variables > New repository variable, named
+      # BROWSER_TESTS, with the value off. Delete it to turn them back on. While they are off, the
+      # site is still built and, from master, deployed.
+      - name: Install the browsers for the browser tests
+        if: ${{ vars.BROWSER_TESTS != 'off' }}
+        # --no-install: this repo's Playwright, never one downloaded on the fly.
+        run: npx --no-install playwright install --with-deps chromium webkit firefox
+
+      - name: Run browser tests
+        if: ${{ vars.BROWSER_TESTS != 'off' }}
+        run: npm run test:e2e
+
+      # What failed, step by step: download playwright-report from the run's page, unzip it, and
+      # open it with `npx playwright show-report <the unzipped folder>`.
+      - name: Upload the browser tests' report
+        if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+          # A run that stops before the browser tests has none.
+          if-no-files-found: ignore
+
+      # The tested site, for the deploy job: kept 3 days, so a failed deploy can be re-run without
+      # building again.
+      - name: Keep the built site for the deploy
+        if: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: public/
+          retention-days: 3
+
+  # Only master's newest commit goes live. A run of an older one (one re-run by hand, or one
+  # overtaken by a newer push) leaves the site as it is, with a notice on the run's page, and
+  # records no deploy. A failure to read master stops the deploy and fails the run.
+  newest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    needs: [ test, site ]
+    if: ${{ github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    # Nothing to read but the public repo's branch, and nothing to write.
+    permissions: {}
+    outputs:
+      live: ${{ steps.check.outputs.live }}
+    steps:
+      - name: Check that this is master's newest commit
+        id: check
+        shell: bash
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          # The ref named exactly so: ls-remote also lists any other whose name ends the same way.
+          newest=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/master | awk '$2 == "refs/heads/master" { print $1 }') || newest=''
+          if ! [[ "$newest" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=Not deployed::master's newest commit could not be read."
+            exit 1
+          fi
+          if [ "$newest" != "$GITHUB_SHA" ]; then
+            echo "::notice title=Not deployed::master has moved on to $newest since $GITHUB_SHA."
+            echo "live=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "live=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Puts the tested site live on GitHub Pages, once the newest-commit check has passed. GitHub
+  # Pages' own deploy: a token that GitHub issues to this job alone, for this deploy alone (no
+  # secret is stored anywhere), and no git. Needs the repository's Settings > Pages > Source set to
+  # "GitHub Actions"; the custom domain is the one set there (static/CNAME stays for the tests).
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    needs: [ newest, site ]
+    if: ${{ needs.newest.outputs.live == 'true' }}
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    # One deploy at a time, never cut short; a newer one waiting replaces an older one waiting.
+    concurrency:
+      group: deploy-pages
+      cancel-in-progress: false
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: ${{ needs.site.outputs.artifact }}

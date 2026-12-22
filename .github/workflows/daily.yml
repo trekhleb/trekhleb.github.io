@@ -1,0 +1,29 @@
+name: Daily
+
+# Every day, the site from master built again with the projects' fresh star counts and, once
+# tested, deployed: CI.yml, called for master. It has its own file because GitHub turns off a
+# scheduled workflow after 60 days without activity in the repository (no push): then only this
+# daily refresh stops (the Actions tab shows a banner to turn it back on), never CI itself, which
+# deploys every push to master.
+on:
+  schedule:
+    # ┌───────────── minute (0 - 59)
+    # │ ┌───────────── hour (0 - 23)
+    # │ │ ┌───────────── day of the month (1 - 31)
+    # │ │ │ ┌───────────── month (1 - 12 or JAN-DEC)
+    # │ │ │ │ ┌───────────── day of the week (0 - 6 or SUN-SAT)
+    # │ │ │ │ │
+    # * * * * *
+    - cron: '42 7 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: ./.github/workflows/CI.yml
+    # The most CI's jobs may have: its deploy job's (a called workflow can only narrow them).
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
