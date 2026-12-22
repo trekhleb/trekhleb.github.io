@@ -46,6 +46,24 @@ module.exports = {
       tsx: 'never',
     }],
   },
+  overrides: [
+    {
+      // The test runners' configs load the test tools, which only development needs.
+      files: ['playwright.config.ts', 'playwright.visual.config.ts', 'vitest.config.mts'],
+      rules: {
+        'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
+      },
+    },
+    {
+      // Browser tests take their steps one after another: awaiting each one in a loop (for…of,
+      // which the rule below allows here) is the point.
+      files: ['tests/e2e/**/*.ts', 'tests/visual/**/*.ts'],
+      rules: {
+        'no-await-in-loop': 'off',
+        'no-restricted-syntax': ['error', 'ForInStatement', 'LabeledStatement', 'WithStatement'],
+      },
+    },
+  ],
   settings: {
     react: {
       version: 'detect',

@@ -5,3 +5,10 @@ public
 .vscode
 .DS_Store
 tmp
+# Test reports
+/coverage/
+/playwright-report/
+/playwright-report-visual/
+/test-results/
+/test-results-visual/
+/.visual-reference/

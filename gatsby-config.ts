@@ -12,7 +12,9 @@ const gatsbyConfig: GatsbyConfig = {
   siteMetadata,
 
   flags: {
-    // Use DEV_SSR to debug the SSR related issues locally (i.e. hydration related ones).
+    // Use DEV_SSR to debug the SSR related issues locally (i.e. hydration related ones). On Node
+    // 22.14 and later, `gatsby develop` with it on can take ~15 s to answer a page (Gatsby's 5.15
+    // release notes): turn it off again after.
     DEV_SSR: false,
   },
 

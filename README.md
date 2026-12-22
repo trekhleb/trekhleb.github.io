@@ -12,16 +12,22 @@ The website is built on [Gatsby](https://www.gatsbyjs.com/). See the [Gatsby che
 
 ### Running the project locally
 
-Install proper version of Node:
+Install the Node version the project uses (Node 22, from `.nvmrc`), and switch to it. Once:
+
+```bash
+nvm install
+```
+
+Then in each new terminal (or make it the default: `nvm alias default 22`):
 
 ```bash
 nvm use
 ```
 
-Install dependencies:
+Install dependencies (exactly the versions in `package-lock.json`, as CI does):
 
 ```bash
-npm i
+npm ci
 ```
 
 To run the project locally in development mode on [http://localhost:8000](http://localhost:8000):
@@ -56,6 +62,28 @@ To fix the Lint errors run:
 ```bash
 npm run lint -- --fix
 ```
+
+To run the tests:
+
+```bash
+# Unit and content tests (Vitest): the code in src/utils, the data and every post.
+npm test
+npm run test:coverage
+
+# Browser tests (Playwright) of the built site, in Chrome, Safari and Firefox, desktop and phone.
+# --ignore-scripts builds with the star counts in the repo, as pull requests do in CI, instead of
+# fetching fresh ones from GitHub. A build takes a while: every picture is processed.
+npx playwright install
+npm run build --ignore-scripts && npm run test:e2e
+
+# One file, in one browser; and the report of the last run, with a trace of each failure.
+npm run test:e2e -- tests/e2e/blog.spec.ts --project=desktop
+npx playwright show-report
+```
+
+`npm run test:coverage` writes its report to `coverage/`.
+
+Before an upgrade, `npm run test:visual` compares every page with a reference build, pixel by pixel: see `playwright.visual.config.ts`.
 
 ### Working with icons
 

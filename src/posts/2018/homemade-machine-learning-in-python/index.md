@@ -1,7 +1,7 @@
 ---
 title: "Homemade Machine Learning in Python"
 
-summary: "MatLab/Octave examples of popular machine learning algorithms with code examples and mathematics being explained"
+summary: "Python examples of popular machine learning algorithms with interactive Jupyter Notebook demos and mathematics being explained"
 
 cover: assets/01-cover.png
 

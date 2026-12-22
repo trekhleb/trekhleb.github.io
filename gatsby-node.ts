@@ -4,20 +4,17 @@ import { CreateNodeArgs, CreatePagesArgs } from 'gatsby';
 import * as path from 'path';
 import { routes } from './src/constants/routes';
 import {
-  AchievementReference,
   findAchievementAnchorProblems,
   findAchievementDateProblems,
   projectMapToArray,
 } from './src/utils/project';
-import { findPublicationAnchorProblems, PublicationReference } from './src/utils/publication';
-import { findUsedByProblems } from './src/utils/usedBy';
+import { findPublicationAnchorProblems, getHighlightLogoReferences } from './src/utils/publication';
+import { findUsedByProblems, getUsedByReferences } from './src/utils/usedBy';
 import { projects } from './src/data/projects';
 import { publications } from './src/data/publications';
 import { profile } from './src/data/profile';
 import { usedByEntities, usedByStats } from './src/data/usedBy';
 import { Project } from './src/types/Project';
-import { Highlight } from './src/types/Profile';
-import { UsedByEntity } from './src/types/UsedBy';
 
 export function onCreateNode(args: CreateNodeArgs): void {
   // Create a slug field for markdown post nodes.
@@ -119,22 +116,9 @@ async function createProjectPages(args: CreatePagesArgs): Promise<void> {
 // duplicate id, or a link to one that is not there, fails the build (`gatsby develop` reports it
 // when it starts), so no link ships that lands nowhere.
 function checkAnchors(args: CreatePagesArgs): void {
-  const achievementReferences: AchievementReference[] = usedByEntities.map(
-    (entity: UsedByEntity) => ({
-      ...entity.achievement,
-      from: `src/data/usedBy.ts: "${entity.name}"`,
-    }),
-  );
-  const publicationReferences: PublicationReference[] = [];
-  (profile.highlights || []).forEach((highlight: Highlight) => {
-    (highlight.logos || []).forEach((logo) => publicationReferences.push({
-      id: logo.publication,
-      from: `src/data/profile.ts: a "${highlight.heading || highlight.label}" logo`,
-    }));
-  });
   const problems: string[] = [
-    ...findAchievementAnchorProblems(projects, achievementReferences),
-    ...findPublicationAnchorProblems(publications, publicationReferences),
+    ...findAchievementAnchorProblems(projects, getUsedByReferences(usedByEntities)),
+    ...findPublicationAnchorProblems(publications, getHighlightLogoReferences(profile)),
   ];
   if (problems.length) {
     args.reporter.panicOnBuild(`Anchors:\n  ${problems.join('\n  ')}`);

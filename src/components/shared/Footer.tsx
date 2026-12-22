@@ -10,6 +10,7 @@ import { profile } from '../../data/profile';
 import FooterMenu from './FooterMenu';
 import { FOOTER_NAV } from '../../constants/routes';
 import { authorName } from '../../data/siteMeta';
+import { useBuildYear } from '../../hooks/useBuildYear';
 
 type FooterProps = {
   className?: string;
@@ -20,7 +21,8 @@ const Footer = (props: FooterProps): React.ReactElement => {
 
   const withSupportLink = false;
 
-  const year = new Date().getFullYear();
+  // The build's year, not the visitor's clock's (see useBuildYear).
+  const year = useBuildYear();
 
   const linkClasses = 'inline-flex h-10 items-center gap-1.5 text-sm font-medium text-fg';
 

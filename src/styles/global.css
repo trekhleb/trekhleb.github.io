@@ -437,6 +437,12 @@
   -webkit-overflow-scrolling: touch;
   tab-size: 2;
 }
+/* A code block takes the keyboard's focus (useProseEnhancements), to be scrolled sideways with the
+   arrow keys: its ring is drawn inside its rounded edge, which clips anything outside it. */
+.gatsby-highlight > pre[class*='language-']:focus-visible {
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+}
 /* Language label, top-left, from the data-language attribute — no JS needed. */
 .gatsby-highlight[data-language]::before {
   content: attr(data-language);

@@ -1,5 +1,6 @@
 import { routes } from '../constants/routes';
 import { Link } from '../types/Link';
+import { Highlight, Profile } from '../types/Profile';
 import { Publication } from '../types/Publication';
 import { checkAnchorIDs } from './anchor';
 
@@ -36,4 +37,17 @@ export function findPublicationAnchorProblems(
   });
 
   return problems;
+}
+
+// The publications that the home page's highlight logos link to, for findPublicationAnchorProblems:
+// the build and the content tests (tests/content) check that each is there.
+export function getHighlightLogoReferences(profile: Profile): PublicationReference[] {
+  const references: PublicationReference[] = [];
+  (profile.highlights || []).forEach((highlight: Highlight) => {
+    (highlight.logos || []).forEach((logo) => references.push({
+      id: logo.publication,
+      from: `src/data/profile.ts: a "${highlight.heading || highlight.label}" logo`,
+    }));
+  });
+  return references;
 }

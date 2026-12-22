@@ -1,9 +1,9 @@
 import { Achievement } from '../types/Achievement';
 import { Country } from '../types/Country';
 import { Project, Projects } from '../types/Project';
-import { UsedByCount, UsedByStat } from '../types/UsedBy';
+import { UsedByCount, UsedByEntity, UsedByStat } from '../types/UsedBy';
 import { countryNames } from '../constants/countries';
-import { projectMapToArray } from './project';
+import { AchievementReference, projectMapToArray } from './project';
 
 // A "Used and cited by" number with its label, ready to show.
 export type ResolvedUsedByStat = {
@@ -89,4 +89,14 @@ export function findUsedByProblems(stats: UsedByStat[], projects: Projects): str
     });
   });
   return problems;
+}
+
+// The achievement cards that the home page's "Used and cited by" names link to, for
+// findAchievementAnchorProblems: the build and the content tests (tests/content) check that each is
+// there.
+export function getUsedByReferences(entities: UsedByEntity[]): AchievementReference[] {
+  return entities.map((entity: UsedByEntity) => ({
+    ...entity.achievement,
+    from: `src/data/usedBy.ts: "${entity.name}"`,
+  }));
 }

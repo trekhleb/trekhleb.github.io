@@ -16,6 +16,11 @@
     "noEmit": true
   },
   "include": [
-    "src/**/*"
+    "src/**/*",
+    "tests/**/*",
+    "playwright.config.ts",
+    "playwright.visual.config.ts",
+    "gatsby-*.ts",
+    "gatsby-*.tsx"
   ],
 }

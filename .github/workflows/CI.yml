@@ -15,30 +15,37 @@ on:
     # * * * * *
     - cron: '42 7 * * *'
 
+# The workflow only reads the repo; the deploy pushes with its own token.
+permissions:
+  contents: read
+
+# One run at a time on master (pushes and the daily run): a newer run waits for the one in progress
+# and replaces any still waiting. A pull request's newer push cancels its older run. (The deploy
+# step makes sure that only master's newest commit goes live.)
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [ 18.x ]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
-      - name: Setup Node.js ${{ matrix.node-version }}
+      # The Node version in .nvmrc, the one `nvm install` and `nvm use` pick locally.
+      - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version-file: .nvmrc
+          cache: npm
 
-      - name: Cache dependencies
-        uses: actions/cache@v5
-        with:
-          path: |
-            **/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}
-
+      # Exactly the versions in package-lock.json.
       - name: Install dependencies
-        run: npm i
+        run: npm ci
 
       - name: Run linting
         run: npm run lint
@@ -46,31 +53,33 @@ jobs:
       - name: Run type checking
         run: npm run type
 
-      - name: Run unit tests
-        run: npm test
+      - name: Run unit and content tests, with coverage
+        run: npm run test:coverage
 
-  deploy:
-    runs-on: ubuntu-latest
+  # Builds the site and tests it in Chrome, Safari and Firefox; on pushes to master and on the
+  # daily run, it keeps the tested site for the deploy job. Pull requests (Dependabot's upgrades
+  # among them) get the same build and browser tests, without the deploy, so an upgrade that breaks
+  # the site fails before it is merged.
+  site:
+    runs-on: ubuntu-24.04
+    # The build alone takes 25-45 minutes (every picture processed afresh), the browser tests 15-20.
+    timeout-minutes: 120
     needs: test
-    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' }}
     steps:
+      # Nothing here pushes, so the workflow's token is not kept on disk.
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 18
-
-      - name: Cache dependencies
-        uses: actions/cache@v5
-        with:
-          path: |
-            **/node_modules
-          key: ${{ runner.os }}-${{ hashFiles('**/yarn.lock') }}
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install dependencies
-        run: npm i
+        run: npm ci
 
       - name: Cache Gatsby cache folder
         uses: actions/cache@v5
@@ -84,12 +93,87 @@ jobs:
           path: public
           key: gatsby-public-folder
 
+      # A pull request builds with the star counts in the repo (--ignore-scripts skips prebuild,
+      # which fetches fresh ones from GitHub), so its tests never depend on GitHub's API.
+      - name: Build
+        run: npm run build ${{ github.event_name == 'pull_request' && '--ignore-scripts' || '' }}
+
+      # Every browser on every run, the daily one too: it deploys whatever is newest on master,
+      # which may have failed in one of them on its push.
+      - name: Install the browsers for the browser tests
+        run: npx playwright install --with-deps chromium webkit firefox
+
+      - name: Run browser tests
+        run: npm run test:e2e
+
+      # What failed, step by step: download playwright-report from the run's page, unzip it, and
+      # open it with `npx playwright show-report <the unzipped folder>`.
+      - name: Upload the browser tests' report
+        if: ${{ failure() || cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14
+
+      # The tested site, for the deploy job (kept a day).
+      - name: Keep the built site for the deploy
+        if: ${{ github.event_name == 'push' || github.event_name == 'schedule' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: public/
+          retention-days: 1
+          if-no-files-found: error
+
+  # Puts the tested site live, on pushes to master and on the daily run, once the site job has
+  # passed: the built site, pushed as one more commit to the public branch, which GitHub Pages
+  # serves (what `npm run deploy` does with gh-pages). The deploy token is this job's alone: it
+  # runs no npm and none of the site's code, so no package or plugin is ever run where it is.
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    needs: site
+    if: ${{ github.event_name == 'push' || github.event_name == 'schedule' }}
+    steps:
+      - name: Get the built site
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: public
+
+      # Only master's newest commit goes live. A run of an older one (a push overtaken by a newer
+      # one, or this workflow's run re-run by hand) leaves the site as it is, with a notice on the
+      # run's page. (A run of the workflow from before this check has none: never re-run those.)
+      # A failure to read master stops the deploy and fails the run.
       - name: Deploy
+        shell: bash
         run: |
-          git config --global user.name $user_name
-          git config --global user.email $user_email
-          git remote set-url origin https://${github_token}@github.com/${repository}
-          npm run deploy
+          remote="https://${github_token}@github.com/${repository}"
+          newest=$(git ls-remote --exit-code "$remote" refs/heads/master | cut -f1)
+          if [ -z "$newest" ]; then
+            echo "::error title=Not deployed::master's newest commit could not be read."
+            exit 1
+          fi
+          if [ "$newest" != "$GITHUB_SHA" ]; then
+            echo "::notice title=Not deployed::master has moved on to $newest since $GITHUB_SHA."
+            exit 0
+          fi
+          # The public branch, its files all replaced by the built site's.
+          git clone --quiet --depth 1 --branch public "$remote" live
+          find live -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R public/. live/
+          cd live
+          git config user.name "$user_name"
+          git config user.email "$user_email"
+          git add --all
+          if git diff --cached --quiet; then
+            echo "::notice title=Nothing to deploy::the site is live as built already."
+          else
+            git commit --quiet -m "Updates"
+            git push --quiet origin public
+          fi
+          cd .. && rm -rf live
         env:
           user_name: 'github-actions-bot'
           user_email: 'github-actions-bot@users.noreply.github.com'
