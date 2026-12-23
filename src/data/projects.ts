@@ -105,7 +105,7 @@ export const projects: Projects = {
     id: 'claude-pod',
     name: '📦 Claude Pod',
     srcURL: { url: 'https://github.com/trekhleb/claude-pod' },
-    cover: { srcPath: 'projects/claude-pod/cover-2.jpeg' },
+    cover: { srcPath: 'projects/claude-pod/cover-4.png' },
     startDate: '2026-05-02',
     summary: [
       'Docker sandbox for the Claude Code CLI. Runs Claude against a single project folder — while your home directory, SSH keys, and other projects stay invisible to the container',
@@ -914,7 +914,7 @@ export const projects: Projects = {
     id: 'state-of-the-art-shitcode',
     name: '💩 State-of-the-Art Shitcode Principles',
     srcURL: { url: 'https://github.com/trekhleb/state-of-the-art-shitcode' },
-    cover: { srcPath: 'projects/state-of-the-art-shitcode/cover.png' },
+    cover: { srcPath: 'projects/state-of-the-art-shitcode/cover-5.png' },
     startDate: '2020-02-28',
     summary: [
       'Curated list of state-of-the-art shitcode principles your project should follow to call it a proper shitcode',
