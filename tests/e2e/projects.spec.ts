@@ -149,14 +149,23 @@ test.describe('the projects page', () => {
     expect(projects).toBe(cards.length);
   });
 
-  test('shows a card\'s other tags with "+ more", and hides them with "- less"', async ({ page }) => {
+  test('shows a project\'s other tags with "+ more", and hides them with "- less", on its page', async ({ page }) => {
+    // The projects page's cards show no tags; a project's own page shows its first three. The
+    // first project, in the list's order, with more than three.
     await open(page, '/projects/');
-    // Once the page's scripts have sorted the cards (a sort would move the card under the test).
-    await expect.poll(() => misplaced(page, newest), 'newest first').toEqual([]);
-    // The first list of tags with the button, whichever way it reads ("+ more" or "- less").
+    const pages = await page.getByRole('link', { name: /^Learn more about / })
+      .evaluateAll((links: Element[]) => links.map((link) => link.getAttribute('href') || ''));
+    // The list of tags with the button, whichever way it reads ("+ more" or "- less").
     const tags = page.getByRole('main').getByRole('list')
       .filter({ has: page.getByRole('button', { name: /^(\+ more|- less)$/ }) })
       .first();
+    for (const path of pages) {
+      await open(page, path);
+      if (await tags.count()) {
+        break;
+      }
+    }
+    await expect(tags, 'a project page with more than three tags').toBeVisible();
     const more = tags.getByRole('button', { name: '+ more' });
     const shown = await tags.getByRole('listitem').count();
     await expect(more).toHaveAttribute('aria-expanded', 'false');

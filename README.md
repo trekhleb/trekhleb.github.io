@@ -1,6 +1,6 @@
 # trekhleb.dev
 
-[![CI](https://github.com/trekhleb/trekhleb.github.io/workflows/CI/badge.svg)](https://github.com/trekhleb/trekhleb.github.io/actions?query=workflow%3ACI+branch%3Amaster)
+[![CI](https://github.com/trekhleb/trekhleb.github.io/actions/workflows/CI.yml/badge.svg?branch=master)](https://github.com/trekhleb/trekhleb.github.io/actions/workflows/CI.yml?query=branch%3Amaster)
 
 ![trekhleb.dev](https://trekhleb.dev/static-assets/images/site-meta-image-01.png)
 

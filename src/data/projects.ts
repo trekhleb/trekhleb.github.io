@@ -64,7 +64,7 @@ export const projects: Projects = {
     name: '🧠 Yes-Brainer',
     demoURL: { url: 'https://yesbrainer.ai' },
     srcURL: { url: 'https://github.com/trekhleb/yesbrainer' },
-    cover: { srcPath: 'projects/yesbrainer/cover-01.png' },
+    cover: { srcPath: 'projects/yesbrainer/cover-03.png' },
     startDate: '2026-07-13',
     summary: [
       'A council of AI models for the decisions that aren\'t no-brainers — they answer in parallel, debate to consensus, or get judged to a verdict.',
@@ -105,7 +105,7 @@ export const projects: Projects = {
     id: 'claude-pod',
     name: '📦 Claude Pod',
     srcURL: { url: 'https://github.com/trekhleb/claude-pod' },
-    cover: { srcPath: 'projects/claude-pod/cover.jpeg' },
+    cover: { srcPath: 'projects/claude-pod/cover-2.jpeg' },
     startDate: '2026-05-02',
     summary: [
       'Docker sandbox for the Claude Code CLI. Runs Claude against a single project folder — while your home directory, SSH keys, and other projects stay invisible to the container',
@@ -142,7 +142,7 @@ export const projects: Projects = {
     name: '⛰️ CaliVibe',
     srcURL: { url: 'https://github.com/trekhleb/cali-vibe' },
     demoURL: { url: 'https://trekhleb.dev/cali-vibe/' },
-    cover: { srcPath: 'projects/cali-vibe/cover-02.png' },
+    cover: { srcPath: 'projects/cali-vibe/cover-03.png' },
     startDate: '2026-03-13',
     summary: [
       'Explore California neighborhoods — crime, population, climate, 3D terrain, other metrics',
@@ -394,7 +394,7 @@ export const projects: Projects = {
     name: '🌅 JS Image Carver',
     srcURL: { url: 'https://github.com/trekhleb/js-image-carver' },
     demoURL: { url: 'https://trekhleb.dev/js-image-carver' },
-    cover: { srcPath: 'projects/js-image-carver/cover.png' },
+    cover: { srcPath: 'projects/js-image-carver/cover-1.png' },
     startDate: '2021-04-01',
     endDate: '2021-04-30',
     summary: [
@@ -754,7 +754,7 @@ export const projects: Projects = {
     name: '📖 👆🏻 Printed Links Detector',
     srcURL: { url: 'https://github.com/trekhleb/links-detector' },
     demoURL: { url: 'https://trekhleb.dev/links-detector/' },
-    cover: { srcPath: 'projects/links-detector/cover.png' },
+    cover: { srcPath: 'projects/links-detector/cover-1.png' },
     startDate: '2020-10-01',
     endDate: '2020-12-01',
     summary: [
@@ -940,7 +940,7 @@ export const projects: Projects = {
     name: '📈 Coronavirus (COVID-19) Dashboard',
     srcURL: { url: 'https://github.com/trekhleb/covid-19/' },
     demoURL: { url: 'https://trekhleb.dev/covid-19/' },
-    cover: { srcPath: 'projects/covid-dashboard/cover.png' },
+    cover: { srcPath: 'projects/covid-dashboard/cover-1.png' },
     startDate: '2020-03-01',
     endDate: '2020-04-01',
     summary: [
@@ -990,7 +990,7 @@ export const projects: Projects = {
     id: 'nano-neuron',
     name: '🤖 NanoNeuron',
     srcURL: { url: 'https://github.com/trekhleb/nano-neuron' },
-    cover: { srcPath: 'projects/nano-neuron/cover.png' },
+    cover: { srcPath: 'projects/nano-neuron/cover-2.png' },
     startDate: '2019-12-01',
     endDate: '2020-01-01',
     summary: [
@@ -1051,7 +1051,7 @@ export const projects: Projects = {
     name: '🌍 usePosition: React hook for fetching and following a browser geolocation',
     srcURL: { url: 'https://github.com/trekhleb/use-position' },
     demoURL: { url: 'https://trekhleb.dev/use-position' },
-    cover: { srcPath: 'projects/use-position/cover.png' },
+    cover: { srcPath: 'projects/use-position/cover-1.png' },
     startDate: '2019-01-01',
     endDate: '2019-02-01',
     summary: [
@@ -1085,7 +1085,7 @@ export const projects: Projects = {
     id: 'javascript-algorithms-book',
     name: '📘 JavaScript Algorithms Book',
     demoURL: { url: 'https://www.newline.co/javascript-algorithms' },
-    cover: { srcPath: 'projects/javascript-algorithms-book/cover-1.png' },
+    cover: { srcPath: 'projects/javascript-algorithms-book/cover-3.png' },
     startDate: '2018-09-01',
     endDate: '2019-09-01',
     summary: [
@@ -1134,7 +1134,7 @@ export const projects: Projects = {
     srcURL: { url: 'https://github.com/trekhleb/homemade-machine-learning' },
     startDate: '2018-12-01',
     endDate: '2019-01-01',
-    cover: { srcPath: 'projects/homemade-machine-learning/cover.png' },
+    cover: { srcPath: 'projects/homemade-machine-learning/cover-2.png' },
     summary: [
       'Python examples of popular machine learning algorithms with interactive Jupyter demos and math being explained',
     ],
@@ -1391,7 +1391,7 @@ export const projects: Projects = {
     name: '📣 Promote Your Next Startup',
     srcURL: { url: 'https://github.com/trekhleb/promote-your-next-startup' },
     startDate: '2018-06-11',
-    cover: { srcPath: 'projects/promote-your-next-startup/cover-01.jpg' },
+    cover: { srcPath: 'projects/promote-your-next-startup/cover-02.jpg' },
     summary: [
       'Curated list of the free web-resources you may want to use to promote your next startup',
     ],
@@ -2884,7 +2884,7 @@ export const projects: Projects = {
     srcURL: { url: 'https://github.com/trekhleb/machine-learning-octave' },
     startDate: '2018-10-01',
     endDate: '2018-11-01',
-    cover: { srcPath: 'projects/machine-learning-octave/cover.png' },
+    cover: { srcPath: 'projects/machine-learning-octave/cover-2.png' },
     summary: [
       'MatLab/Octave examples of popular machine learning algorithms with code examples and mathematics being explained',
     ],
@@ -3070,7 +3070,7 @@ export const projects: Projects = {
     startDate: '2017-01-01',
     endDate: '2018-01-01',
     archived: true,
-    cover: { srcPath: 'projects/aggregatus/cover-1.png' },
+    cover: { srcPath: 'projects/aggregatus/cover-3.png' },
     summary: [
       'Service that helps you to aggregate information of the same meaning but from the different websites and makes it searchable, filterable, and sortable as if it all was from the one website',
     ],
@@ -3100,7 +3100,7 @@ export const projects: Projects = {
     id: 'angular-library-seed',
     name: '🌾 Angular-library-seed',
     srcURL: { url: 'https://github.com/trekhleb/angular-library-seed' },
-    cover: { srcPath: 'projects/angular-library-seed/cover.png' },
+    cover: { srcPath: 'projects/angular-library-seed/cover-2.png' },
     startDate: '2017-01-01',
     endDate: '2018-01-01',
     summary: [
@@ -3138,7 +3138,7 @@ export const projects: Projects = {
     demoURL: { url: 'https://allbible.info/' },
     startDate: '2010-02-01',
     endDate: '2017-02-01',
-    cover: { srcPath: 'projects/allbible/cover.png' },
+    cover: { srcPath: 'projects/allbible/cover-2.png' },
     summary: [
       'Online Bible study web-service that gives users possibility to study Bible by reading it in 4 modern translations, comparing verses to theirs Greek and Hebrew originals, investigating cross-linked verses, making a cross-Bible search, listening to audio Bible, using different Bible study plans and more',
     ],
@@ -3207,7 +3207,7 @@ export const projects: Projects = {
     id: 'hook-and-thread',
     name: '🧶 Hook&Thread',
     demoURL: { url: 'http://hook-and-thread.com/' },
-    cover: { srcPath: 'projects/hook-and-thread/cover-2.png' },
+    cover: { srcPath: 'projects/hook-and-thread/cover-3.png' },
     startDate: '2016-11-01',
     endDate: '2016-12-01',
     archived: true,
@@ -3229,7 +3229,7 @@ export const projects: Projects = {
     id: 'siteprom',
     name: '🕸 SiteProm Web Studio',
     demoURL: { url: 'http://site-prom.com/' },
-    cover: { srcPath: 'projects/siteprom/cover-1.png' },
+    cover: { srcPath: 'projects/siteprom/cover-2.png' },
     startDate: '2008-01-01',
     endDate: '2011-12-01',
     archived: true,
