@@ -798,7 +798,7 @@ export const projects: Projects = {
     name: '🤖 Interactive Machine Learning Experiments',
     srcURL: { url: 'https://github.com/trekhleb/machine-learning-experiments' },
     demoURL: { url: 'https://trekhleb.dev/machine-learning-experiments/' },
-    cover: { srcPath: 'projects/machine-learning-experiments/cover.png' },
+    cover: { srcPath: 'projects/machine-learning-experiments/cover-2.png' },
     startDate: '2020-01-01',
     endDate: '2020-05-01',
     summary: [
