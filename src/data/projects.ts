@@ -138,7 +138,6 @@ export const projects: Projects = {
   },
   'cali-vibe': {
     id: 'cali-vibe',
-    featured: 6,
     name: '⛰️ CaliVibe',
     srcURL: { url: 'https://github.com/trekhleb/cali-vibe' },
     demoURL: { url: 'https://trekhleb.dev/cali-vibe/' },
@@ -198,7 +197,7 @@ export const projects: Projects = {
     name: '🤖 Micrograd TS',
     srcURL: { url: 'https://github.com/trekhleb/micrograd-ts' },
     demoURL: { url: 'https://trekhleb.dev/micrograd-ts' },
-    cover: { srcPath: 'projects/micrograd-ts/04-cover.png' },
+    cover: { srcPath: 'projects/micrograd-ts/06-cover.png' },
     startDate: '2023-08-06',
     summary: [
       'A tiny scalar-valued autograd engine and a neural net on top of it. A TypeScript version of the karpathy/micrograd repo.',
@@ -224,7 +223,7 @@ export const projects: Projects = {
     id: 'observations',
     name: '👁️ Observations',
     demoURL: { url: '/blog/2023/observations/' },
-    cover: { srcPath: 'projects/observations/05-cover.png' },
+    cover: { srcPath: 'projects/observations/06-cover.png' },
     startDate: '2023-06-01',
     summary: [
       'Subjective graph of observations, assumptions, questions, and interpretations',
@@ -2946,11 +2945,12 @@ export const projects: Projects = {
   },
   'learn-python': {
     id: 'learn-python',
+    featured: 6,
     name: '📚 Playground and cheatsheet for learning Python',
     srcURL: { url: 'https://github.com/trekhleb/learn-python' },
     startDate: '2018-08-01',
     endDate: '2018-09-01',
-    cover: { srcPath: 'projects/learn-python/cover-2.jpg' },
+    cover: { srcPath: 'projects/learn-python/cover-3.jpg' },
     summary: [
       'Playground and cheatsheet for learning Python. Collection of Python scripts that are split by topics and contain code examples with explanations',
     ],
