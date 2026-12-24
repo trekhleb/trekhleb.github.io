@@ -119,11 +119,11 @@ describe('OrgLogo', () => {
     expect(attr(tagsWith(markup, 'data-picture')[0], 'data-loading')).toBe('lazy');
   });
 
-  it('gives a logo room around it in its framed tile, a wide wordmark almost the whole width', () => {
+  it('gives a logo room around it in its framed tile, a wide wordmark more of the width', () => {
     const mark = classOf(html(React.createElement(OrgLogo, { name: 'A', logo: { srcPath: 'mark.png' } })));
     const wide = classOf(html(React.createElement(OrgLogo, { name: 'A', logo: { srcPath: 'wide.png' } })));
-    expect(mark).toMatch(/\bp-1\.5\b/);
-    expect(wide).toMatch(/\bp-\[3px\]/);
+    expect(mark).toMatch(/\bp-\[7px\]/);
+    expect(wide).toMatch(/\bp-\[5px\]/);
     [mark, wide].forEach((tile) => expect(tile).toMatch(/\bborder\b.*\bborder-line\b.*\bbg-white\b/));
   });
 
@@ -138,13 +138,9 @@ describe('OrgLogo', () => {
     expect(tagsWith(markup, 'data-picture')).toHaveLength(0);
   });
 
-  it('draws a job\'s tile larger than a school\'s, and places it where it is asked to', () => {
-    const md = classOf(html(React.createElement(OrgLogo, { name: 'A' })));
-    const sm = classOf(html(React.createElement(OrgLogo, { name: 'A', size: 'sm' })));
-    expect(md).toMatch(/\bh-10\b.*\bsm:h-11\b|\bsm:h-11\b.*\bh-10\b/);
-    expect(sm).toMatch(/\bh-9\b/);
-    expect(sm).not.toMatch(/\bh-10\b/);
-    expect(classOf(html(React.createElement(OrgLogo, { name: 'A', className: 'sm:row-span-2' })))).toMatch(/sm:row-span-2/);
+  it('draws every tile in one size: two lines of text high, on a phone and on wide screens', () => {
+    const tile = classOf(html(React.createElement(OrgLogo, { name: 'A' })));
+    ['h-11', 'w-11', 'lg:h-12', 'lg:w-12'].forEach((size) => expect(tile.split(' ')).toContain(size));
   });
 });
 
@@ -170,6 +166,16 @@ describe('DateRange', () => {
 
   it('draws nothing without dates', () => {
     expect(html(React.createElement(DateRange, {}))).toBe('');
+  });
+
+  it('sets the dates as text when asked: a dash between them, figures of their own widths', () => {
+    expect(range({ startDate: '2019-06', present: true, asText: true })).toBe('Jun 2019 – Present');
+    expect(range({ startDate: '2019-06', endDate: '2021', asText: true })).toBe('Jun 2019 – 2021');
+    const classOf = (props: Record<string, unknown>): string => (
+      attr(tagsWith(html(React.createElement(DateRange, props)), 'datetime')[0], 'class') || ''
+    );
+    expect(classOf({ startDate: '2019', asText: true })).not.toMatch(/tabular-nums/);
+    expect(classOf({ startDate: '2019' })).toMatch(/\btabular-nums\b/);
   });
 });
 
@@ -201,24 +207,18 @@ describe('ExperienceJob', () => {
 
   it('heads the job with the company, its dates and the time spent there', () => {
     expect(markup).toMatch(/<h3[^>]*>Acme<\/h3>/);
-    expect(shown).toContain('Jun 2019 → Present');
-    expect(shown).toContain('7 yrs 7 mos');
+    expect(shown).toMatch(/^AAcmeJun 2019 – Present, 7 yrs 7 mos 7 years 7 months, Remote/);
   });
 
-  it('puts a calendar before the dates of the job and of each team, not of each title', () => {
-    const calendars = markup.match(/<time[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>([^<]+)<\/span><\/time>/g) || [];
-    expect(calendars.map(text)).toEqual(['Jun 2019 → Present', '2025 → Present', '2019 → 2021']);
+  it('lists the titles held, dated by the year when there were several', () => {
+    expect(shown).toContain('Senior Engineer, 2021 – Present');
+    expect(shown).toContain('Engineer, 2019 – 2021');
   });
 
-  it('marks each place with a pin, hidden from screen readers: the team\'s, the job\'s', () => {
-    const places = markup.match(/<span data-place=""[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>([^<]+)<\/span><\/span>/g) || [];
-    expect(places.map(text)).toEqual(expect.arrayContaining(['Amsterdam', 'Remote']));
-  });
-
-  it('lists the titles held, dated when there were several, and where', () => {
-    expect(shown).toContain('Senior Engineer, 2021 → Present');
-    expect(shown).toContain('Engineer, Jun 2019 → 2021');
-    expect(shown).toContain('Remote');
+  it('sets the last title apart from the earlier ones', () => {
+    const titles = markup.match(/<span class="[^"]*">(Senior Engineer|Engineer)<\/span>/g) || [];
+    expect(titles.map(text)).toEqual(['Senior Engineer', 'Engineer']);
+    expect(titles.map((title) => /\bfont-semibold\b/.test(title))).toEqual([true, false]);
   });
 
   // One team's markup, from its <li id> to its end.
@@ -229,10 +229,8 @@ describe('ExperienceJob', () => {
     expect(team('acme-labs')).toMatch(/<h4[^>]*>Labs<\/h4>/);
     // The team of now, to the present; one that ended, to its end.
     // (By the year: short enough for the end of the name's line on a phone.)
-    expect(text(team('acme-labs'))).toContain('2025 → Present');
-    expect(text(team('acme-labs'))).not.toContain('Jun 2025');
-    expect(text(team('acme-web'))).toContain('2019 → 2021');
-    expect(text(team('acme-labs'))).toContain('Data platform, Amsterdam');
+    expect(text(team('acme-labs'))).toMatch(/^Labs, 2025 – Present, Data platform, Amsterdam/);
+    expect(text(team('acme-web'))).toMatch(/^Web, 2019 – 2021, Sign-up/);
     expect(markup).toContain('Built <strong class="font-semibold text-fg">the portal</strong>.');
   });
 
@@ -248,6 +246,19 @@ describe('ExperienceJob', () => {
     expect(across).toMatch(/<h4[^>]*>Across Acme<\/h4>/);
     expect(text(across)).toContain('Interviewed engineers.');
     expect(across).not.toContain('About the project');
+  });
+
+  it('tells one point as a sentence and several as a list, in a team and across them', () => {
+    // (The lists of titles and of teams are named; what was done is the rest.)
+    const lists = (points: string[]): (string | undefined)[] => {
+      const teams = (job.teams || []).slice(0, 1).map((one) => ({ ...one, highlights: points }));
+      const drawn = html(React.createElement(ExperienceJob, {
+        job: { ...job, teams, highlights: points }, at: null,
+      }));
+      return (drawn.match(/<ul class="list-disc[^>]*>.*?<\/ul>/g) || []).map(text);
+    };
+    expect(lists(['One.'])).toEqual([]);
+    expect(lists(['One.', 'Two.'])).toEqual(['One.Two.', 'One.Two. About the project']);
   });
 
   it('closes the last of several points with the link, or shows the link alone', () => {
@@ -266,7 +277,7 @@ describe('ExperienceJob', () => {
     };
     const markupOne = html(React.createElement(ExperienceJob, { job: one, at: null }));
     expect(markupOne.match(/<time/g)).toHaveLength(1);
-    expect(text(markupOne)).toContain('2011 → 2014, 3 yrs');
+    expect(text(markupOne)).toContain('2011 – 2014, 3 yrs');
     expect(text(markupOne)).toContain('Developer');
   });
 
@@ -284,22 +295,25 @@ describe('ExperienceJob', () => {
 });
 
 describe('ExperienceItem', () => {
-  it('heads a school with its name and degree, its dates, then its facts with dots between', () => {
+  it('heads a school with its name, dates and place, then tells what was earned and the facts', () => {
     const markup = html(React.createElement(ExperienceItem, {
       school: {
         id: 'uni', kind: 'degree', school: 'A University', degree: 'Master\'s degree', location: 'Ukraine', endDate: '2007', details: ['U.S. equivalent: M.S.'],
       },
     }));
-    expect(markup).toMatch(/^<li id="uni"/);
-    expect(text(markup)).toContain('A University, Master\'s degree');
-    expect(text(markup)).toContain('2007');
-    // Its dates, and where it is (its own line, under the name on wider screens); then the facts.
-    expect(text(markup)).toContain('2007');
-    // (<p> and its end: not an icon's <path>.)
-    const facts = /<p(?:\s[^>]*)?>(.*?)<\/p>/.exec(markup)?.[1] || '';
-    expect(text(facts)).toBe('U.S. equivalent: M.S.');
-    expect(markup).toMatch(/<span data-place=""[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>Ukraine<\/span><\/span>/);
+    expect(markup).toMatch(/<h3[^>]*>A University<\/h3>/);
+    expect(text(markup)).toBe('AA University2007, UkraineMaster\'s degreeU.S. equivalent: M.S.');
+    expect((markup.match(/<p[^>]*>.*?<\/p>/g) || []).map(text)).toEqual(['Master\'s degree', 'U.S. equivalent: M.S.']);
     expect(tagsWith(markup, 'data-time-spent')).toHaveLength(0);
+  });
+
+  it('lists several facts about a school', () => {
+    const markup = html(React.createElement(ExperienceItem, {
+      school: {
+        id: 'mooc', kind: 'courses', school: 'Courses', degree: 'Certificates', endDate: '2019', details: ['Deep Learning', 'Machine Learning'],
+      },
+    }));
+    expect((markup.match(/<li[^>]*>.*?<\/li>/g) || []).map(text)).toEqual(['Deep Learning', 'Machine Learning']);
   });
 
   it('draws no empty line when a school has no facts', () => {
@@ -308,10 +322,8 @@ describe('ExperienceItem', () => {
         id: 'mooc', kind: 'courses', school: 'Courses', degree: 'Certificates', startDate: '2018', endDate: '2019',
       },
     }));
-    expect(text(markup)).toContain('2018 → 2019');
-    expect(markup).toMatch(/<time[^>]*><svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><span>2018 → 2019<\/span><\/time>/);
-    expect(markup).not.toMatch(/<p[^>]*><\/p>|<p[^>]*><span[^>]*><\/span><\/p>/);
-    expect(markup).not.toContain('<p');
+    expect(text(markup)).toContain('2018 – 2019');
+    expect((markup.match(/<(p|ul)\b[^>]*>.*?<\/\1>/g) || []).map(text)).toEqual(['Certificates']);
   });
 });
 
@@ -323,6 +335,14 @@ describe('ExperienceSkills', () => {
     expect(markup.match(/<dt[^>]*>([^<]*)<\/dt>/g)?.map(text)).toEqual(['Languages', 'AI/ML']);
     const definitions = markup.match(/<dd[^>]*>.*?<\/dd>/g)?.map(text);
     expect(definitions).toEqual(['TypeScript, Go', 'LLM apps on Anthropic, OpenAI, and Google APIs, RAG']);
+  });
+
+  it('keeps a short skill on one line, and lets a long one break between its words', () => {
+    const markup = html(React.createElement(ExperienceSkills, {
+      skills: [{ area: 'All', items: ['React Native', 'LLM apps on Anthropic, OpenAI, and Google APIs'] }],
+    }));
+    const whole = markup.match(/<span class="whitespace-nowrap">[^<]*<\/span>/g) || [];
+    expect(whole.map(text)).toEqual(['React Native']);
   });
 
   it('draws nothing without skills', () => {

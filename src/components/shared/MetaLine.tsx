@@ -7,7 +7,7 @@ type MetaLineProps = {
 };
 
 /*
-  Short facts on one line with a dot between them: "Jun 2019 → Present · 7 yrs 7 mos". On a narrow
+  Short facts on one line with a dot between them: "Jun 2019 – Present · 7 yrs 7 mos". On a narrow
   screen a fact that does not fit moves to the next line whole, and no line starts or ends with a
   dot: each fact carries the dot before it, and the box clips that dot when the fact starts a
   line (it hangs out to the left, in the fact's negative margin). The dot stands in a column of

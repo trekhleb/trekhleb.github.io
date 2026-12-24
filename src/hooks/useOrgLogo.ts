@@ -13,8 +13,9 @@ type OrgLogosQuery = {
 /*
   An organization's logo for its tile on the experience page. From its own small list of the
   pictures in src/images/experience: the site's list of all its pictures is about 100 KB, which a
-  page showing a few logos would otherwise download. One size, 132px wide (the largest tile, 44px,
-  on a screen of 3 pixels a point), with no placeholder before it.
+  page showing a few logos would otherwise download. One size, 132px wide (sharp in the largest
+  tile, 48px, on a screen of 3 pixels a point: a logo takes up to 36px of it), with no placeholder
+  before it.
 */
 export const useOrgLogo = (srcPath?: string): IGatsbyImageData | undefined => {
   const data: OrgLogosQuery = useStaticQuery(graphql`

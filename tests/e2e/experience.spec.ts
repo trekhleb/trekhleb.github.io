@@ -3,7 +3,7 @@ import {
   anySize, expect, open, test,
 } from './fixtures';
 import {
-  expectJustBelowHeader, readEntryBoxes, readFactLines, readJobDates, scrollLanded,
+  expectJustBelowHeader, readEntryBoxes, readEntryHeads, readFactLines, readJobDates, scrollLanded,
 } from './read';
 import { productionURL } from './site';
 
@@ -31,7 +31,7 @@ const readMonth = (text: string): Month | 'present' => {
 };
 
 const readRange = (text: string): [Month | 'present', Month | 'present'] => {
-  const [from, to] = text.split('→').map((part) => part.trim());
+  const [from, to] = text.split('–').map((part) => part.trim());
   return [readMonth(from), readMonth(to ?? from)];
 };
 
@@ -83,8 +83,8 @@ const homeYears = async (page: Page): Promise<number> => {
 // The title held now at the job held now, as its list of titles shows it.
 const currentTitle = async (page: Page): Promise<string> => {
   const held = titles(jobs(page).first());
-  const title = await held.count() === 1 ? held : held.filter({ hasText: '→ Present' });
-  return (await title.locator('[data-meta-fact]').first().textContent() || '').trim();
+  const title = await held.count() === 1 ? held : held.filter({ hasText: '– Present' });
+  return (await title.locator('[data-entry-head] > :first-child').textContent() || '').trim();
 };
 
 const loaded = (img: HTMLImageElement): boolean => img.complete && img.naturalWidth > 0;
@@ -95,53 +95,59 @@ const noSideScroll = (page: Page): Promise<boolean> => page.evaluate(() => (
 ));
 
 /*
-  Each logo beside its name, and the dates and the rest where the screen has room for them: under
-  the name on a phone, beside it from 640px up (a tablet's width included).
+  Each logo beside its name, the dates under the name, and the rest where the screen has room for
+  it: across the whole width on a phone, under the name from 640px up (a tablet), beside it, on one
+  line with it, from 1024px up.
 */
 const layOut = async ({ page }: { page: Page }): Promise<void> => {
   await open(page, path);
-  const phone = (page.viewportSize()?.width ?? 0) < 640;
+  const screen = page.viewportSize()?.width ?? 0;
   const entries = await readEntryBoxes(page);
   expect(entries.length, 'entries with a logo').toBeGreaterThan(0);
-  // Square tiles, one size for the jobs and a smaller one for the schools; every name
-  // starting at one line, down the page.
-  for (const kind of ['job', 'school']) {
-    const tiles = entries.filter((entry) => entry.kind === kind);
-    for (const { name, tile } of tiles) {
-      expect(Math.abs(tile.width - tile.height), `${name}: a square tile`).toBeLessThan(0.5);
-      expect(Math.abs(tile.width - tiles[0].tile.width), `${name}: the size of the others`).toBeLessThan(0.5);
-    }
-  }
-  const [jobTile, schoolTile] = ['job', 'school'].map((kind) => entries.find((entry) => entry.kind === kind)?.tile);
-  if (jobTile && schoolTile) {
-    expect(jobTile.width, 'a job\'s tile larger than a school\'s').toBeGreaterThan(schoolTile.width);
-  }
+  const [first] = entries;
   for (const {
     name, tile, heading, dates, body,
   } of entries) {
-    expect(Math.abs(heading.left - entries[0].heading.left), `${name}: its name in line with the others`).toBeLessThan(0.5);
+    // Square tiles of one size, every name starting at one line, down the page.
+    expect(Math.abs(tile.width - tile.height), `${name}: a square tile`).toBeLessThan(0.5);
+    expect(Math.abs(tile.width - first.tile.width), `${name}: the size of the others`).toBeLessThan(0.5);
+    expect(Math.abs(heading.left - first.heading.left), `${name}: its name in line with the others`).toBeLessThan(0.5);
     expect(heading.left - tile.right, `${name}: the name, beside the logo`).toBeGreaterThanOrEqual(8);
-    if (!dates) {
-      throw new Error(`${name}: no dates`);
+    if (!dates || !body) {
+      throw new Error(`${name}: no dates, or nothing told`);
     }
-    if (phone) {
-      expect(dates.top, `${name}: the dates under the name`).toBeGreaterThanOrEqual(heading.bottom - 1);
-      expect(dates.left, `${name}: the dates under the name`).toBeCloseTo(heading.left, 0);
-      if (body) {
-        expect(body.left, `${name}: the rest across the whole width`).toBeCloseTo(tile.left, 0);
-        expect(body.top, `${name}: the rest under the logo`).toBeGreaterThanOrEqual(tile.bottom);
-      }
+    expect(dates.top, `${name}: the dates under the name`).toBeGreaterThanOrEqual(heading.bottom - 1);
+    expect(dates.left, `${name}: the dates under the name`).toBeCloseTo(heading.left, 0);
+    if (screen < 1024) {
+      expect(body.left, `${name}: the rest in its place`).toBeCloseTo(screen < 640 ? tile.left : heading.left, 0);
+      expect(body.top, `${name}: the rest under the logo`).toBeGreaterThanOrEqual(tile.bottom);
     } else {
-      // The dates at the end of the name's (first) line.
-      expect(dates.left, `${name}: the dates after the name`).toBeGreaterThan(heading.right);
-      expect(dates.top, `${name}: the dates on the name's line`).toBeLessThan(heading.top + 12);
-      expect(dates.bottom, `${name}: the dates on the name's line`).toBeGreaterThan(heading.top + 8);
-      if (body) {
-        expect(body.left, `${name}: the rest under the name`).toBeCloseTo(heading.left, 0);
-      }
+      expect(body.left, `${name}: the rest beside the name and the dates`).toBeGreaterThan(Math.max(heading.right, dates.right));
+      expect(Math.abs(body.top - heading.top), `${name}: on one line with the name`).toBeLessThan(1);
     }
   }
   expect(await noSideScroll(page), 'no scrolling sideways').toBe(true);
+};
+
+/*
+  The years of every title and team on the first line of its name: at the end of the line on a
+  phone, all in one column, and right after the name on wider screens.
+*/
+const expectYearsInPlace = async (page: Page): Promise<void> => {
+  const phone = (page.viewportSize()?.width ?? 0) < 640;
+  for (const {
+    name, nameLine, yearsBox, line,
+  } of await readEntryHeads(page)) {
+    if (yearsBox) {
+      expect(yearsBox.left, `${name}: its years after it`).toBeGreaterThan(nameLine.right);
+      expect(yearsBox.top, `${name}: on its first line`).toBeLessThan(nameLine.bottom);
+      if (phone) {
+        expect(yearsBox.right, `${name}: its years at the end of the line`).toBeCloseTo(line.right, 0);
+      } else {
+        expect(yearsBox.left - nameLine.right, `${name}: its years right after it`).toBeLessThan(24);
+      }
+    }
+  }
 };
 
 test.describe('the experience page', () => {
@@ -162,7 +168,7 @@ test.describe('the experience page', () => {
     }
     // Every job tells what was done there (its own points, its teams', or a page of the site).
     for (const job of await jobs(page).all()) {
-      await expect(job.locator('ul:not([aria-label]) > li, a[href^="/projects/"]').first()).toBeVisible();
+      await expect(job.locator('p, ul:not([aria-label]) > li, a[href^="/projects/"]').first()).toBeVisible();
     }
   });
 
@@ -172,7 +178,7 @@ test.describe('the experience page', () => {
     const starts = dated.map(({ dates }) => order(readRange(dates)[0]));
     expect(starts, 'newest first').toEqual([...starts].sort((a, b) => b - a));
     // One job held now, at most, and the first.
-    const now = dated.filter(({ dates }) => dates.endsWith('→ Present')).map(({ name }) => name);
+    const now = dated.filter(({ dates }) => dates.endsWith('– Present')).map(({ name }) => name);
     expect(now.length, 'jobs "to the present"').toBeLessThanOrEqual(1);
     if (now.length) {
       expect(now).toEqual([dated[0].name]);
@@ -197,37 +203,32 @@ test.describe('the experience page', () => {
     const lists = section(page, 'Work').getByRole('list', { name: /^Teams at / });
     await expect(lists, 'every list of teams named').toHaveCount(drawn);
     const teams = lists.locator(':scope > li');
-    const dates = await teams.locator(':scope > div time').allTextContents();
+    const dates = await teams.locator(':scope > [data-entry-head] time').allTextContents();
     expect(dates.length, 'every team dated').toBe(await teams.count());
-    expect(dates.filter((text) => !text.includes('→')), 'a range, to its end or to the present').toEqual([]);
+    expect(dates.filter((text) => !/^\d{4} – (\d{4}|Present)$/.test(text)), 'a range of years, to its end or to the present').toEqual([]);
     for (const list of await lists.all()) {
-      const starts = (await list.locator(':scope > li > div time').allTextContents())
+      const starts = (await list.locator(':scope > li > [data-entry-head] time').allTextContents())
         .map((text) => order(readRange(text)[0]));
       expect(starts, 'newest first').toEqual([...starts].sort((a, b) => b - a));
     }
-    const now = dates.filter((text) => text.endsWith('→ Present'));
+    const now = dates.filter((text) => text.endsWith('– Present'));
     expect(now.length, 'one team "to the present", at most').toBeLessThanOrEqual(1);
     if (now.length) {
       // The team of now is the first of the job held now.
       const first = jobs(page).first().getByRole('list', { name: /^Teams at / }).locator(':scope > li')
         .first();
-      await expect(first.locator(':scope > div time')).toHaveText(/→ Present$/);
+      await expect(first.locator(':scope > [data-entry-head] time')).toHaveText(/– Present$/);
     }
   });
 
-  test('puts each team\'s dates, by the year, at the end of its name\'s line on any screen', async ({ page }) => {
+  test('puts the years of each title and team on its name\'s line, in one column on a phone', async ({ page }) => {
     await open(page, path);
-    const teams = section(page, 'Work').getByRole('list', { name: /^Teams at / }).locator(':scope > li');
-    test.skip(await teams.count() === 0, 'no job lists its teams');
-    for (const team of await teams.all()) {
-      const name = team.getByRole('heading', { level: 4 });
-      const dates = team.locator(':scope > div time');
-      const written = (await name.textContent())?.trim();
-      await expect(dates, `${written}: its dates by the year`).toHaveText(/^\d{4} → (\d{4}|Present)$/);
-      const [nameBox, datesBox] = await Promise.all([name.boundingBox(), dates.boundingBox()]);
-      expect((datesBox?.x ?? 0) >= (nameBox?.x ?? 0) + (nameBox?.width ?? 0), `${written}: the dates after the name`).toBe(true);
-      expect((datesBox?.y ?? 0) < (nameBox?.y ?? 0) + 12, `${written}: on the name's line`).toBe(true);
+    const dated = (await readEntryHeads(page)).filter(({ years }) => years);
+    test.skip(dated.length === 0, 'no title or team with years of its own');
+    for (const { name, years } of dated) {
+      expect(years, `${name}: by the year`).toMatch(/^\d{4} – (\d{4}|Present)$/);
     }
+    await expectYearsInPlace(page);
   });
 
   test('tells the time spent in each job, as its dates and LinkedIn count it', async ({ page }) => {
@@ -290,40 +291,6 @@ test.describe('the experience page', () => {
     expect(head).not.toMatch(/\{(years|stars:[^}]*)\}/);
   });
 
-  test('puts a calendar before every entry\'s dates, level with them', async ({ page }) => {
-    await open(page, path);
-    // The dates of the jobs, the teams and the schools, in their heads (not a title's dates).
-    const dates = page.getByRole('main').locator('h3 + [data-meta-line] time, h4 + time');
-    await expect(dates).not.toHaveCount(0);
-    for (const date of await dates.all()) {
-      const written = (await date.textContent())?.trim();
-      const calendar = date.locator('svg');
-      await expect(calendar, `${written}: a calendar, not read out`).toHaveAttribute('aria-hidden', 'true');
-      const [calendarBox, textBox] = await Promise.all([calendar.boundingBox(), date.locator('span').boundingBox()]);
-      expect(calendarBox && textBox && calendarBox.width > 0 && calendarBox.x + calendarBox.width <= textBox.x, `${written}: before the dates`).toBe(true);
-      const middle = (box: { y: number, height: number }): number => box.y + box.height / 2;
-      expect(calendarBox && textBox && Math.abs(middle(calendarBox) - middle(textBox)) < 3, `${written}: level with them`).toBe(true);
-    }
-    // A title's dates, inline, without one.
-    await expect(page.getByRole('main').getByRole('list', { name: /^Titles at / }).locator('time svg')).toHaveCount(0);
-  });
-
-  test('marks every place with a pin, before its name and level with it', async ({ page }) => {
-    await open(page, path);
-    const places = page.getByRole('main').locator('[data-place]');
-    await expect(places).not.toHaveCount(0);
-    for (const place of await places.all()) {
-      const pin = place.locator('svg');
-      const name = (await place.textContent())?.trim();
-      await expect(pin, `${name}: a pin, not read out`).toHaveAttribute('aria-hidden', 'true');
-      const [pinBox, nameBox] = await Promise.all([pin.boundingBox(), place.locator('span').boundingBox()]);
-      expect(name, 'a place\'s name').toBeTruthy();
-      expect(pinBox && nameBox && pinBox.width > 0 && pinBox.x + pinBox.width <= nameBox.x, `${name}: the pin before the name`).toBe(true);
-      const middle = (box: { y: number, height: number }): number => box.y + box.height / 2;
-      expect(pinBox && nameBox && Math.abs(middle(pinBox) - middle(nameBox)) < 3, `${name}: level with it`).toBe(true);
-    }
-  });
-
   test('lays the lines of facts out whole, a dot between two facts and none starting a line', async ({ page }) => {
     await open(page, path);
     const { lines, problems } = await readFactLines(page);
@@ -332,18 +299,92 @@ test.describe('the experience page', () => {
     expect(await noSideScroll(page), 'no scrolling sideways').toBe(true);
   });
 
-  test('puts each logo beside its name, the dates and the rest where the screen has room for them', layOut);
+  test('puts each logo beside its name, the dates under the name, and the rest where the screen has room for it', layOut);
 
-  test('takes the site\'s whole column, as its other pages do', anySize, async ({ page }) => {
+  test('takes the site\'s whole column, its texts in lines short enough to read', anySize, async ({ page }) => {
     await open(page, path);
-    const width = (selector: string): Promise<number> => page.getByRole('main').locator(selector).first()
-      .evaluate((element) => element.getBoundingClientRect().width);
-    const column = await width('#work');
-    // The introduction, its highlights and the sections, all as wide as the column.
+    const widths = (selector: string): Promise<number[]> => page.getByRole('main').locator(selector)
+      .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().width));
+    const [column] = await widths('#work');
     expect(column, 'the column, on a 1280px screen').toBeGreaterThan(1000);
-    expect(Math.abs(await width('h1 ~ div:has(> p)') - column), 'the introduction').toBeLessThan(1);
-    expect(Math.abs(await width('#education') - column), 'the education').toBeLessThan(1);
-    expect(Math.abs(await width('#skills') - column), 'the skills').toBeLessThan(1);
+    for (const id of ['education', 'skills']) {
+      expect((await widths(`#${id}`))[0], `#${id}, as wide as the work`).toBeCloseTo(column, 0);
+    }
+    // The introduction no wider than the home page's (672px), what was done no wider than 720px.
+    expect(Math.max(...await widths('h1 ~ div:has(> p)')), 'the introduction').toBeLessThanOrEqual(672);
+    expect(Math.max(...await widths('article p, article li, dd')), 'the rest').toBeLessThanOrEqual(720);
+  });
+
+  test('keeps its layout with more to tell: longer names, longer texts and lists of points', async ({ page }) => {
+    await open(page, path);
+    // As the page would be with more data: every name and text grown, every single point a list.
+    await page.getByRole('main').evaluate((main) => {
+      const more = ' More is told here, enough of it to run past the end of the line on any screen, twice on most of them, and to show where the next line starts.';
+      main.querySelectorAll('h3, h4, [data-entry-head] > :first-child > span').forEach((name) => name.append(' and a much longer name'));
+      main.querySelectorAll('h1 ~ div > p, dd').forEach((text) => text.append(more));
+      main.querySelectorAll('article p').forEach((point) => {
+        const list = document.createElement('ul');
+        list.className = point.className;
+        for (let count = 0; count < 4; count += 1) {
+          const item = document.createElement('li');
+          item.append(point.textContent || '', more);
+          list.append(item);
+        }
+        point.replaceWith(list);
+      });
+    });
+    expect((await readFactLines(page)).problems).toEqual([]);
+    await expectYearsInPlace(page);
+    const { left, right } = await page.locator('#work').evaluate((column) => column.getBoundingClientRect());
+    for (const {
+      name, tile, heading, body,
+    } of await readEntryBoxes(page)) {
+      expect(heading.left - tile.right, `${name}: the name, beside the logo`).toBeGreaterThanOrEqual(8);
+      expect(tile.width, `${name}: the logo not squeezed`).toBeGreaterThanOrEqual(44);
+      expect(tile.left, `${name}: within the column`).toBeGreaterThanOrEqual(left - 0.5);
+      expect(Math.max(heading.right, body?.right ?? 0), `${name}: within the column`).toBeLessThanOrEqual(right + 0.5);
+    }
+    expect(await noSideScroll(page), 'no scrolling sideways').toBe(true);
+  });
+
+  test('sets what was done apart from several titles, so that it is not read as the last one\'s', async ({ page }) => {
+    await open(page, path);
+    // The space between the titles, and from the last of them to what was done, at each job with
+    // several titles and no teams (which have heads of their own).
+    const spaces = await jobs(page).evaluateAll((articles) => articles
+      .filter((article) => !article.querySelector('ol'))
+      .map((article) => {
+        const list = article.querySelector('ul[aria-label^="Titles at "]');
+        const held = [...(list?.children || [])].map((title) => title.getBoundingClientRect());
+        const done = list?.nextElementSibling?.getBoundingClientRect();
+        return held.length > 1 && done ? {
+          name: article.querySelector('h3')?.textContent || '',
+          titles: held[1].top - held[0].bottom,
+          done: done.top - held[held.length - 1].bottom,
+        } : null;
+      })
+      .filter(Boolean) as { name: string, titles: number, done: number }[]);
+    test.skip(spaces.length === 0, 'no job with several titles and no teams');
+    for (const { name, titles: between, done } of spaces) {
+      expect(done, `${name}: what was done, apart from the titles`).toBeGreaterThanOrEqual(between * 2);
+    }
+  });
+
+  test('keeps the company in view beside a list longer than the screen', async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1024, 'the list is under the company there');
+    await open(page, path);
+    const job = jobs(page).first();
+    const tile = job.locator('[data-org-logo]');
+    // As long as it would be with many more points; then scrolled halfway through it.
+    await tile.evaluate((element) => {
+      const list = element.parentElement?.nextElementSibling as HTMLElement;
+      list.style.paddingBottom = '3000px';
+      window.scrollTo(0, list.getBoundingClientRect().top + window.scrollY + 1500);
+    });
+    const header = await page.getByRole('banner').boundingBox();
+    const under = (header?.y ?? 0) + (header?.height ?? 0);
+    await expect.poll(async () => (await tile.boundingBox())?.y ?? -1, 'under the header').toBeGreaterThanOrEqual(under);
+    expect((await tile.boundingBox())?.y ?? Infinity, 'near the top of the screen').toBeLessThan(under + 60);
   });
 
   test('shows every logo whole in its tile, at once (no placeholder, no fade), and out of what screen readers read', async ({ page }) => {
@@ -514,8 +555,6 @@ test.describe('the experience page', () => {
     expect(person.worksFor.name).toBe((await job.getByRole('heading', { level: 3 }).textContent())?.trim());
     expect(person.jobTitle).toBe(await currentTitle(page));
     const school = (await section(page, 'Education').getByRole('heading', { level: 3 }).first()
-      .locator('[data-meta-fact]')
-      .first()
       .textContent())?.trim();
     expect((person.alumniOf || []).map((item: { name: string }) => item.name)).toContain(school);
     const skills = await section(page, 'Skills').getByRole('definition').allTextContents();
@@ -554,14 +593,25 @@ test.describe('the experience page on a 320px-wide phone', () => {
   });
 });
 
-// A tablet upright: the heads in two columns at their narrowest.
+// The lines of facts whole, and the years right after each name.
+const lineUp = async ({ page }: { page: Page }): Promise<void> => {
+  await open(page, path);
+  expect((await readFactLines(page)).problems).toEqual([]);
+  await expectYearsInPlace(page);
+};
+
+// A tablet upright: the rest under the name, in line with it.
 test.describe('the experience page on a 768px-wide tablet', () => {
   test.use({ viewport: { width: 768, height: 1024 } });
 
-  test('puts each logo beside its name, the dates beside it too, and the rest under the name', layOut);
+  test('puts each logo beside its name, the dates and the rest under the name', layOut);
+  test('lays the lines of facts out whole, the years right after each name', lineUp);
+});
 
-  test('lays the lines of facts out whole', async ({ page }) => {
-    await open(page, path);
-    expect((await readFactLines(page)).problems).toEqual([]);
-  });
+// The narrowest screen with two columns: the names, the dates and the places have the least room.
+test.describe('the experience page on a 1024px-wide laptop', () => {
+  test.use({ viewport: { width: 1024, height: 768 } });
+
+  test('puts the rest beside each name, on one line with it', layOut);
+  test('lays the lines of facts out whole, the years right after each name', lineUp);
 });

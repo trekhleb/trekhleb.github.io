@@ -26,6 +26,7 @@ export type Team = {
   location?: string,
   startDate: DateString,
   endDate?: DateString,
+  // What was done there: one is shown as a sentence, several as a list.
   highlights: string[],
 };
 
@@ -41,7 +42,8 @@ export type Job = {
   endDate?: DateString,
   // Newest first.
   roles: Role[],
-  // What was done there; with teams, what was done across them (shown after them).
+  // What was done there (one is shown as a sentence, several as a list); with teams, what was done
+  // across them (shown after them).
   highlights?: string[],
   // Newest first.
   teams?: Team[],
@@ -60,7 +62,8 @@ export type Education = {
   startDate?: DateString,
   endDate: DateString,
   degree: string,
-  // Facts about it, each written whole: ['U.S. equivalent: M.S., Electronics Engineering'].
+  // Facts about it, each written whole: ['U.S. equivalent: M.S., Electronics Engineering']. One is
+  // shown as a sentence, several as a list.
   details?: string[],
 };
 

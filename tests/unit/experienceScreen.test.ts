@@ -93,7 +93,7 @@ describe('ExperienceScreen', () => {
     const teamsOfNow = experience.jobs.flatMap((job) => job.teams || [])
       .filter((team) => !team.endDate);
     teamsOfNow.forEach((team) => {
-      expect(text(part(team.id)), team.name).toMatch(/→ Present/);
+      expect(text(part(team.id)), team.name).toMatch(/– Present/);
     });
   });
 
@@ -111,7 +111,7 @@ describe('ExperienceScreen', () => {
 
   it('dates each school that has a start from its start to its end', () => {
     experience.education.filter((school) => school.startDate).forEach((school) => {
-      expect(text(part(school.id)), school.school).toContain('→');
+      expect(text(part(school.id)), school.school).toMatch(/\d{4} – \d{4}/);
     });
   });
 

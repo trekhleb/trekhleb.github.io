@@ -12,6 +12,10 @@ export type DateRangeProps = {
   // No endDate means "to the present", written out ("Jun 2019 → Present"); otherwise a range
   // without an end shows its start alone.
   present?: boolean,
+  // Set in a line of text: a dash between the dates (the site's font has no arrow, which another
+  // font then draws) and figures as wide as they are. Otherwise figures of one width, which line
+  // up under each other.
+  asText?: boolean,
 };
 
 const months = [
@@ -50,6 +54,7 @@ const DateRange = (props: DateRangeProps): React.ReactElement | null => {
     withDay = false,
     withIcon = false,
     present = false,
+    asText = false,
   } = props;
 
   if (!startDate && !endDate) {
@@ -59,14 +64,14 @@ const DateRange = (props: DateRangeProps): React.ReactElement | null => {
   const startDateString = startDate ? dateToString(startDate, withDay) : null;
 
   const toPresent = present && !endDate;
-  const dateSeparator = startDate && (endDate || toPresent) ? ' → ' : null;
+  const dateSeparator = startDate && (endDate || toPresent) ? ` ${asText ? '–' : '→'} ` : null;
 
   const endDateString = endDate ? dateToString(endDate, withDay) : (toPresent && 'Present') || null;
 
   const dateTime = startDate || endDate || undefined;
 
   return (
-    <time dateTime={dateTime} className={`inline-flex items-center gap-1 whitespace-nowrap tabular-nums ${className}`}>
+    <time dateTime={dateTime} className={`inline-flex items-center gap-1 whitespace-nowrap ${asText ? '' : 'tabular-nums'} ${className}`}>
       {withIcon && <FiCalendar size={14} aria-hidden="true" />}
       <span>
         {startDateString}

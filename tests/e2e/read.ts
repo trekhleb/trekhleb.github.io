@@ -268,7 +268,7 @@ export const readPosts = async (page: Page): Promise<ListedPost[]> => {
   readers follow that markup (its data-* marks), so the tests read what the page shows.
 */
 
-// Each job of the experience page: its name, the dates beside it ("Jun 2019 → Present"), and the
+// Each job of the experience page: its name, the dates under it ("Jun 2019 – Present"), and the
 // time spent there, in words and as shown ("7 years 7 months", "7 yrs 7 mos").
 export type JobDates = {
   name: string, dates: string, time: string | null, timeShown: string | null,
@@ -288,10 +288,11 @@ export const readJobDates = (page: Page): Promise<JobDates[]> => page.evaluate((
 ));
 
 /*
-  The page's lines of facts ("Jun 2019 → Present · 7 yrs 7 mos"), checked as drawn: no fact or
+  The page's lines of facts ("Jun 2019 – Present · 7 yrs 7 mos"), checked as drawn: no fact or
   word cut off, the dot between two facts of a line in view, and the dot before a fact that starts
-  a line out of view (it hangs outside the line's box, which clips it). With how many lines there
-  are and how many facts moved to a line of their own (the narrower the screen, the more).
+  a line out of view (it hangs outside the line's box, which clips it; the facts of a title or a
+  team go on after its years, in the box of its whole head). With how many lines there are and how
+  many facts moved to a line of their own (the narrower the screen, the more).
 */
 export type FactLines = { lines: number, wrapped: number, problems: string[] };
 export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate(() => {
@@ -299,7 +300,8 @@ export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate((
   let lines = 0;
   let wrapped = 0;
   document.querySelectorAll('main [data-meta-line]').forEach((line) => {
-    const box = line.getBoundingClientRect();
+    const head = line.closest('[data-entry-head]');
+    const box = (head || line).getBoundingClientRect();
     if (!box.width) {
       return;
     }
@@ -337,7 +339,7 @@ export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate((
       if (startsLine && dot.right > box.left + 0.5) {
         problems.push(`${where}: a dot shows at the start of a line`);
       }
-      if (!startsLine && index === 0) {
+      if (!startsLine && index === 0 && !head) {
         problems.push(`${where}: the first fact does not start its line`);
       }
       if (!startsLine && dot.right > box.right + 0.5) {
@@ -369,12 +371,40 @@ export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate((
   return { lines, wrapped, problems };
 });
 
-// Where each entry's parts are on the page: the logo tile, the name, the dates, the rest.
 export type Box = {
   left: number, right: number, top: number, bottom: number, width: number, height: number,
 };
+
+// The heads of the titles held and of the teams: the name and its years, where their text is
+// drawn (the first line of a name that wraps), and the line they stand on.
+export type EntryHeadBoxes = {
+  name: string, years: string | null, nameLine: Box, yearsBox: Box | null, line: Box,
+};
+export const readEntryHeads = (page: Page): Promise<EntryHeadBoxes[]> => page.evaluate(() => {
+  const plain = ({
+    left, right, top, bottom, width, height,
+  }: DOMRect): Box => ({
+    left, right, top, bottom, width, height,
+  });
+  return [...document.querySelectorAll('main [data-entry-head]')].map((head) => {
+    const name = head.firstElementChild as Element;
+    const range = document.createRange();
+    range.selectNodeContents(name.firstElementChild || name);
+    const [nameLine] = [...range.getClientRects()].filter((part) => part.width);
+    const years = head.querySelector('time');
+    return {
+      name: name.textContent?.trim() || '',
+      years: years?.textContent?.trim() || null,
+      nameLine: plain(nameLine),
+      yearsBox: years ? plain(years.getBoundingClientRect()) : null,
+      line: plain(head.getBoundingClientRect()),
+    };
+  });
+});
+
+// Where each entry's parts are on the page: the logo tile, the name, the dates, the rest.
 export type EntryBoxes = {
-  name: string, kind: 'job' | 'school', tile: Box, heading: Box, dates: Box | null, body: Box | null,
+  name: string, tile: Box, heading: Box, dates: Box | null, body: Box | null,
 };
 export const readEntryBoxes = (page: Page): Promise<EntryBoxes[]> => page.evaluate(() => {
   const box = (element: Element | null | undefined): Box | null => {
@@ -393,11 +423,10 @@ export const readEntryBoxes = (page: Page): Promise<EntryBoxes[]> => page.evalua
     const heading = head?.querySelector('h3');
     return {
       name: tile.getAttribute('data-org-logo') || '',
-      kind: (tile.closest('article') ? 'job' : 'school') as 'job' | 'school',
       tile: box(tile) as Box,
       heading: box(heading) as Box,
       dates: box(heading?.nextElementSibling),
-      body: box(head?.nextElementSibling),
+      body: box(tile.parentElement?.nextElementSibling),
     };
   });
 });

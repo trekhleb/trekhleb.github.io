@@ -7,37 +7,28 @@ type OrgLogoProps = {
   // The organization's name: its first letter stands in when there is no logo.
   name: string,
   logo?: Logo,
-  // A job's tile (md) or a school's (sm).
-  size?: 'md' | 'sm',
   // On screen at first paint (the first job's): fetched at once, not when it scrolls into view.
   eager?: boolean,
-  // Its place in the entry's layout.
-  className?: string,
-};
-
-const sizes = {
-  md: 'h-10 w-10 rounded-xl sm:h-11 sm:w-11',
-  sm: 'h-9 w-9 rounded-lg',
 };
 
 /*
-  An organization's logo, as it is, in a small white tile; decorative, since its name is written
-  beside it. A wide wordmark gets almost the tile's whole width, any other logo some room around
-  it (a square icon too: it reads as a logo in its tile, like the others). The logo appears at
-  once when loaded, with no placeholder before it and no fade (the site has no motion: the
-  picture plugin's own stylesheet fades pictures in).
+  An organization's logo, as it is, in a small white tile as high as the two lines beside it (the
+  name's and the facts'); decorative, since the name is written there. A wide wordmark gets more of
+  the tile's width, any other logo more room around it (a square icon too: it reads as a logo in
+  its tile, like the others). The logo appears at once when loaded, with no placeholder before it
+  and no fade (the site has no motion: the picture plugin's own stylesheet fades pictures in).
 */
 const OrgLogo = (props: OrgLogoProps): React.ReactElement => {
   const {
-    name, logo, size = 'md', eager = false, className = '',
+    name, logo, eager = false,
   } = props;
   const image = useOrgLogo(logo?.srcPath);
-  const room = image && image.width / image.height > 1.6 ? 'p-[3px]' : 'p-1.5';
+  const room = image && image.width / image.height > 1.6 ? 'p-[5px]' : 'p-[7px] lg:p-2';
   return (
     <span
       aria-hidden="true"
       data-org-logo={name}
-      className={`flex shrink-0 items-center justify-center overflow-hidden border border-line bg-white ${room} ${sizes[size]} ${className}`}
+      className={`flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-line bg-white lg:mt-0.5 lg:h-12 lg:w-12 ${room}`}
     >
       {image ? (
         <GatsbyImage

@@ -23,6 +23,10 @@ type ExperienceScreenProps = {
   socialLinks: SocialLink[],
 };
 
+// The entries of a section, a rule above each (as the blog's and the publications' lists).
+const entriesClasses = 'divide-y divide-line border-t border-line';
+const entryClasses = 'py-7 last:pb-0';
+
 // Work, education and skills: the career at a glance, for anyone who wants it beyond the home
 // page (which links here from the job title and the years of experience).
 const ExperienceScreen = (props: ExperienceScreenProps): React.ReactElement => {
@@ -64,19 +68,20 @@ const ExperienceScreen = (props: ExperienceScreenProps): React.ReactElement => {
       />
 
       <PageHeader>{routes.experience.name}</PageHeader>
-      {/* The introduction, then its highlights: the top of the CV. */}
-      <div className="space-y-4 text-[17px] leading-relaxed text-fg/90">
+      {/* The introduction, then its highlights: the top of the CV, as wide as the home page's
+          introduction. */}
+      <div className="max-w-2xl space-y-4 text-[17px] leading-7 text-fg/90 [text-wrap:pretty]">
         {experience.summary.map((paragraph) => (
           <p key={paragraph}><RichText text={fillText(paragraph, years)} /></p>
         ))}
+        {experience.highlights && experience.highlights.length > 0 && (
+          <ul aria-label="Career highlights" className="list-disc space-y-2 pl-[17px] marker:text-muted">
+            {experience.highlights.map((highlight) => (
+              <li key={highlight}><RichText text={fillText(highlight, years)} /></li>
+            ))}
+          </ul>
+        )}
       </div>
-      {experience.highlights && experience.highlights.length > 0 && (
-        <ul aria-label="Career highlights" className="mt-5 list-disc space-y-2 pl-5 text-base leading-relaxed text-fg/90 marker:text-muted">
-          {experience.highlights.map((highlight) => (
-            <li key={highlight}><RichText text={fillText(highlight, years)} /></li>
-          ))}
-        </ul>
-      )}
 
       {/* The full history, recommendations and all, a click away, under the introduction: a
           button like the cards' Demo and Source Code ones, its icon in LinkedIn's blue (white on
@@ -94,9 +99,9 @@ const ExperienceScreen = (props: ExperienceScreenProps): React.ReactElement => {
       )}
 
       <Section id="work" title="Work">
-        <ol className="divide-y divide-line border-y border-line">
+        <ol className={entriesClasses}>
           {experience.jobs.map((job, index) => (
-            <li key={job.id} id={job.id} className="py-8">
+            <li key={job.id} id={job.id} className={entryClasses}>
               <ExperienceJob job={job} at={buildTime} years={years} first={index === 0} />
             </li>
           ))}
@@ -104,9 +109,11 @@ const ExperienceScreen = (props: ExperienceScreenProps): React.ReactElement => {
       </Section>
 
       <Section id="education" title="Education">
-        <ol className="divide-y divide-line border-y border-line">
+        <ol className={entriesClasses}>
           {experience.education.map((school) => (
-            <ExperienceItem key={school.id} school={school} />
+            <li key={school.id} id={school.id} className={entryClasses}>
+              <ExperienceItem school={school} />
+            </li>
           ))}
         </ol>
       </Section>
