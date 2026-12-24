@@ -18,6 +18,9 @@ const Greeting = (props: GreetingProps): React.ReactElement => {
   const blogLink: Link = {
     url: `${routes.blog.path}/`,
   };
+  const experienceLink: Link = {
+    url: `${routes.experience.path}/`,
+  };
 
   const linkClasses = 'inline underline decoration-fg decoration-1 underline-offset-[3px] transition-colors hover:text-accent hover:decoration-accent';
 
@@ -29,9 +32,14 @@ const Greeting = (props: GreetingProps): React.ReactElement => {
     <HyperLink link={blogLink} className={linkClasses} formatted={false}>articles</HyperLink>
   );
 
-  const experience = experienceYears
-    ? ` with more than ${experienceYears} years of experience`
-    : '';
+  const experience = experienceYears ? (
+    <>
+      {' with '}
+      <HyperLink link={experienceLink} className={linkClasses} formatted={false}>
+        more than {experienceYears} years of experience
+      </HyperLink>
+    </>
+  ) : null;
 
   return (
     <p>

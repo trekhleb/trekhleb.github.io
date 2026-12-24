@@ -32,8 +32,6 @@ export type Profile = {
   firstName?: string,
   lastName?: string,
   position?: string,
-  // When the career started ("YYYY-MM-DD"); the years of experience are counted from it.
-  careerStartDate?: string,
   avatar?: Image,
   summary?: string[],
   highlights?: Highlight[],

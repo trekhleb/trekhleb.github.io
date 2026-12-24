@@ -52,6 +52,7 @@
 /blog/2026/cali-vibe/
 /blog/2026/claude-pod/
 /blog/2026/yesbrainer/
+/experience/
 /projects/
 /projects/aggregatus/
 /projects/allbible/

@@ -261,3 +261,143 @@ export const readPosts = async (page: Page): Promise<ListedPost[]> => {
     };
   }));
 };
+
+/*
+  The experience page draws its entries in a way a visitor sees but no role names: a logo tile
+  beside a name, the dates (and time spent) on a line of facts with dots between them. These
+  readers follow that markup (its data-* marks), so the tests read what the page shows.
+*/
+
+// Each job of the experience page: its name, the dates beside it ("Jun 2019 → Present"), and the
+// time spent there, in words and as shown ("7 years 7 months", "7 yrs 7 mos").
+export type JobDates = {
+  name: string, dates: string, time: string | null, timeShown: string | null,
+};
+export const readJobDates = (page: Page): Promise<JobDates[]> => page.evaluate(() => (
+  [...document.querySelectorAll('#work article')].map((job) => {
+    const head = job.querySelector('h3');
+    const line = head?.nextElementSibling;
+    const time = line?.querySelector('[data-time-spent]');
+    return {
+      name: head?.textContent?.trim() || '',
+      dates: line?.querySelector('time')?.textContent?.trim() || '',
+      time: time?.getAttribute('data-time-spent') || null,
+      timeShown: time?.querySelector('[aria-hidden="true"]')?.textContent?.trim() || null,
+    };
+  })
+));
+
+/*
+  The page's lines of facts ("Jun 2019 → Present · 7 yrs 7 mos"), checked as drawn: no fact or
+  word cut off, the dot between two facts of a line in view, and the dot before a fact that starts
+  a line out of view (it hangs outside the line's box, which clips it). With how many lines there
+  are and how many facts moved to a line of their own (the narrower the screen, the more).
+*/
+export type FactLines = { lines: number, wrapped: number, problems: string[] };
+export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate(() => {
+  const problems: string[] = [];
+  let lines = 0;
+  let wrapped = 0;
+  document.querySelectorAll('main [data-meta-line]').forEach((line) => {
+    const box = line.getBoundingClientRect();
+    if (!box.width) {
+      return;
+    }
+    lines += 1;
+    let before: DOMRect | null = null;
+    [...line.children].forEach((fact, index) => {
+      const where = `${line.closest('[id]')?.id || '?'}: "${fact.textContent?.replace(', ', '').trim()}"`;
+      const dotElement = fact.querySelector('[data-meta-dot]');
+      const dot = dotElement?.getBoundingClientRect();
+      if (!dotElement || !dot) {
+        problems.push(`${where}: no dot before it`);
+        return;
+      }
+      if (fact.getBoundingClientRect().right > box.right + 1) {
+        problems.push(`${where}: cut off on the right`);
+      }
+      // Its words, line by line (a long fact wraps), all inside the box that clips them.
+      const parts: DOMRect[] = [];
+      const words = document.createTreeWalker(fact, NodeFilter.SHOW_TEXT);
+      for (let node = words.nextNode(); node; node = words.nextNode()) {
+        if (!node.parentElement?.closest('.sr-only') && node.textContent?.trim()) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const rects = [...range.getClientRects()].filter((part) => part.width);
+          parts.push(...rects);
+          if (rects.some((part) => part.left < box.left - 0.5 || part.right > box.right + 0.5)) {
+            problems.push(`${where}: "${node.textContent.trim()}" cut off at a side`);
+          }
+        }
+      }
+      const startsLine = dot.left < box.left - 0.5;
+      if (startsLine && index > 0) {
+        wrapped += 1;
+      }
+      if (startsLine && dot.right > box.left + 0.5) {
+        problems.push(`${where}: a dot shows at the start of a line`);
+      }
+      if (!startsLine && index === 0) {
+        problems.push(`${where}: the first fact does not start its line`);
+      }
+      if (!startsLine && dot.right > box.right + 0.5) {
+        problems.push(`${where}: its dot is cut off`);
+      }
+      // A dot in view is drawn (by the stylesheet's .meta-dot), between its two facts.
+      if (!startsLine && !getComputedStyle(dotElement, '::before').content.includes('·')) {
+        problems.push(`${where}: no dot drawn before it`);
+      }
+      if (!startsLine && parts[0] && parts[0].left < dot.right - 0.5) {
+        problems.push(`${where}: its dot over its first word`);
+      }
+      if (!startsLine && before && Math.abs(before.top - dot.top) < dot.height / 2
+        && before.right > dot.left + 0.5) {
+        problems.push(`${where}: its dot over the fact before it`);
+      }
+      before = parts[parts.length - 1] || before;
+      if (startsLine) {
+        // Out of view, as the browser sees it: what is drawn at the dot's place is not the dot.
+        line.scrollIntoView({ block: 'center' });
+        const at = dotElement.getBoundingClientRect();
+        const drawn = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
+        if (drawn && dotElement.contains(drawn)) {
+          problems.push(`${where}: a dot shows before the start of a line`);
+        }
+      }
+    });
+  });
+  return { lines, wrapped, problems };
+});
+
+// Where each entry's parts are on the page: the logo tile, the name, the dates, the rest.
+export type Box = {
+  left: number, right: number, top: number, bottom: number, width: number, height: number,
+};
+export type EntryBoxes = {
+  name: string, kind: 'job' | 'school', tile: Box, heading: Box, dates: Box | null, body: Box | null,
+};
+export const readEntryBoxes = (page: Page): Promise<EntryBoxes[]> => page.evaluate(() => {
+  const box = (element: Element | null | undefined): Box | null => {
+    if (!element) {
+      return null;
+    }
+    const {
+      left, right, top, bottom, width, height,
+    } = element.getBoundingClientRect();
+    return {
+      left, right, top, bottom, width, height,
+    };
+  };
+  return [...document.querySelectorAll('main [data-org-logo]')].map((tile) => {
+    const head = tile.nextElementSibling;
+    const heading = head?.querySelector('h3');
+    return {
+      name: tile.getAttribute('data-org-logo') || '',
+      kind: (tile.closest('article') ? 'job' : 'school') as 'job' | 'school',
+      tile: box(tile) as Box,
+      heading: box(heading) as Box,
+      dates: box(heading?.nextElementSibling),
+      body: box(head?.nextElementSibling),
+    };
+  });
+});

@@ -5,8 +5,6 @@ export const profile: Profile = {
   firstName: 'Oleksii',
   lastName: 'Trekhleb',
   position: 'Senior Software Engineer @ Uber',
-  // First job: Web Studio Tochka, August 2007.
-  careerStartDate: '2007-08-01',
   summary: [
     'Author of 190k ★️ js-algorithms GitHub repo',
     '8+ times on HackerNews homepage',

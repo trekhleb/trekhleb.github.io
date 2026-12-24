@@ -89,7 +89,7 @@ Array.from({ length: parts }, (_, index: number) => index + 1).forEach((part: nu
 */
 const phonePages = [
   '/', '/projects/', '/projects/javascript-algorithms/', '/blog/', '/blog/2021/self-parking-car-evolution/',
-  '/publications/',
+  '/publications/', '/experience/',
 ];
 const viewer = 'the picture viewer';
 const knownIssuesOnPhone: Record<string, Record<string, number>> = {

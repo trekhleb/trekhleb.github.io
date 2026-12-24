@@ -1,4 +1,4 @@
-type Slug = 'home' | 'projects' | 'blog' | 'publications';
+type Slug = 'home' | 'projects' | 'blog' | 'publications' | 'experience';
 
 export type Route = {
   path: string;
@@ -23,6 +23,12 @@ export const routes: Routes = {
   publications: {
     path: '/publications',
     name: 'Publications',
+  },
+  // Not in the main navigation: linked from the home page (the job title, the years of
+  // experience) and from the footer.
+  experience: {
+    path: '/experience',
+    name: 'Experience',
   },
 };
 

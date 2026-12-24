@@ -9,6 +9,9 @@ export type DateRangeProps = {
   className?: string,
   withDay?: boolean,
   withIcon?: boolean,
+  // No endDate means "to the present", written out ("Jun 2019 → Present"); otherwise a range
+  // without an end shows its start alone.
+  present?: boolean,
 };
 
 const months = [
@@ -46,6 +49,7 @@ const DateRange = (props: DateRangeProps): React.ReactElement | null => {
     className = '',
     withDay = false,
     withIcon = false,
+    present = false,
   } = props;
 
   if (!startDate && !endDate) {
@@ -54,9 +58,10 @@ const DateRange = (props: DateRangeProps): React.ReactElement | null => {
 
   const startDateString = startDate ? dateToString(startDate, withDay) : null;
 
-  const dateSeparator = startDate && endDate ? ' → ' : null;
+  const toPresent = present && !endDate;
+  const dateSeparator = startDate && (endDate || toPresent) ? ' → ' : null;
 
-  const endDateString = endDate ? dateToString(endDate, withDay) : null;
+  const endDateString = endDate ? dateToString(endDate, withDay) : (toPresent && 'Present') || null;
 
   const dateTime = startDate || endDate || undefined;
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { FaRegHeart } from '@react-icons/all-files/fa/FaRegHeart';
+import { FiBriefcase } from '@react-icons/all-files/fi/FiBriefcase';
 import { FiMail } from '@react-icons/all-files/fi/FiMail';
 import { FiRss } from '@react-icons/all-files/fi/FiRss';
 
@@ -8,7 +9,7 @@ import { rssPath, supportURL } from '../../constants/links';
 import SocialLinks from './SocialLinks';
 import { profile } from '../../data/profile';
 import FooterMenu from './FooterMenu';
-import { FOOTER_NAV } from '../../constants/routes';
+import { FOOTER_NAV, routes } from '../../constants/routes';
 import { authorName } from '../../data/siteMeta';
 import { useBuildYear } from '../../hooks/useBuildYear';
 
@@ -28,7 +29,9 @@ const Footer = (props: FooterProps): React.ReactElement => {
 
   return (
     <footer className={`mt-auto border-t border-line ${className}`}>
-      <div className="container-page flex flex-col items-center gap-4 py-8 text-center sm:flex-row sm:justify-between sm:py-10 sm:text-left">
+      {/* One row from 1024px up, where the name, the links and the icons fit side by side; under
+          one another, centred, on narrower screens (the row would squeeze them and break). */}
+      <div className="container-page flex flex-col items-center gap-4 py-8 text-center lg:flex-row lg:justify-between lg:py-10 lg:text-left">
         <div className="text-sm font-medium text-fg">
           © {year} {authorName}
         </div>
@@ -37,14 +40,23 @@ const Footer = (props: FooterProps): React.ReactElement => {
           <FooterMenu />
         )}
 
-        <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-8">
+        {/* Narrower gaps on a phone, so the links fit on one line down to 320px wide. */}
+        <nav aria-label="Footer" className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-8">
+          <HyperLink
+            link={{ url: `${routes.experience.path}/` }}
+            className={linkClasses}
+            hoverClassName="hover:text-fg"
+            startEnhancer={<FiBriefcase size={16} aria-hidden="true" />}
+          >
+            <span className="link-underline">{routes.experience.name}</span>
+          </HyperLink>
           <HyperLink
             link={{ url: '/subscribe' }}
             className={linkClasses}
             hoverClassName="hover:text-fg"
             startEnhancer={<FiMail size={16} aria-hidden="true" />}
           >
-            Subscribe
+            <span className="link-underline">Subscribe</span>
           </HyperLink>
 
           {withSupportLink && (
@@ -54,7 +66,7 @@ const Footer = (props: FooterProps): React.ReactElement => {
               hoverClassName="hover:text-fg"
               startEnhancer={<FaRegHeart size={16} aria-hidden="true" />}
             >
-              Support
+              <span className="link-underline">Support</span>
             </HyperLink>
           )}
 
@@ -64,7 +76,7 @@ const Footer = (props: FooterProps): React.ReactElement => {
             hoverClassName="hover:text-fg"
             startEnhancer={<FiRss size={16} aria-hidden="true" />}
           >
-            RSS
+            <span className="link-underline">RSS</span>
           </HyperLink>
         </nav>
 

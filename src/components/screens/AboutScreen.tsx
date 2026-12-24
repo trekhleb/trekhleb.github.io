@@ -18,7 +18,9 @@ import { resolveHighlights } from '../../utils/profile';
 import { resolveUsedByStats } from '../../utils/usedBy';
 import { getGitHubProjectStars, projectMapToArray, selectFeaturedProjects } from '../../utils/project';
 import { numberToHeadlineString } from '../../utils/numbers';
-import { fullYearsBetween } from '../../utils/time';
+import { yearsOfExperience } from '../../utils/experience';
+import { personFacts } from '../../utils/experienceJsonLd';
+import { experience } from '../../data/experience';
 import { routes } from '../../constants/routes';
 import { IndexPageQuery } from '../../pages/__generated__/IndexPageQuery';
 import { siteURL } from '../../data/siteMeta';
@@ -56,9 +58,8 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
   // Years of experience, counted up to the build rather than "now": the server-rendered HTML and
   // the browser then always show the same number (it moves on with every deploy).
   const buildTime = posts?.siteBuildMetadata?.buildTime;
-  const experienceYears = profile.careerStartDate && buildTime
-    ? fullYearsBetween(new Date(profile.careerStartDate), new Date(buildTime))
-    : undefined;
+  const experienceYears = (buildTime && yearsOfExperience(experience, new Date(buildTime)))
+    || undefined;
 
   // Share/search snippet with live numbers (e.g. "197K-star javascript-algorithms repository").
   const jsAlgorithmsStars = getGitHubProjectStars(projects['javascript-algorithms']);
@@ -73,8 +74,10 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
     '@context': 'https://schema.org',
     '@type': 'Person',
     name: fullName,
-    url: siteURL,
-    jobTitle: profile.position,
+    url: `${siteURL}/`,
+    // One person across the site's pages (the experience page's has the same).
+    '@id': `${siteURL}/#person`,
+    ...personFacts(experience),
     description,
     sameAs: (profile.socialLinks || []).filter((link) => !link.hidden).map((link) => link.url),
   };

@@ -172,6 +172,12 @@
     @apply sr-only;
   }
 
+  /* The dot between the facts of a line (MetaLine): drawn rather than written, so the page's text
+     (in search results, or copied) reads the facts alone. */
+  .meta-dot::before {
+    content: '\00B7';
+  }
+
   /* Balanced line breaks for headings (progressive enhancement; Tailwind 3.3 has no utility for it). */
   .text-balance {
     text-wrap: balance;

@@ -1,4 +1,4 @@
-import type { Page, Request } from '@playwright/test';
+import type { Locator, Page, Request } from '@playwright/test';
 
 import {
   anySize, expect, open, tabKey, test,
@@ -161,6 +161,64 @@ test.describe('the site', () => {
       await open(page, post.path);
       const shown = await page.getByRole('main').locator('iframe').evaluateAll(youTubeAddresses);
       expect(shown, `${post.path}: its YouTube players`).toEqual(post.videos);
+    }
+  });
+
+  test('lays the footer out whole at any width: one row on a wide screen, centred lines on a narrower one', async ({ page }) => {
+    type Box = { left: number, right: number, top: number, bottom: number };
+    const boxes = (items: Locator): Promise<Box[]> => items.evaluateAll((elements) => (
+      elements.map((element) => {
+        const {
+          left, right, top, bottom,
+        } = element.getBoundingClientRect();
+        return {
+          left, right, top, bottom,
+        };
+      })
+    ));
+    // The boxes of a group's items as one, and whether they share a line.
+    const around = (items: Box[]): Box & { oneLine: boolean } => ({
+      left: Math.min(...items.map((box) => box.left)),
+      right: Math.max(...items.map((box) => box.right)),
+      top: Math.min(...items.map((box) => box.top)),
+      bottom: Math.max(...items.map((box) => box.bottom)),
+      oneLine: new Set(items.map((box) => Math.round(box.top))).size === 1,
+    });
+    const middleX = (box: Box): number => (box.left + box.right) / 2;
+    const middleY = (box: Box): number => (box.top + box.bottom) / 2;
+    const lineHeightOf = (element: HTMLElement): number => (
+      parseFloat(getComputedStyle(element).lineHeight)
+    );
+    await open(page, '/');
+    const footer = page.getByRole('contentinfo');
+    const name = footer.getByText(/^©/);
+    const links = footer.getByRole('navigation', { name: 'Footer' }).getByRole('link');
+    // The icons: every footer link outside its navigation (the profiles, the flag).
+    const icons = footer.locator('a:not(nav[aria-label="Footer"] a)');
+    await expect(icons).not.toHaveCount(0);
+    // Phones, tablets upright and on their side, laptops.
+    for (const width of [320, 393, 667, 744, 768, 1023, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const lineHeight = await name.evaluate(lineHeightOf);
+      const nameBox = around(await boxes(name));
+      const linksBox = around(await boxes(links));
+      const iconsBox = around(await boxes(icons));
+      expect(nameBox.bottom - nameBox.top, `${width}px: the name on one line`).toBeLessThan(lineHeight * 1.5);
+      expect(linksBox.oneLine, `${width}px: the links on one line`).toBe(true);
+      expect(iconsBox.oneLine, `${width}px: the icons on one line`).toBe(true);
+      if (width >= 1024) {
+        // One row: the name, the links, the icons, left to right, level with one another.
+        expect(nameBox.right, `${width}px: the links after the name`).toBeLessThanOrEqual(linksBox.left);
+        expect(linksBox.right, `${width}px: the icons after the links`).toBeLessThanOrEqual(iconsBox.left);
+        expect(Math.abs(middleY(nameBox) - middleY(linksBox)), `${width}px: one row`).toBeLessThan(10);
+        expect(Math.abs(middleY(linksBox) - middleY(iconsBox)), `${width}px: one row`).toBeLessThan(10);
+      } else {
+        // Under one another, centred.
+        expect(nameBox.bottom, `${width}px: the links under the name`).toBeLessThanOrEqual(linksBox.top);
+        expect(linksBox.bottom, `${width}px: the icons under the links`).toBeLessThanOrEqual(iconsBox.top);
+        expect(Math.abs(middleX(nameBox) - middleX(linksBox)), `${width}px: centred`).toBeLessThan(4);
+        expect(Math.abs(middleX(linksBox) - middleX(iconsBox)), `${width}px: centred`).toBeLessThan(4);
+      }
     }
   });
 

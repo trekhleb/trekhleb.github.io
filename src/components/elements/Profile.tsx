@@ -8,6 +8,8 @@ import H, { hLevel } from '../shared/H';
 import Tags from '../shared/Tags';
 import SocialLinks from '../shared/SocialLinks';
 import Greeting from '../shared/Greeting';
+import HyperLink from '../shared/HyperLink';
+import { routes } from '../../constants/routes';
 
 type ProfileProps = {
   profile: ProfileType,
@@ -37,11 +39,17 @@ const Profile = (props: ProfileProps): React.ReactElement => {
     </H>
   ) : null;
 
+  // The job title leads to the experience page (underlined, as the introduction's links are,
+  // to read as a link on a phone too), its tap target as tall as a button without moving it.
   const positionElement = profile?.position ? (
-    <span className="inline-flex items-center gap-1.5">
+    <HyperLink
+      link={{ url: `${routes.experience.path}/` }}
+      className="group -my-2.5 inline-flex items-center gap-1.5 py-2.5 text-muted"
+      hoverClassName="hover:text-fg"
+    >
       <FiBriefcase className="h-4 w-4 shrink-0" aria-hidden="true" />
-      <span>{profile.position}</span>
-    </span>
+      <span className="underline decoration-muted/50 decoration-1 underline-offset-[3px] group-hover:decoration-fg">{profile.position}</span>
+    </HyperLink>
   ) : null;
 
   const locationElement = profile?.location ? (
