@@ -301,6 +301,8 @@ export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate((
   let wrapped = 0;
   document.querySelectorAll('main [data-meta-line]').forEach((line) => {
     const head = line.closest('[data-entry-head]');
+    // On screen before anything is measured (what is drawn at a place can be asked only there).
+    line.scrollIntoView({ block: 'center' });
     const box = (head || line).getBoundingClientRect();
     if (!box.width) {
       return;
@@ -359,9 +361,7 @@ export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate((
       }
       before = parts[parts.length - 1] || before;
       // In view or out of it as the browser sees it: is it the dot that is drawn at its place?
-      line.scrollIntoView({ block: 'center' });
-      const at = dotElement.getBoundingClientRect();
-      const drawn = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
+      const drawn = document.elementFromPoint(dot.left + dot.width / 2, dot.top + dot.height / 2);
       const inView = !!drawn && dotElement.contains(drawn);
       if (startsLine && inView) {
         problems.push(`${where}: a dot shows before the start of a line`);
