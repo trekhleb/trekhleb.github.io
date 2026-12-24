@@ -306,7 +306,8 @@ export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate((
       return;
     }
     lines += 1;
-    let before: DOMRect | null = null;
+    // (In a head, the first fact comes after the years.)
+    let before: DOMRect | null = head?.querySelector('time')?.getBoundingClientRect() || null;
     [...line.children].forEach((fact, index) => {
       const where = `${line.closest('[id]')?.id || '?'}: "${fact.textContent?.replace(', ', '').trim()}"`;
       const dotElement = fact.querySelector('[data-meta-dot]');
@@ -357,14 +358,16 @@ export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate((
         problems.push(`${where}: its dot over the fact before it`);
       }
       before = parts[parts.length - 1] || before;
-      if (startsLine) {
-        // Out of view, as the browser sees it: what is drawn at the dot's place is not the dot.
-        line.scrollIntoView({ block: 'center' });
-        const at = dotElement.getBoundingClientRect();
-        const drawn = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
-        if (drawn && dotElement.contains(drawn)) {
-          problems.push(`${where}: a dot shows before the start of a line`);
-        }
+      // In view or out of it as the browser sees it: is it the dot that is drawn at its place?
+      line.scrollIntoView({ block: 'center' });
+      const at = dotElement.getBoundingClientRect();
+      const drawn = document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2);
+      const inView = !!drawn && dotElement.contains(drawn);
+      if (startsLine && inView) {
+        problems.push(`${where}: a dot shows before the start of a line`);
+      }
+      if (!startsLine && !inView) {
+        problems.push(`${where}: its dot is hidden`);
       }
     });
   });
@@ -390,12 +393,15 @@ export const readEntryHeads = (page: Page): Promise<EntryHeadBoxes[]> => page.ev
     const name = head.firstElementChild as Element;
     const range = document.createRange();
     range.selectNodeContents(name.firstElementChild || name);
-    const [nameLine] = [...range.getClientRects()].filter((part) => part.width);
+    // (A line may be drawn in several pieces of text: it ends where the last of them does.)
+    const pieces = [...range.getClientRects()].filter((piece) => piece.width);
+    const firstLine = pieces.filter((piece) => piece.top < pieces[0].bottom);
+    const right = Math.max(...firstLine.map((piece) => piece.right));
     const years = head.querySelector('time');
     return {
       name: name.textContent?.trim() || '',
       years: years?.textContent?.trim() || null,
-      nameLine: plain(nameLine),
+      nameLine: { ...plain(pieces[0]), right, width: right - pieces[0].left },
       yearsBox: years ? plain(years.getBoundingClientRect()) : null,
       line: plain(head.getBoundingClientRect()),
     };
