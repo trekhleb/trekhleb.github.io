@@ -49,7 +49,8 @@ export const profile: Profile = {
   ],
   avatar: {
     // srcPath: 'profile/avatar_500x500.jpg',
-    srcPath: 'profile/avatar_500x500_v2.jpg',
+    // srcPath: 'profile/avatar_500x500_v2.jpg',
+    srcPath: 'profile/avatar_500x500_v3.jpg',
     caption: 'Oleksii Trekhleb',
   },
   location: {
