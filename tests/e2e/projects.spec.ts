@@ -1,11 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
 
 import {
-  anySize, expect, open, test,
+  anySize, expect, holdPageData, hydrated, open, openBeforeScripts, reload, test,
 } from './fixtures';
 import {
-  countNextTo, expectJustBelowHeader, parseNumber, ProjectCard, projectsOutOfPlace,
-  readProjectCards, scrollLanded,
+  boxesOf, countNextTo, expectJustBelowHeader, expectPlaceKeptOnReload, expectPlaceKeptOnResize,
+  expectScrolledTo, parseNumber, ProjectCard, projectsOutOfPlace, readProjectCards, recordLists,
+  recordParamsLoaded, reloadInPlace, scrollLanded, scrollTo, sidewaysScroll,
 } from './read';
 
 /*
@@ -25,10 +26,16 @@ const [newest, mostStarred, mostAchievements] = sorts;
 const misplaced = (page: Page, sort: Sort): Promise<string[]> => projectsOutOfPlace(page, sort.key);
 const sortControl = (page: Page): Locator => page.getByRole('combobox', { name: 'Sort by: projects' });
 
+// The page at an address, sorted: by its dropdown, and by the order of its list.
+const expectSort = async (page: Page, sort: Sort, address: string): Promise<void> => {
+  await expect(page).toHaveURL(address);
+  await expect(sortControl(page), `the sort at ${address}`).toHaveValue(sort.value);
+  await expect.poll(() => misplaced(page, sort), `"${sort.label}" order at ${address}`).toEqual([]);
+};
+
 test.describe('the projects page', () => {
   test('lists every project, newest first, with their count beside the heading', async ({ page }) => {
     await open(page, '/projects/');
-    // In order only once the page's scripts have sorted it: the checks after it see that page.
     await expect.poll(() => misplaced(page, newest), 'newest first').toEqual([]);
     await expect(sortControl(page)).toHaveValue(newest.value);
     await expect(sortControl(page).locator('option:checked')).toHaveText(newest.label);
@@ -45,7 +52,7 @@ test.describe('the projects page', () => {
         if (visit === 'open') {
           await open(page, `/projects/?sort=${sort.value}`);
         } else {
-          await page.reload({ waitUntil: 'networkidle' });
+          await reload(page);
         }
         await expect.poll(() => misplaced(page, sort), `"${sort.label}" order after ${visit}`).toEqual([]);
         await expect(sortControl(page), `the sort after ${visit}`).toHaveValue(sort.value);
@@ -64,22 +71,11 @@ test.describe('the projects page', () => {
   });
 
   test('takes up a sort picked before the page\'s scripts have started', async ({ page }) => {
-    // A slow connection: the page is there, its scripts are not yet.
-    let releaseScripts = (): void => {};
-    const scriptsHeld = new Promise<void>((resolve) => { releaseScripts = resolve; });
-    await page.route(/\.js$/, async (route) => {
-      await scriptsHeld;
-      // On to the other routes: one from another host still gets the tests' empty answer.
-      await route.fallback();
-    });
-    try {
-      await page.goto('/projects/', { waitUntil: 'domcontentloaded' });
+    await openBeforeScripts(page, '/projects/', async () => {
       await sortControl(page).selectOption({ label: mostStarred.label });
       // Picked while nothing runs yet: the address is as it was (the scripts would change it).
       await expect(page).toHaveURL(/\/projects\/$/);
-    } finally {
-      releaseScripts();
-    }
+    });
     await expect(page).toHaveURL(/\/projects\/\?sort=starsDesc$/);
     await expect.poll(() => misplaced(page, mostStarred), 'most starred first').toEqual([]);
     await expect(sortControl(page)).toHaveValue(mostStarred.value);
@@ -91,24 +87,134 @@ test.describe('the projects page', () => {
     await expect(sortControl(page)).toHaveValue(newest.value);
   });
 
-  test('goes back to the previous sort\'s address with the browser\'s Back button', async ({ page }) => {
+  // The bug this guards against: Back changed the address, and the list stayed as it was.
+  test('goes back and forward through the sorts picked, each with the list it had', async ({ page }) => {
+    const names = async (): Promise<string[]> => (
+      (await readProjectCards(page)).map((card) => card.name)
+    );
     await open(page, '/projects/');
     await sortControl(page).selectOption({ label: mostStarred.label });
+    await expectSort(page, mostStarred, '/projects/?sort=starsDesc');
+    const starred = await names();
     await sortControl(page).selectOption({ label: mostAchievements.label });
+    await expectSort(page, mostAchievements, '/projects/?sort=achievementsDesc');
     await page.goBack();
-    await expect(page).toHaveURL(/\/projects\/\?sort=starsDesc$/);
-    /*
-      A known bug: nothing reads the address back, so the page keeps the sort picked last while its
-      address says the one before. This checks today's behaviour, so that anything else that goes
-      wrong here still fails; once the bug is fixed, it fails too: then expect mostStarred here.
-      (After a moment, so that a page that reads the address back a little later is seen doing so.)
-    */
-    await page.waitForTimeout(500);
-    await expect(sortControl(page), 'the known bug, pinned (see above): fixed? expect mostStarred').toHaveValue(mostAchievements.value);
-    await expect.poll(() => misplaced(page, mostAchievements), 'the sort picked last').toEqual([]);
+    await expectSort(page, mostStarred, '/projects/?sort=starsDesc');
+    expect(await names(), 'the same list, projects with as many stars included').toEqual(starred);
+    await page.goBack();
+    await expectSort(page, newest, '/projects/');
+    await page.goForward();
+    await expectSort(page, mostStarred, '/projects/?sort=starsDesc');
+    await page.goForward();
+    await expectSort(page, mostAchievements, '/projects/?sort=achievementsDesc');
+  });
+
+  test('comes back from another site to its sort, with no step added to the history', async ({ page }) => {
+    const address = '/projects/?sort=starsDesc';
+    await open(page, address);
+    // After a reload, Safari puts the sort back in the dropdown itself, before the scripts start:
+    // the page must not take that for a new pick.
+    await reload(page);
+    await page.goto('about:blank');
+    await page.goBack({ waitUntil: 'networkidle' });
+    await hydrated(page);
+    await expectSort(page, mostStarred, address);
+    // A step added here would have taken the place of the one ahead.
+    await page.goForward();
+    await expect(page).toHaveURL('about:blank');
+  });
+
+  test('shows the newest first again from the menu\'s "Projects", and the sorted list on Back', async ({ page }) => {
+    const menuItem = page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Projects' });
+    await open(page, '/projects/');
+    await sortControl(page).selectOption(mostStarred.value);
+    await expectSort(page, mostStarred, '/projects/?sort=starsDesc');
+    await scrollTo(page, 900);
+    // The click alone: Playwright's own scrolls the page first, as the menu sticks to its top.
+    await menuItem.dispatchEvent('click');
+    await expectSort(page, newest, '/projects/');
+    await expectScrolledTo(page, 0);
+    await expect(page.locator('#gatsby-announcer'), 'read out').toHaveText('Navigated to Projects');
+    await page.goBack();
+    await expectSort(page, mostStarred, '/projects/?sort=starsDesc');
+    await expectScrolledTo(page, 900);
+    await page.goForward();
+    await expectSort(page, newest, '/projects/');
+    await expectScrolledTo(page, 0);
+    await reloadInPlace(page);
+    await expectScrolledTo(page, 0);
+    // Once more, from the whole list: up to its top, with no other step to go back through.
+    await scrollTo(page, 900);
+    const steps = await page.evaluate(() => window.history.length);
+    await menuItem.dispatchEvent('click');
+    await expectScrolledTo(page, 0);
+    expect(await page.evaluate(() => window.history.length), 'steps in the history').toBe(steps);
+  });
+
+  // The bugs this guards against: the site's router knows one place per page, and took the reader
+  // to the last one in every list; and a list sorted a frame too late took them along with a card.
+  test('puts the reader back where they were in each list, on Back and on Forward', async ({ page }) => {
+    await open(page, '/projects/');
+    await scrollTo(page, 2500);
+    await sortControl(page).selectOption(mostStarred.value);
+    await scrollTo(page, 700);
+    for (const time of ['once', 'twice']) {
+      await page.goBack();
+      await expectSort(page, newest, '/projects/');
+      await test.step(`back, ${time}`, () => expectScrolledTo(page, 2500));
+      await page.goForward();
+      await expectSort(page, mostStarred, '/projects/?sort=starsDesc');
+      await test.step(`forward, ${time}`, () => expectScrolledTo(page, 700));
+    }
+  });
+
+  // The bug this guards against: the page starts from the newest first, and once sorted, it moved
+  // away from the reader's place along with a card in view.
+  test('leaves the reader where they are on a reload, near the end of the list too', async ({ page }) => {
+    await open(page, '/projects/?sort=starsDesc');
+    await expectSort(page, mostStarred, '/projects/?sort=starsDesc');
+    await expectPlaceKeptOnReload(page);
+  });
+
+  test('keeps the card the reader is at in view as the window gets narrower', async ({ page, isMobile, browserName }) => {
+    test.skip(isMobile || browserName === 'webkit', 'a phone\'s window keeps its size, and Safari does not do this');
+    await open(page, '/projects/');
+    await expectPlaceKeptOnResize(page, page.getByRole('link', { name: /^Learn more about / }));
+  });
+
+  // The bug this guards against: the site had not loaded the address gone back to, and the page
+  // went blank.
+  test('shows the list that the reader goes back to while the page is still loading', async ({ page }) => {
+    await open(page, '/projects/');
+    await sortControl(page).selectOption(mostStarred.value);
+    await sortControl(page).selectOption(mostAchievements.value);
+    const releaseData = await holdPageData(page);
+    await page.reload({ waitUntil: 'commit' });
+    await page.waitForFunction(() => '___loader' in window);
+    await page.evaluate(() => window.history.back());
+    await expect(page).toHaveURL('/projects/?sort=starsDesc');
+    releaseData();
+    await expectSort(page, mostStarred, '/projects/?sort=starsDesc');
+  });
+
+  // The bug this guards against: the sort was read from the next page's address, which has none,
+  // and the list changed for as long as that page took to load.
+  test('stays sorted on the way to a page that is not loaded yet', async ({ page }) => {
+    await open(page, '/projects/?sort=starsDesc');
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Blog' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Blog');
+    await page.goBack();
+    // After a reload, the site has no page loaded but this one.
+    await reload(page);
+    await expectSort(page, mostStarred, '/projects/?sort=starsDesc');
+    const lists = await recordLists(page);
+    await page.goForward();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Blog');
+    expect(await lists(), 'the lists shown on the way').toHaveLength(1);
   });
 
   test('comes back from a project\'s page to the list as it was: its sort, the card in view', async ({ page }) => {
+    const loaded = recordParamsLoaded(page);
     await open(page, `/projects/?sort=${mostStarred.value}`);
     await expect.poll(() => misplaced(page, mostStarred), 'most starred first').toEqual([]);
     const cards = await readProjectCards(page);
@@ -123,6 +229,52 @@ test.describe('the projects page', () => {
     await expect(sortControl(page)).toHaveValue(mostStarred.value);
     await expect.poll(() => misplaced(page, mostStarred), 'still most starred first').toEqual([]);
     await expect(link, 'back where the reader left the list').toBeInViewport();
+    expect(loaded, 'loaded on the way').toEqual([]);
+  });
+
+  // Reached by a link, the page's place is kept by the site's router, by a key in the browser's
+  // history. The bug this guards against: a sort dropped the key, and Back opened the list's top.
+  test('comes back to a list reached by a link and then sorted, where the reader left it', async ({ page }) => {
+    const menu = page.getByRole('navigation', { name: 'Main navigation' });
+    await open(page, '/blog/');
+    await menu.getByRole('link', { name: 'Projects' }).click();
+    await sortControl(page).selectOption({ label: mostStarred.label });
+    await expect.poll(() => misplaced(page, mostStarred), 'most starred first').toEqual([]);
+    const cards = await readProjectCards(page);
+    const card = cards[Math.min(6, cards.length - 1)];
+    const link = page.getByRole('link', { name: `Learn more about ${card.name}`, exact: true });
+    await link.evaluate((element: Element) => element.scrollIntoView({ block: 'center' }));
+    await link.click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(card.name);
+    await page.goBack();
+    await expect.poll(() => misplaced(page, mostStarred), 'still most starred first').toEqual([]);
+    await expect(link, 'back where the reader left the list').toBeInViewport();
+  });
+
+  test('keeps the sort and the stars above the list in place on every screen, whatever the sort', async ({ page, isMobile }) => {
+    await open(page, '/projects/');
+    const totalStars = page.getByText(/^Total stars:/).locator('..');
+    // The narrowest phones; an upright iPad and a desktop.
+    for (const width of isMobile ? [360, 320] : [820, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const places = [];
+      for (const sort of sorts) {
+        await sortControl(page).selectOption(sort.value);
+        places.push(await boxesOf(sortControl(page), totalStars));
+      }
+      const [[sorter, stars]] = places;
+      expect(places, `${width}px: the same in every sort`).toEqual(sorts.map(() => [sorter, stars]));
+      if (isMobile) {
+        expect(stars.top, `${width}px: the stars under the sort`).toBeGreaterThanOrEqual(sorter.bottom);
+        expect(Math.round(sorter.height), `${width}px: tall enough for a finger`).toBeGreaterThanOrEqual(40);
+      } else {
+        const middles = [sorter, stars].map((box) => (box.top + box.bottom) / 2);
+        expect(Math.abs(middles[0] - middles[1]), `${width}px: in one line (${middles})`).toBeLessThan(2);
+        expect(stars.left, `${width}px: the stars after the sort`).toBeGreaterThan(sorter.right);
+      }
+      expect(Math.max(sorter.right, stars.right), `${width}px: the right edge`).toBeLessThanOrEqual(width);
+      expect(await sidewaysScroll(page), `${width}px: scrolls sideways by`).toBeLessThanOrEqual(0);
+    }
   });
 
   test('adds up the stars and the achievements of the projects shown', anySize, async ({ page }) => {
@@ -180,8 +332,6 @@ test.describe('the projects page', () => {
 
   test('opens a project\'s page from its card', async ({ page }) => {
     await open(page, '/projects/');
-    // Once the page's scripts have sorted the cards (the page as built has another order).
-    await expect.poll(() => misplaced(page, newest), 'newest first').toEqual([]);
     const [first] = await readProjectCards(page);
     await page.getByRole('link', { name: `Learn more about ${first.name}`, exact: true }).click();
     await expect(page).toHaveURL(/\/projects\/[^/]+\/$/);
@@ -222,11 +372,6 @@ test.describe('the projects page without scripts', () => {
   });
 
   test('lists the projects newest first, as its sort says', anySize, async ({ page }) => {
-    // A known bug: the built page lists the projects in the data's order; only the page's scripts
-    // sort them, and the list reorders as they start. Only the order is checked here (the test
-    // above checks the rest), so the expected failure hides nothing else. Remove this line once
-    // it is fixed (the test then says so).
-    test.fail(true, 'the built page lists the projects in the data\'s order');
     await page.goto('/projects/');
     expect(await misplaced(page, newest), 'newest first').toEqual([]);
   });

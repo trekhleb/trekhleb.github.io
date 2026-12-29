@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import { Project as ProjectType, Projects as ProjectsType } from '../../types/Project';
 import ProjectsList from '../elements/ProjectsList';
@@ -19,7 +19,8 @@ import {
   projectMapToArray,
 } from '../../utils/project';
 import Stars from '../shared/Stars';
-import { getStringSearchParam, setSearchParam } from '../../utils/url';
+import { useSearchParams } from '../../hooks/useSearchParams';
+import { setSearchParam } from '../../utils/url';
 import { pluralize } from '../../utils/numbers';
 
 type ProjectsScreenProps = {
@@ -75,36 +76,30 @@ const projectSorters: ProjectSorters = {
   },
 };
 
-const getDefaultSortOption = (): SortOption => {
-  const defaultOption = sortByStartDateDesc;
-  // @ts-ignore
-  const sortFromURL: SortOption = getStringSearchParam(SORT_PARAM_NAME, defaultOption);
-  if (supportedSortOptions.includes(sortFromURL)) {
-    return sortFromURL;
-  }
-  return defaultOption;
+// The sort the address asks for (?sort=starsDesc), or the newest first when there is no such sort.
+const getSortOption = (searchParams: URLSearchParams): SortOption => {
+  const sortFromURL = searchParams.get(SORT_PARAM_NAME) as SortOption;
+  return supportedSortOptions.includes(sortFromURL) ? sortFromURL : sortByStartDateDesc;
 };
 
 const ProjectsScreen = (props: ProjectsScreenProps): React.ReactElement => {
   const { projects } = props;
 
-  const [sortBy, setSortBy] = useState<SortOption>(getDefaultSortOption());
-  const [filteredProjects, setFilteredProjects] = useState<ProjectType[]>(
-    projectMapToArray(projects),
-  );
+  // The sort is kept in the address (?sort=…), and only there: a reload or a shared link opens the
+  // same list, and Back and Forward go through the sorts picked.
+  const sortBy = getSortOption(useSearchParams());
+
+  // Sorted by date first, so that projects that tie (as many stars, say) are the newest first: the
+  // same address shows the same list, whichever sort was picked before it.
+  const sortedProjects = projectMapToArray(projects)
+    .sort(projectSorters[sortByStartDateDesc].sort)
+    .sort(projectSorters[sortBy].sort);
 
   const onSort = (newSortOption: SortOption): void => {
     setSearchParam(SORT_PARAM_NAME, newSortOption);
-    setSortBy(newSortOption);
   };
 
-  /* eslint-disable react-hooks/exhaustive-deps */
-  useEffect(() => {
-    const sortedProjects = [...filteredProjects].sort(projectSorters[sortBy].sort);
-    setFilteredProjects(sortedProjects);
-  }, [sortBy]);
-
-  const projectsNum = filteredProjects.length;
+  const projectsNum = sortedProjects.length;
 
   /*
     A quiet note at the foot of the page, in the spirit of a build-time readout: how much is on
@@ -136,7 +131,7 @@ const ProjectsScreen = (props: ProjectsScreenProps): React.ReactElement => {
           <Stars stars={getTotalGetHubProjectStars(projects)} className="text-fg" />
         </div>
       </div>
-      <ProjectsList projects={filteredProjects} />
+      <ProjectsList projects={sortedProjects} />
       {achievementsNote}
     </PageLayout>
   );

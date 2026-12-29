@@ -74,6 +74,28 @@ export const scrollToHash = (hash: string): boolean => {
 };
 
 /*
+  Browsers scroll along with a change of the page, to keep what the reader is looking at in view
+  (scroll anchoring): as the window gets narrower, say. A list sorted or filtered anew must not take
+  the reader along: its rows move far, or go. This turns scroll anchoring off until the change is
+  drawn. Returns a function that turns it on again at once.
+*/
+export const pauseScrollAnchoring = (): (() => void) => {
+  const { style } = document.documentElement;
+  const resume = (): void => {
+    style.overflowAnchor = '';
+  };
+  style.overflowAnchor = 'none';
+  // The page is laid out after the first frame's callbacks, so before the second's.
+  let frame = window.requestAnimationFrame(() => {
+    frame = window.requestAnimationFrame(resume);
+  });
+  return (): void => {
+    window.cancelAnimationFrame(frame);
+    resume();
+  };
+};
+
+/*
   Takes over same-page "#id" links (the table of contents, heading anchors, "Achievements") so they
   glide in a fixed 260ms. The URL still gets the hash, so copying the link keeps working.
   Returns a cleanup function.

@@ -55,9 +55,10 @@ const Select = (props: SelectProps): React.ReactElement => {
   };
 
   // When the page's scripts start, React leaves the built select as it is, which may not show the
-  // page's choice: the page may start from its URL (?sort=), or a reader on a slow connection may
-  // have picked an option already. See getHydratedSelectAction. (The browser restoring an earlier
-  // choice on Back or reload is turned off below: the page starts from its own state.)
+  // page's choice: a reader on a slow connection may have picked an option already, or the page may
+  // start from another choice than it was built with. See getHydratedSelectAction. (The browser
+  // restoring an earlier choice on Back or reload is turned off below: the page starts from its own
+  // state. Safari restores it now and then all the same.)
   const selectRef = useRef<HTMLSelectElement>(null);
   useEffect(() => {
     const select = selectRef.current;

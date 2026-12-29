@@ -3,6 +3,7 @@ import { DateString } from './Date';
 import { Link } from './Link';
 import { Image } from './Image';
 
+// The keys are the ?publisher= values in links to the publications page: keep them.
 export enum Publisher {
   ACM = 'ACM',
   ADTmag = 'ADTmag',
@@ -91,6 +92,7 @@ export type PublisherData = {
 }
 
 // The type of a publication based on who wrote it and who vetted it.
+// The keys are the ?type= values in links to the publications page: keep them.
 export enum PublicationTag {
   // Written by me (self-published or editorially approved).
   Authored = 'Authored',

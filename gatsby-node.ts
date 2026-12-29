@@ -1,8 +1,8 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { createFilePath } from 'gatsby-source-filesystem';
-import { CreateNodeArgs, CreatePagesArgs } from 'gatsby';
+import { CreateNodeArgs, CreatePageArgs, CreatePagesArgs } from 'gatsby';
 import * as path from 'path';
-import { routes } from './src/constants/routes';
+import { isListPath, routes } from './src/constants/routes';
 import {
   findAchievementAnchorProblems,
   findAchievementDateProblems,
@@ -27,6 +27,18 @@ export function onCreateNode(args: CreateNodeArgs): void {
       name: 'slug',
       value: routes.blog.path + slug,
     });
+  }
+}
+
+/*
+  To Gatsby, an address with ?params is a page of its own, to be loaded before Back or Forward can
+  show it, and a click in the meantime could leave the page blank. With its own path as its
+  matchPath, a list's page stands for all its ?params, loaded once.
+*/
+export function onCreatePage(args: CreatePageArgs): void {
+  const { actions, page } = args;
+  if (isListPath(page.path)) {
+    actions.createPage({ ...page, matchPath: page.path });
   }
 }
 

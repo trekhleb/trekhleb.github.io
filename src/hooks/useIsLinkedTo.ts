@@ -17,7 +17,10 @@ export const useIsLinkedTo = (id: string | null | undefined): boolean => {
   const hash = useLocation()?.hash;
   const [isLinkedTo, setIsLinkedTo] = useState<boolean>(false);
   useEffect(() => {
-    setIsLinkedTo(!!id && hash === `#${id}`);
+    // Checked against the address too: picking a filter on the publications page takes the anchor
+    // out of it, which the router does not hear of, and a row that the filters bring back must not
+    // take the focus from them.
+    setIsLinkedTo(!!id && hash === `#${id}` && hash === window.location.hash);
   }, [hash, id]);
   useEffect(() => {
     if (isLinkedTo && id) {

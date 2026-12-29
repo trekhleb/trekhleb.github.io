@@ -5,8 +5,10 @@ import { fileName, pages } from './compare';
 
 /*
   Every page as a picture, compared with the reference site's (see playwright.visual.config.ts),
-  whole: scrolled through, every picture it shows loaded.
+  whole: scrolled through, every picture it shows loaded. And two lists as a reader may leave them,
+  which their addresses keep: one sorted, and one filtered, with its button to clear the filters.
 */
+const lists = ['/projects/?sort=starsDesc', '/publications/?type=Featured&publisher=HackerNews'];
 
 /*
   Opens a page and brings all of it in: every picture it shows loaded and decoded (lazy ones too,
@@ -71,7 +73,7 @@ test.describe('every page looks as it did', () => {
   // The 404 page answers with its status, which the error check records.
   test.use({ allowedErrors: [/^404 .*\/404\//] });
 
-  pages.forEach((pagePath: string) => {
+  [...pages, ...lists].forEach((pagePath: string) => {
     test(pagePath, async ({ page }) => {
       await settle(page, pagePath);
       // Moving pictures (animated GIFs, videos, canvases) are boxed out: a frame caught a moment

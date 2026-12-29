@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 
-import { expect, open } from './fixtures';
+import { expect, open, reload } from './fixtures';
 
 /*
   Reading a page the way a visitor reads it: by its headings, the numbers and dates it shows and
@@ -192,6 +192,87 @@ export const scrollLanded = (page: Page): Promise<boolean> => page.evaluate(() =
   })
 ));
 
+// Scrolls the page to a place.
+export const scrollTo = async (page: Page, top: number): Promise<void> => {
+  await page.evaluate((y: number) => window.scrollTo(0, y), top);
+  await expect.poll(() => scrollLanded(page)).toBe(true);
+};
+
+// That the page is at a place, and stays there: something may still move it a moment later.
+export const expectScrolledTo = async (page: Page, top: number): Promise<void> => {
+  const offBy = (): Promise<number> => (
+    page.evaluate((y: number) => Math.abs(window.scrollY - y), top)
+  );
+  await expect.poll(offBy, `px away from ${top}`).toBeLessThan(4);
+  await expect.poll(() => scrollLanded(page)).toBe(true);
+  expect(await offBy(), `px away from ${top}, a moment later`).toBeLessThan(4);
+};
+
+// Reloads the page, once the browser has written the reader's place down: Chrome takes a second.
+// (In the page's own time: on a busy machine, all else that it does is as late.)
+export const reloadInPlace = async (page: Page): Promise<void> => {
+  await page.evaluate(() => new Promise((resolve) => { setTimeout(resolve, 1500); }));
+  await reload(page);
+};
+
+// That a reload leaves the reader where they are, at two places well down the page.
+export const expectPlaceKeptOnReload = async (page: Page): Promise<void> => {
+  const end = await page.evaluate(() => (
+    document.documentElement.scrollHeight - window.innerHeight
+  ));
+  for (const share of [0.7, 0.85]) {
+    const top = Math.round(end * share);
+    await scrollTo(page, top);
+    await reloadInPlace(page);
+    await expectScrolledTo(page, top);
+  }
+};
+
+// That the item of a list which the reader is at stays there as the window gets narrower: Chrome
+// and Firefox see to it (scroll anchoring), unless the page keeps them from it.
+export const expectPlaceKeptOnResize = async (page: Page, items: Locator): Promise<void> => {
+  const item = items.nth(Math.floor(await items.count() / 2));
+  const top = (): Promise<number> => item.evaluate((element: Element) => (
+    Math.round(element.getBoundingClientRect().top)
+  ));
+  await scrollTo(page, await page.evaluate(() => window.scrollY) + await top() - 100);
+  const before = await top();
+  await page.setViewportSize({ width: 1040, height: 800 });
+  await expect.poll(() => scrollLanded(page)).toBe(true);
+  expect(Math.abs(await top() - before), 'px it moved on the screen').toBeLessThan(40);
+};
+
+/*
+  Records the lists that the page shows from now on, by their headings, for one that shows too
+  briefly for a check made after an action to see: returns a function that reads them, each once.
+*/
+export const recordLists = async (page: Page): Promise<() => Promise<string[]>> => {
+  await page.getByRole('main').evaluate((main: Element) => {
+    const lists = new Set<string>();
+    const record = (): void => {
+      lists.add([...main.querySelectorAll('h2')].map((heading) => heading.textContent).join(', '));
+    };
+    record();
+    new MutationObserver(record).observe(main, { childList: true, subtree: true });
+    Object.assign(window, { recordedLists: lists });
+  });
+  return () => page.evaluate(() => (
+    [...(window as unknown as { recordedLists: Set<string> }).recordedLists]
+  ));
+};
+
+// The pages' data loaded for an address with ?params, from now on: none should be, as a page's data
+// is the same for all of them.
+export const recordParamsLoaded = (page: Page): string[] => {
+  const loaded: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/page-data.json?')) {
+      loaded.push(request.url());
+    }
+  });
+  return loaded;
+};
+
 // Once the page's animations are over (any that never ends aside): the picture viewer, once its
 // opening has landed and its controls have faded in, takes gestures and clicks.
 export const animationsDone = (page: Page): Promise<unknown> => page.waitForFunction(() => (
@@ -377,6 +458,23 @@ export const readFactLines = (page: Page): Promise<FactLines> => page.evaluate((
 export type Box = {
   left: number, right: number, top: number, bottom: number, width: number, height: number,
 };
+
+// Where parts of the page are on the screen.
+export const boxesOf = (...parts: Locator[]): Promise<Box[]> => Promise.all(
+  parts.map((part: Locator) => part.evaluate((element: Element): Box => {
+    const {
+      left, right, top, bottom, width, height,
+    } = element.getBoundingClientRect();
+    return {
+      left, right, top, bottom, width, height,
+    };
+  })),
+);
+
+// How much wider than the screen the page is (px): it scrolls sideways when that is above 0.
+export const sidewaysScroll = (page: Page): Promise<number> => page.evaluate(() => (
+  document.documentElement.scrollWidth - document.documentElement.clientWidth
+));
 
 // The heads of the titles held and of the teams: the name and its years, where their text is
 // drawn (the first line of a name that wraps), and the line they stand on.

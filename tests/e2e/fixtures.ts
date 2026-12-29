@@ -64,6 +64,18 @@ export const test = base.extend<{ allowedErrors: RegExp[] }>({
 });
 
 /*
+  Waits until the page's scripts have taken it over (hydrated), a moment Gatsby marks. The network
+  going quiet does not tell: on a busy machine it does while the scripts are still starting. (In a
+  test that sets the page's clock, `performance` is Playwright's stand-in, which keeps no marks.)
+*/
+export const hydrated = async (page: Page): Promise<void> => {
+  await page.waitForFunction(() => (
+    !(performance instanceof Performance)
+      || performance.getEntriesByName('onInitialClientRender').length > 0
+  ));
+};
+
+/*
   Opens a page and waits until it has settled: loaded, its scripts run and the page taken over by
   them (hydrated). Playwright discourages waiting for the network to go quiet in apps that keep
   talking to a server; a static page goes quiet once its scripts are in, which is the moment a
@@ -72,6 +84,50 @@ export const test = base.extend<{ allowedErrors: RegExp[] }>({
 export const open = async (page: Page, path: string): Promise<void> => {
   const response = await page.goto(path, { waitUntil: 'networkidle' });
   expect(response?.status(), `${path} answers`).toBe(200);
+  await hydrated(page);
+};
+
+// Reloads the page, and waits until it has settled again.
+export const reload = async (page: Page): Promise<void> => {
+  await page.reload({ waitUntil: 'networkidle' });
+  await hydrated(page);
+};
+
+/*
+  Opens a page as on a slow connection: the page is there, its scripts are not yet. They start once
+  the reader has done what they do meanwhile, and then take the page over.
+*/
+export const openBeforeScripts = async (
+  page: Page,
+  path: string,
+  meanwhile: () => Promise<void>,
+): Promise<void> => {
+  let releaseScripts = (): void => {};
+  const scriptsHeld = new Promise<void>((resolve) => { releaseScripts = resolve; });
+  await page.route(/\.js$/, async (route) => {
+    await scriptsHeld;
+    // On to the other routes: one from another host still gets the tests' empty answer.
+    await route.fallback();
+  });
+  try {
+    await page.goto(path, { waitUntil: 'domcontentloaded' });
+    await meanwhile();
+  } finally {
+    releaseScripts();
+  }
+  await hydrated(page);
+};
+
+// Holds back the pages' data (page-data.json), which the scripts wait for before they take a page
+// over, until the function it returns is called.
+export const holdPageData = async (page: Page): Promise<() => void> => {
+  let release = (): void => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route(/\/page-data\.json/, async (route) => {
+    await held;
+    await route.fallback();
+  });
+  return release;
 };
 
 // Tests that come out the same in any browser and at any screen size: they run once, in desktop

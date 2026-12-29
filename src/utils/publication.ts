@@ -1,12 +1,53 @@
 import { routes } from '../constants/routes';
 import { Link } from '../types/Link';
 import { Highlight, Profile } from '../types/Profile';
-import { Publication } from '../types/Publication';
+import { Publication, PublicationTag, Publisher } from '../types/Publication';
 import { checkAnchorIDs } from './anchor';
 
 // The publications page, opened at one publication: its row is outlined there.
 export function getPublicationAnchorLink(publicationID: string): Link {
   return { url: `${routes.publications.path}/#${publicationID}` };
+}
+
+// What the publications page's filters are set to.
+export type PublicationFilterValues = {
+  tag: PublicationTag | 'All',
+  publisher: Publisher | 'All',
+};
+
+/*
+  The filters in the page's address: /publications/?type=ResearchCitation&publisher=IEEE.
+  Each goes by its key in the enum, the way ?sort=starsDesc does on the projects page, not by its
+  words on the page, which have spaces and accents and may change. "All" is no param at all; and a
+  key the enum does not have reads as "All".
+*/
+const TYPE_PARAM_NAME = 'type';
+const PUBLISHER_PARAM_NAME = 'publisher';
+
+const findValue = <T extends string>(values: Record<string, T>, key: string | null): T | 'All' => (
+  key !== null && Object.keys(values).includes(key) ? values[key] : 'All'
+);
+
+const findKey = (values: Record<string, string>, value: string): string | null => (
+  Object.keys(values).find((key: string) => values[key] === value) || null
+);
+
+export function getPublicationFilterValues(searchParams: URLSearchParams): PublicationFilterValues {
+  return {
+    tag: findValue(PublicationTag, searchParams.get(TYPE_PARAM_NAME)),
+    publisher: findValue(Publisher, searchParams.get(PUBLISHER_PARAM_NAME)),
+  };
+}
+
+// The ?params to set (or, as null, to delete) for the filters given; the others stay as they are.
+export function getPublicationFilterParams(
+  filters: Partial<PublicationFilterValues>,
+): Record<string, string | null> {
+  const { tag, publisher } = filters;
+  return {
+    ...(tag && { [TYPE_PARAM_NAME]: findKey(PublicationTag, tag) }),
+    ...(publisher && { [PUBLISHER_PARAM_NAME]: findKey(Publisher, publisher) }),
+  };
 }
 
 // A publication something on the site links to, and what links to it (for the error message).

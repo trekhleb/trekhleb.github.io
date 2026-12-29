@@ -3,7 +3,9 @@ import {
   beforeEach, describe, expect, it, onTestFinished, vi,
 } from 'vitest';
 
-import { ANCHOR_OFFSET, installHashScroll, scrollToHash } from '../../src/utils/scroll';
+import {
+  ANCHOR_OFFSET, installHashScroll, pauseScrollAnchoring, scrollToHash,
+} from '../../src/utils/scroll';
 
 /*
   jsdom lays nothing out and scrolls nowhere, so the page is played here: 5000px tall in jsdom's
@@ -149,5 +151,32 @@ describe('scrollToHash', () => {
     expect(scrollToHash('#')).toBe(false);
     expect(scrollToHash('#nowhere')).toBe(false);
     expect(window.scrollTo).not.toHaveBeenCalled();
+  });
+});
+
+describe('pauseScrollAnchoring', () => {
+  const anchoring = (): string => document.documentElement.style.overflowAnchor;
+  const nextFrame = (): Promise<number> => new Promise(requestAnimationFrame);
+
+  it('turns the browser\'s scroll anchoring off until the page is drawn', async () => {
+    pauseScrollAnchoring();
+    expect(anchoring()).toBe('none');
+    // The page is laid out at the end of this frame.
+    await nextFrame();
+    expect(anchoring()).toBe('none');
+    await nextFrame();
+    expect(anchoring()).toBe('');
+  });
+
+  it('turns it on at once when asked to, and leaves the next pause alone', async () => {
+    const resume = pauseScrollAnchoring();
+    await nextFrame();
+    resume();
+    expect(anchoring()).toBe('');
+    pauseScrollAnchoring();
+    await nextFrame();
+    expect(anchoring(), 'a frame into the next pause').toBe('none');
+    await nextFrame();
+    expect(anchoring()).toBe('');
   });
 });

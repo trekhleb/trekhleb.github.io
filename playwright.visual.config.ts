@@ -27,7 +27,7 @@ import { defineConfig, devices } from '@playwright/test';
   Then stop the reference's server and remove its folder (--force: the star counts copied into it
   in step 1 changed a file git tracks): git worktree remove --force ../site-reference
 
-  About 820 tests, up to three tries each: one at a time by default, which a small machine needs;
+  About 850 tests, up to three tries each: one at a time by default, which a small machine needs;
   WORKERS=2 (or more) runs them side by side, given the memory. PORT=… serves step 3 on another
   port than 9333.
 

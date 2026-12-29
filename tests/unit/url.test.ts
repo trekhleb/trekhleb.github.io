@@ -10,7 +10,9 @@ import {
   getIntSearchParam,
   getSearchParam,
   getStringSearchParam,
+  SEARCH_PARAMS_CHANGE_EVENT,
   setSearchParam,
+  setSearchParams,
 } from '../../src/utils/url';
 
 // In a browser (jsdom): opens a page at an address, and reads the address back.
@@ -47,10 +49,10 @@ describe('writing the address\'s ?params in the browser', () => {
   beforeEach(() => open('/projects/?sort=starsDesc&n=5#top'));
 
   // The projects page's sort lives in its address, so a link or a reload opens the same order.
-  it('sets a param as a new history entry, keeping the page, the other params and the #anchor', () => {
+  it('sets a param as a new history entry, keeping the page and the other params', () => {
     const entries = window.history.length;
     setSearchParam('sort', 'achievementsDesc');
-    expect(address()).toBe('/projects/?sort=achievementsDesc&n=5#top');
+    expect(address()).toBe('/projects/?sort=achievementsDesc&n=5');
     expect(window.history.length).toBe(entries + 1);
     expect(getSearchParam('sort')).toBe('achievementsDesc');
   });
@@ -63,6 +65,44 @@ describe('writing the address\'s ?params in the browser', () => {
 
   it('deletes a param', () => {
     deleteSearchParam('n');
-    expect(address()).toBe('/projects/?sort=starsDesc#top');
+    expect(address()).toBe('/projects/?sort=starsDesc');
+  });
+
+  it('leaves no "?" and no "#" behind when it deletes the last param', () => {
+    open('/projects/?sort=starsDesc#top');
+    deleteSearchParam('sort');
+    expect(window.location.href).toMatch(/\/projects\/$/);
+  });
+
+  it('sets and deletes several params at once, as one history entry', () => {
+    const entries = window.history.length;
+    setSearchParams({ sort: null, type: 'Authored', n: '6' });
+    expect(address()).toBe('/projects/?n=6&type=Authored');
+    expect(window.history.length).toBe(entries + 1);
+  });
+
+  it('adds no history entry when the params are as they are to be', () => {
+    const entries = window.history.length;
+    setSearchParam('sort', 'starsDesc');
+    setSearchParams({ n: '5', type: null });
+    expect(window.history.length).toBe(entries);
+    expect(address()).toBe('/projects/?sort=starsDesc&n=5#top');
+  });
+
+  // Gatsby finds where the page was scrolled to by the key it keeps there: without it, Back from
+  // another page opened a list sorted (or filtered) by the reader at its top.
+  it('keeps the state of the history entry it starts from, as it takes the anchor out too', () => {
+    window.history.replaceState({ key: '1767000000000' }, '', '/projects/#top');
+    setSearchParam('sort', 'starsDesc');
+    expect(window.history.state).toEqual({ key: '1767000000000' });
+  });
+
+  it('tells the page, once the address has changed', () => {
+    const heard: string[] = [];
+    const onChange = (): void => { heard.push(address()); };
+    window.addEventListener(SEARCH_PARAMS_CHANGE_EVENT, onChange);
+    setSearchParams({ sort: 'achievementsDesc', n: null });
+    window.removeEventListener(SEARCH_PARAMS_CHANGE_EVENT, onChange);
+    expect(heard).toEqual(['/projects/?sort=achievementsDesc']);
   });
 });

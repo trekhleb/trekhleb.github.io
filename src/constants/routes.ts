@@ -39,3 +39,15 @@ export const TOP_NAV: Route[] = [
 ];
 
 export const FOOTER_NAV: Route[] = [];
+
+// The pages that keep their list's sort or filters in the address (?sort=, ?type=, ?publisher=), so
+// that Back and Forward go through the lists picked: see gatsby-node.ts, gatsby-browser.tsx and
+// NavMenu.tsx.
+const LIST_ROUTES: Route[] = [
+  routes.projects,
+  routes.publications,
+];
+
+export const isListPath = (pathname: string): boolean => (
+  LIST_ROUTES.some((route) => pathname === `${route.path}/`)
+);

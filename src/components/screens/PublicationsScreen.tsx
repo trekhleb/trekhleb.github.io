@@ -4,10 +4,15 @@ import PageLayout from '../layouts/PageLayout';
 import PageHeader from '../shared/PageHeader';
 import Badge from '../shared/Badge';
 import SEO from '../shared/SEO';
-import { Publication, PublicationTag, Publisher } from '../../types/Publication';
+import { Publication, PublicationTag } from '../../types/Publication';
 import PublicationsList from '../elements/PublicationsList';
 import PublicationFilters from '../elements/PublicationFilters';
+import { useSearchParams } from '../../hooks/useSearchParams';
 import { countCitations } from '../../utils/profile';
+import {
+  getPublicationFilterParams, getPublicationFilterValues, PublicationFilterValues,
+} from '../../utils/publication';
+import { setSearchParams } from '../../utils/url';
 
 type PublicationsScreenProps = {
   publications: Publication[],
@@ -16,8 +21,9 @@ type PublicationsScreenProps = {
 const PublicationsScreen = (props: PublicationsScreenProps): React.ReactElement => {
   const { publications } = props;
 
-  const [publisher, setPublisher] = React.useState<Publisher | 'All'>('All');
-  const [tag, setTag] = React.useState<PublicationTag | 'All'>('All');
+  // The filters are kept in the address (?type=…&publisher=…), and only there: a reload or a shared
+  // link opens the same list, and Back and Forward go through the filters picked.
+  const { publisher, tag } = getPublicationFilterValues(useSearchParams());
 
   const filteredPublications = publications.filter((publication) => {
     const publisherMatches = publisher === 'All' || publication.publisher === publisher;
@@ -32,12 +38,8 @@ const PublicationsScreen = (props: PublicationsScreenProps): React.ReactElement 
     + `${authoredNum} authored articles, features in TechCrunch, JavaScript Weekly, KDnuggets and `
     + `Hacker News, ${citationsNum} citations in research papers and books, and reference docs.`;
 
-  const onPublisherSelect = (selectedPublisher: Publisher): void => {
-    setPublisher(selectedPublisher);
-  };
-
-  const onTagSelect = (selectedTag: PublicationTag): void => {
-    setTag(selectedTag);
+  const onFilter = (filters: Partial<PublicationFilterValues>): void => {
+    setSearchParams(getPublicationFilterParams(filters));
   };
 
   return (
@@ -56,8 +58,7 @@ const PublicationsScreen = (props: PublicationsScreenProps): React.ReactElement 
           publications={publications}
           publisher={publisher}
           tag={tag}
-          onPublisherSelect={onPublisherSelect}
-          onTagSelect={onTagSelect}
+          onFilter={onFilter}
         />
       </div>
       <PublicationsList publications={filteredPublications} />
