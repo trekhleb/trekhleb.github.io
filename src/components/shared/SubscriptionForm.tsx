@@ -11,7 +11,9 @@ type SubscriptionFormProps = {
 const SubscriptionForm = (props: SubscriptionFormProps): React.ReactElement => {
   const { withHeader = true, className = '' } = props;
 
-  const formAction = 'https://dev.us1.list-manage.com/subscribe/post?u=7714f14ff32085c685da2cfaa&amp;id=53ffa81463';
+  // The account ("u") and the list ("id"), with a plain "&" between them: the "&amp;" in the code
+  // that Mailchimp gives to copy is for HTML, where React writes it by itself.
+  const formAction = 'https://dev.us1.list-manage.com/subscribe/post?u=7714f14ff32085c685da2cfaa&id=53ffa81463';
 
   const header = withHeader ? (
     <h2 className="text-h2 mb-2">

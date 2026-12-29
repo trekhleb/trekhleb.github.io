@@ -250,24 +250,15 @@ test.describe('the site', () => {
       expect(request.method()).toBe('POST');
       const address = new URL(request.url());
       expect(`${address.protocol}//${address.host}${address.pathname}`).toBe(`https://${mailingList.host}/subscribe/post`);
-      expect(address.searchParams.get('u'), 'the account').toBe(mailingList.account);
+      // The bug this guards against: the list went out as "amp;id", which is not the name Mailchimp
+      // gives it (and which it happened to take).
+      expect([...address.searchParams], 'the account and the list')
+        .toEqual([['u', mailingList.account], ['id', mailingList.list]]);
       const fields = new URLSearchParams(request.postData() || '');
       expect(fields.get('FNAME')).toBe('Ada');
       expect(fields.get('EMAIL')).toBe('ada@example.com');
       // The field bots fill in and people do not see, sent empty.
       expect(fields.get(`b_${mailingList.account}_${mailingList.list}`)).toBe('');
     });
-  });
-
-  test('sends the newsletter form with the mailing list\'s id', async ({ page }) => {
-    /*
-      A known bug: the form's address is written with "&amp;" in a script (SubscriptionForm.tsx),
-      so browsers send the list as "amp;id=…" instead of "id=…", and the mailing list may not know
-      which list a sign-up is for. Only the list's id is checked here. Remove this line once it is
-      fixed (the test then says so).
-    */
-    test.fail(true, 'the form sends the list\'s id as "amp;id"');
-    const request = await sendNewsletterForm(page, '/subscribe/');
-    expect(new URL(request.url()).searchParams.get('id'), 'the list').toBe(mailingList.list);
   });
 });
