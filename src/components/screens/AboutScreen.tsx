@@ -1,4 +1,5 @@
 import React from 'react';
+import { Helmet } from 'react-helmet';
 
 import PageLayout from '../layouts/PageLayout';
 import type { Profile as ProfileType } from '../../types/Profile';
@@ -23,7 +24,7 @@ import { personFacts } from '../../utils/experienceJsonLd';
 import { experience } from '../../data/experience';
 import { routes } from '../../constants/routes';
 import { IndexPageQuery } from '../../pages/__generated__/IndexPageQuery';
-import { siteURL } from '../../data/siteMeta';
+import { bingVerificationCode, siteURL } from '../../data/siteMeta';
 
 type AboutScreenProps = {
   profile: ProfileType,
@@ -91,6 +92,9 @@ const AboutScreen = (props: AboutScreenProps): React.ReactElement => {
         type={ogTypeProfile}
         jsonLd={personJsonLd}
       />
+      <Helmet>
+        <meta name="msvalidate.01" content={bingVerificationCode} />
+      </Helmet>
       <ErrorBoundary>
         {/* Hero: the introduction, and the proof points beside it on desktop (a column that
             fills what used to be empty space next to the text) or under it on smaller screens.

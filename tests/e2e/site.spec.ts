@@ -137,6 +137,13 @@ test.describe('the site', () => {
     expect(lines).toContain(`Sitemap: ${productionURL}/cali-vibe/sitemap.xml`);
   });
 
+  // Bing Webmaster Tools: "To stay verified, don't remove the meta tag even after verification
+  // succeeds."
+  test('keeps the tag on the home page that proves to Bing whose site it is', anySize, async ({ request }) => {
+    const served = await (await request.get('/')).text();
+    expect(served).toMatch(/<meta(?=[^>]*\sname="msvalidate\.01")(?=[^>]*\scontent="5C8FF20E30D98BC795B0FD25AA1F30B1")/);
+  });
+
   // The domain trekhleb.dev (the other repos' sites live under it) is set in the repository's
   // Settings > Pages, which a deploy from GitHub Actions uses; this file names it too, as a deploy
   // from a branch (the way back, if ever needed) requires.
