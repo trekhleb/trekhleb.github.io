@@ -1,10 +1,10 @@
 import { expect, test } from './fixtures';
 import {
-  findLinkProblem, otherSites, productionURL, siteSections, sitemapPaths,
+  allPagePaths, findLinkProblem, otherSites, productionURL, siteSections,
 } from './site';
 
 /*
-  Every page the sitemap lists, in every browser and size of the tests: it opens without errors,
+  Every page of the site, in every browser and size of the tests: it opens without errors,
   tells search engines and link previews what it is, its links work, every picture it shows loads
   and shows, its code is coloured, and nothing makes a phone scroll sideways. The pages are split
   into parts that run side by side.
@@ -170,10 +170,10 @@ const readPage = (): PageSeen => {
 };
 
 Array.from({ length: parts }, (_, index: number) => index + 1).forEach((part: number) => {
-  test(`every page of the sitemap works, part ${part} of ${parts}`, async ({
+  test(`every page of the site works, part ${part} of ${parts}`, async ({
     page, request, isMobile, browserName,
   }) => {
-    const allPaths = await sitemapPaths(request);
+    const allPaths = await allPagePaths(request);
     const paths = allPaths.filter((path: string, index: number) => index % parts === part - 1);
     expect(paths.length, 'pages in this part').toBeGreaterThan(0);
     test.setTimeout(30_000 + paths.length * 10_000);

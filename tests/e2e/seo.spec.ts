@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { anySize, expect, test } from './fixtures';
-import { productionURL, sitemapPaths } from './site';
+import { allPagePaths, productionURL, sitemapPaths } from './site';
 
 /*
   What search engines and link previews read: every page as it is served, before any script runs
@@ -47,14 +47,14 @@ const readTags = async (page: Page, path: string): Promise<PageTags> => {
 };
 
 /*
-  Pages that say "noindex" and yet are in the sitemap, which Google Search Console reports: a known
-  issue. Take them off this list once they are out of the sitemap; any other page that says
-  "noindex" (one more, or all of them) fails.
+  The only pages kept from search engines: they are shown once the newsletter form is sent, so a
+  searcher landing there would read about a subscription never made. They say "noindex" and are not
+  in the sitemap. The page with the form, /subscribe/, is there to be found.
 */
-const knownNoindexInSitemap = ['/subscribe/confirm/', '/subscribe/thanks/'];
+const hiddenPages = ['/subscribe/confirm/', '/subscribe/thanks/'];
 
 test.describe('search engines and link previews', () => {
-  // Every page of the sitemap, read once before the tests here, which run one after another in
+  // Every page of the site, read once before the tests here, which run one after another in
   // one worker: the pages as served (scripts off), without pictures, fonts or styles, which no tag
   // needs.
   test.describe.configure({ mode: 'default' });
@@ -72,7 +72,7 @@ test.describe('search engines and link previews', () => {
       return isPage ? route.continue() : route.fulfill({ status: 204 });
     });
     const page = await context.newPage();
-    for (const path of await sitemapPaths(context.request)) {
+    for (const path of await allPagePaths(context.request)) {
       pages.push(await readTags(page, path));
     }
     await context.close();
@@ -81,7 +81,7 @@ test.describe('search engines and link previews', () => {
     pages = [];
   });
 
-  test('find every page of the sitemap there, in English, under its canonical address, titled and described', anySize, () => {
+  test('find every page there, in English, under its canonical address, titled and described', anySize, () => {
     expect(pages.length).toBeGreaterThan(50);
     const problems = pages.flatMap((tags: PageTags): string[] => [
       tags.status === 200 ? '' : `${tags.path}: status ${tags.status}`,
@@ -94,9 +94,12 @@ test.describe('search engines and link previews', () => {
     expect(problems).toEqual([]);
   });
 
-  test('keep pages marked "noindex" out of the sitemap, but for the known ones', anySize, () => {
-    const listedNoindex = pages.filter((tags) => /noindex/i.test(tags.robots)).map((tags) => tags.path);
-    expect(listedNoindex.sort(), 'pages of the sitemap that say "noindex" (see knownNoindexInSitemap)').toEqual([...knownNoindexInSitemap].sort());
+  test('find every page but the hidden ones, which say "noindex" and are not in the sitemap', anySize, async ({ request }) => {
+    const inSitemap = await sitemapPaths(request);
+    const noindex = pages.filter((tags) => /noindex/i.test(tags.robots)).map((tags) => tags.path);
+    const leftOut = pages.map((tags) => tags.path).filter((path) => !inSitemap.includes(path));
+    expect(noindex.sort(), 'pages that say "noindex" (see hiddenPages)').toEqual([...hiddenPages].sort());
+    expect(leftOut.sort(), 'pages left out of the sitemap (see hiddenPages)').toEqual([...hiddenPages].sort());
   });
 
   test('give each page its own title and description', anySize, () => {

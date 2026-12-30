@@ -217,7 +217,14 @@ const gatsbyConfig: GatsbyConfig = {
     },
 
     // @see: https://www.gatsbyjs.com/plugins/gatsby-plugin-sitemap/
-    'gatsby-plugin-sitemap',
+    {
+      resolve: 'gatsby-plugin-sitemap',
+      options: {
+        // The pages shown once the newsletter form is sent. They say "noindex", so the sitemap must
+        // not offer them to search engines. The page with the form itself, /subscribe/, stays in.
+        excludes: ['/subscribe/confirm/', '/subscribe/thanks/'],
+      },
+    },
   ],
 };
 

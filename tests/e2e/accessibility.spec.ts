@@ -5,10 +5,10 @@ import {
   anySize, expect, open, test,
 } from './fixtures';
 import { animationsDone } from './read';
-import { sitemapPaths } from './site';
+import { allPagePaths } from './site';
 
 /*
-  Every page of the sitemap scanned by axe, the accessibility checker browsers' dev tools use, for
+  Every page of the site scanned by axe, the accessibility checker browsers' dev tools use, for
   the WCAG 2.1 A and AA rules. It only gets better: the issues below were on the site when the scan
   was added, each with how many elements it has. Any other issue fails, and so does a listed one
   with more elements (a new one of its kind), fewer (to lower the number) or none (to take it off).
@@ -67,8 +67,8 @@ const knownAndFound = (
 const parts = 4;
 
 Array.from({ length: parts }, (_, index: number) => index + 1).forEach((part: number) => {
-  test(`every page of the sitemap has no new accessibility issue, part ${part} of ${parts}`, anySize, async ({ page, request }) => {
-    const paths = (await sitemapPaths(request))
+  test(`every page of the site has no new accessibility issue, part ${part} of ${parts}`, anySize, async ({ page, request }) => {
+    const paths = (await allPagePaths(request))
       .filter((path: string, index: number) => index % parts === part - 1);
     expect(paths.length, 'pages in this part').toBeGreaterThan(0);
     test.setTimeout(30_000 + paths.length * 10_000);
@@ -118,10 +118,10 @@ test('the main kinds of page, and the picture viewer, have no new accessibility 
 // A page in the lists above that is not scanned (a typo, a page gone) would hide nothing and say
 // nothing: every one must be.
 test('lists only pages it scans among the known issues', anySize, async ({ request }) => {
-  const paths = await sitemapPaths(request);
+  const paths = await allPagePaths(request);
   const places = (known: Record<string, Record<string, number>>): string[] => (
     Object.values(known).flatMap((pages) => Object.keys(pages))
   );
-  expect(places(knownIssues).filter((path) => !paths.includes(path)), 'in knownIssues, not in the sitemap').toEqual([]);
+  expect(places(knownIssues).filter((path) => !paths.includes(path)), 'in knownIssues, not a page of the site').toEqual([]);
   expect(places(knownIssuesOnPhone).filter((where) => ![...phonePages, viewer].includes(where)), 'in knownIssuesOnPhone, not scanned on the phone').toEqual([]);
 });

@@ -58,7 +58,14 @@ export const sitemapPaths = async (request: APIRequestContext): Promise<string[]
   return sitemaps.flatMap(locs).map((url: string) => new URL(url).pathname);
 };
 
-// The top-level paths the site serves ('', 'blog', 'projects', …), from its sitemap.
+// Every page of the site, as paths: the ones the sitemap lists, then the known ones it leaves out
+// (the pages shown once the newsletter form is sent).
+export const allPagePaths = async (request: APIRequestContext): Promise<string[]> => {
+  const knownPages = knownPaths.filter((known: string) => known.endsWith('/'));
+  return [...new Set([...await sitemapPaths(request), ...knownPages])];
+};
+
+// The top-level paths the site serves ('', 'blog', 'projects', …), from its pages.
 export const siteSections = (paths: string[]): Set<string> => new Set(
   paths.map((path: string) => path.split('/')[1]),
 );
