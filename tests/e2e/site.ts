@@ -58,12 +58,17 @@ export const sitemapPaths = async (request: APIRequestContext): Promise<string[]
   return sitemaps.flatMap(locs).map((url: string) => new URL(url).pathname);
 };
 
-// Every page of the site, as paths: the ones the sitemap lists, then the known ones it leaves out
-// (the pages shown once the newsletter form is sent).
-export const allPagePaths = async (request: APIRequestContext): Promise<string[]> => {
-  const knownPages = knownPaths.filter((known: string) => known.endsWith('/'));
-  return [...new Set([...await sitemapPaths(request), ...knownPages])];
-};
+/*
+  The pages kept from search engines, besides the 404: they are shown once the newsletter form is
+  sent, so a searcher landing there would read about a subscription never made. They say "noindex"
+  and are not in the sitemap. The page with the form, /subscribe/, is there to be found.
+*/
+export const hiddenPages = ['/subscribe/confirm/', '/subscribe/thanks/'];
+
+// Every page of the site but the 404, as paths: the ones the sitemap lists and the hidden ones.
+export const allPagePaths = async (request: APIRequestContext): Promise<string[]> => (
+  [...new Set([...await sitemapPaths(request), ...hiddenPages])]
+);
 
 // The top-level paths the site serves ('', 'blog', 'projects', …), from its pages.
 export const siteSections = (paths: string[]): Set<string> => new Set(

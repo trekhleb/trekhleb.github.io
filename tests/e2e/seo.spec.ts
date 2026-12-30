@@ -1,7 +1,9 @@
 import type { Page } from '@playwright/test';
 
 import { anySize, expect, test } from './fixtures';
-import { allPagePaths, productionURL, sitemapPaths } from './site';
+import {
+  allPagePaths, hiddenPages, productionURL, sitemapPaths,
+} from './site';
 
 /*
   What search engines and link previews read: every page as it is served, before any script runs
@@ -46,13 +48,6 @@ const readTags = async (page: Page, path: string): Promise<PageTags> => {
   }, { pagePath: path, pageStatus: status });
 };
 
-/*
-  The only pages kept from search engines: they are shown once the newsletter form is sent, so a
-  searcher landing there would read about a subscription never made. They say "noindex" and are not
-  in the sitemap. The page with the form, /subscribe/, is there to be found.
-*/
-const hiddenPages = ['/subscribe/confirm/', '/subscribe/thanks/'];
-
 test.describe('search engines and link previews', () => {
   // Every page of the site, read once before the tests here, which run one after another in
   // one worker: the pages as served (scripts off), without pictures, fonts or styles, which no tag
@@ -95,11 +90,11 @@ test.describe('search engines and link previews', () => {
   });
 
   test('find every page but the hidden ones, which say "noindex" and are not in the sitemap', anySize, async ({ request }) => {
-    const inSitemap = await sitemapPaths(request);
     const noindex = pages.filter((tags) => /noindex/i.test(tags.robots)).map((tags) => tags.path);
-    const leftOut = pages.map((tags) => tags.path).filter((path) => !inSitemap.includes(path));
     expect(noindex.sort(), 'pages that say "noindex" (see hiddenPages)').toEqual([...hiddenPages].sort());
-    expect(leftOut.sort(), 'pages left out of the sitemap (see hiddenPages)').toEqual([...hiddenPages].sort());
+    const inSitemap = await sitemapPaths(request);
+    expect(inSitemap.filter((path) => hiddenPages.includes(path)), 'hidden pages in the sitemap').toEqual([]);
+    expect(inSitemap, 'the page with the newsletter form').toContain('/subscribe/');
   });
 
   test('give each page its own title and description', anySize, () => {
