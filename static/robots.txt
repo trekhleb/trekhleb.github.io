@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://trekhleb.dev/sitemap-index.xml
+Sitemap: https://trekhleb.dev/bible-cross-references/sitemap.xml
+Sitemap: https://trekhleb.dev/cali-vibe/sitemap.xml

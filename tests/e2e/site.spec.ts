@@ -128,9 +128,13 @@ test.describe('the site', () => {
     expect(left.filter((known: string, index: number) => !skipped[index])).toEqual([]);
   });
 
-  test('tells search engines where its sitemap is', anySize, async ({ request }) => {
-    const robots = await (await request.get('/robots.txt')).text();
-    expect(robots).toContain(`Sitemap: ${productionURL}/sitemap-index.xml`);
+  // Search engines read only this robots.txt, not the ones in the folders of the other repos'
+  // sites, so it also names the sitemaps of the two that have one.
+  test('tells search engines where its sitemap is, and those of the other sites here', anySize, async ({ request }) => {
+    const lines = (await (await request.get('/robots.txt')).text()).split('\n');
+    expect(lines).toContain(`Sitemap: ${productionURL}/sitemap-index.xml`);
+    expect(lines).toContain(`Sitemap: ${productionURL}/bible-cross-references/sitemap.xml`);
+    expect(lines).toContain(`Sitemap: ${productionURL}/cali-vibe/sitemap.xml`);
   });
 
   // The domain trekhleb.dev (the other repos' sites live under it) is set in the repository's
